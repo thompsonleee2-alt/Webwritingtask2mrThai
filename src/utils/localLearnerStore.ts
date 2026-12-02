@@ -3,12 +3,14 @@ import type {
   BandLevelRecord,
   IELTSTopic,
   LearnerProfile,
+  OwnerSessionInfo,
   QuickLearnerSummary,
   StageEvaluation,
   StageId,
   TopicProgress,
   WritingStageId,
 } from '../types';
+import { deriveScryptHex } from './scryptBrowser';
 import {
   evaluateAllTopicsBandMastery,
   getBandTierProfile,
@@ -18,6 +20,11 @@ import {
 } from './bandRules';
 
 const LOCAL_DB_KEY = 't2_local_learners_fallback_v1';
+const LOCAL_OWNER_SESSION_TOKEN = 'local-owner-session';
+const OWNER_EMAIL_LOWER = 'thompsonleee2@gmail.com';
+const OWNER_SALT = 'lqt_ielts_studio_2026_salt';
+const OWNER_HASH_HEX =
+  '399939c8ca31fe3a6560d7cb9c4209b4436c0672d3d8763b3684f623498b7615511b437c7e1116be4954ea7bdc7fbee983a7502e5887bb278bfa09879e273058';
 
 function createInitialTopicProgress(topicId: string, approachId: string): TopicProgress {
   return {
@@ -586,3 +593,67 @@ export function localPromoteBand(
   saveLocalLearners(learners);
   return learner;
 }
+
+function timingSafeHexEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+export function isLocalOwnerToken(token: string | null | undefined): boolean {
+  return token === LOCAL_OWNER_SESSION_TOKEN;
+}
+
+export async function localAdminLogin(
+  email: string,
+  password: string
+): Promise<{ token: string; owner: OwnerSessionInfo }> {
+  if (email.trim().toLowerCase() !== OWNER_EMAIL_LOWER) {
+    throw new Error('Email hoặc mật khẩu định danh Chính chủ không chính xác.');
+  }
+  const derivedHex = await deriveScryptHex(password, OWNER_SALT);
+  if (!timingSafeHexEqual(derivedHex, OWNER_HASH_HEX)) {
+    throw new Error('Email hoặc mật khẩu định danh Chính chủ không chính xác.');
+  }
+  return {
+    token: LOCAL_OWNER_SESSION_TOKEN,
+    owner: {
+      fullName: 'Lê Quốc Thái',
+      email: 'Thompsonleee2@gmail.com',
+      role: 'owner',
+    },
+  };
+}
+
+export function getLocalAllLearners(): LearnerProfile[] {
+  return [...loadLocalLearners()].sort(
+    (a, b) => new Date(b.lastActiveAt).getTime() - new Date(a.lastActiveAt).getTime()
+  );
+}
+
+export function localDeleteLearner(id: string): boolean {
+  const learners = loadLocalLearners();
+  const next = learners.filter((l) => l.id !== id);
+  if (next.length === learners.length) return false;
+  saveLocalLearners(next);
+  return true;
+}
+
+export function localResetLearnerStage(id: string, targetStage: StageId): LearnerProfile | null {
+  const learners = loadLocalLearners();
+  const learner = learners.find((l) => l.id === id);
+  if (!learner) return null;
+  const tId = learner.activeTopicId;
+  if (learner.topicProgress[tId]) {
+    learner.topicProgress[tId].unlockedStage = targetStage;
+    if (targetStage === '00A') {
+      learner.topicProgress[tId].stage00ACompleted = false;
+    }
+    saveLocalLearners(learners);
+  }
+  return learner;
+}
+

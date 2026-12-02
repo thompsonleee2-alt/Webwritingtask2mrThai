@@ -19,7 +19,13 @@ import type {
   WritingStageId,
 } from '../types';
 import { normalizeIeltsBand } from '../utils/bandRules';
-import { parseJsonResponse } from '../utils/safeFetch';
+import { isApiUnavailableError, parseJsonResponse } from '../utils/safeFetch';
+import {
+  getLocalAllLearners,
+  isLocalOwnerToken,
+  localDeleteLearner,
+  localResetLearnerStage,
+} from '../utils/localLearnerStore';
 
 interface OwnerPortalProps {
   owner: OwnerSessionInfo;
@@ -49,6 +55,15 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
   const fetchLearners = async () => {
     setLoading(true);
     setError('');
+    if (isLocalOwnerToken(ownerToken)) {
+      const localList = getLocalAllLearners();
+      setLearners(localList);
+      if (!selectedLearnerId && localList.length > 0) {
+        setSelectedLearnerId(localList[0].id);
+      }
+      setLoading(false);
+      return;
+    }
     try {
       const res = await fetch('/api/admin/learners', {
         headers: { Authorization: `Bearer ${ownerToken}` },
@@ -62,7 +77,15 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
         setSelectedLearnerId(data.learners[0].id);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Lỗi tải dữ liệu quản trị.');
+      if (isApiUnavailableError(err)) {
+        const localList = getLocalAllLearners();
+        setLearners(localList);
+        if (!selectedLearnerId && localList.length > 0) {
+          setSelectedLearnerId(localList[0].id);
+        }
+      } else {
+        setError(err instanceof Error ? err.message : 'Lỗi tải dữ liệu quản trị.');
+      }
     } finally {
       setLoading(false);
     }
@@ -117,6 +140,12 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
   }, [learners]);
 
   const handleDeleteLearner = async (id: string) => {
+    if (isLocalOwnerToken(ownerToken)) {
+      localDeleteLearner(id);
+      setLearners((prev) => prev.filter((l) => l.id !== id));
+      if (selectedLearnerId === id) setSelectedLearnerId(null);
+      return;
+    }
     try {
       const res = await fetch(`/api/admin/learners/${id}`, {
         method: 'DELETE',
@@ -128,12 +157,23 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
           setSelectedLearnerId(null);
         }
       }
-    } catch {
-      // ignore
+    } catch (err) {
+      if (isApiUnavailableError(err)) {
+        localDeleteLearner(id);
+        setLearners((prev) => prev.filter((l) => l.id !== id));
+        if (selectedLearnerId === id) setSelectedLearnerId(null);
+      }
     }
   };
 
   const handleResetStage = async (id: string, targetStage: StageId) => {
+    if (isLocalOwnerToken(ownerToken)) {
+      const updated = localResetLearnerStage(id, targetStage);
+      if (updated) {
+        setLearners((prev) => prev.map((l) => (l.id === id ? updated : l)));
+      }
+      return;
+    }
     try {
       const res = await fetch(`/api/admin/learners/${id}/reset-stage`, {
         method: 'POST',
@@ -147,14 +187,20 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
       if (res.ok && data.learner) {
         setLearners((prev) => prev.map((l) => (l.id === id ? data.learner! : l)));
       }
-    } catch {
-      // ignore
+    } catch (err) {
+      if (isApiUnavailableError(err)) {
+        const updated = localResetLearnerStage(id, targetStage);
+        if (updated) {
+          setLearners((prev) => prev.map((l) => (l.id === id ? updated : l)));
+        }
+      }
     }
   };
 
   const handleAddTopic = async (e: React.FormEvent) => {
     e.preventDefault();
     if (newPromptEn.trim().length < 20) return;
+    setError('');
     setAddingTopic(true);
     try {
       const res = await fetch('/api/ai/generate-topic', {
@@ -162,11 +208,20 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ promptEn: newPromptEn.trim() }),
       });
-      const data = await parseJsonResponse<{ topic?: IELTSTopic }>(res);
-      if (res.ok && data.topic) {
-        onTopicAdded(data.topic);
-        setNewPromptEn('');
+      const data = await parseJsonResponse<{ topic?: IELTSTopic; error?: string }>(res);
+      if (!res.ok || !data.topic) {
+        throw new Error(data.error || 'Không thể tạo đề bài mới bằng Gemini AI.');
       }
+      onTopicAdded(data.topic);
+      setNewPromptEn('');
+    } catch (err) {
+      setError(
+        isApiUnavailableError(err)
+          ? 'Tính năng tạo đề bài tự động bằng Gemini AI cần kết nối máy chủ API đang hoạt động.'
+          : err instanceof Error
+            ? err.message
+            : 'Không thể tạo đề bài mới.'
+      );
     } finally {
       setAddingTopic(false);
     }

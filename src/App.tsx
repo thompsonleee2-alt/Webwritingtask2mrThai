@@ -18,6 +18,7 @@ import {
 import { isApiUnavailableError, parseJsonResponse } from './utils/safeFetch';
 import {
   getLocalQuickLearners,
+  isLocalOwnerToken,
   localLoadDemoLearner,
   localLoginLearner,
   localPromoteBand,
@@ -339,7 +340,7 @@ export default function App() {
   };
 
   const handleLogoutOwner = async () => {
-    if (ownerToken) {
+    if (ownerToken && !isLocalOwnerToken(ownerToken)) {
       await fetch('/api/admin/logout', {
         method: 'POST',
         headers: { Authorization: `Bearer ${ownerToken}` },

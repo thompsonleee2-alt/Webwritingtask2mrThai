@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Lock, ShieldCheck, X } from 'lucide-react';
 import type { OwnerSessionInfo } from '../types';
-import { parseJsonResponse } from '../utils/safeFetch';
+import { isApiUnavailableError, parseJsonResponse } from '../utils/safeFetch';
+import { localAdminLogin } from '../utils/localLearnerStore';
 
 interface OwnerPortalModalProps {
   open: boolean;
@@ -45,8 +46,23 @@ export const OwnerPortalModal: React.FC<OwnerPortalModalProps> = ({
         throw new Error(data.error || 'Đăng nhập Chính chủ thất bại.');
       }
       setPassword('');
-      onSuccess(data.token as string, data.owner as OwnerSessionInfo);
+      onSuccess(data.token, data.owner);
     } catch (err) {
+      if (isApiUnavailableError(err)) {
+        try {
+          const fallbackSession = await localAdminLogin(email.trim(), password);
+          setPassword('');
+          onSuccess(fallbackSession.token, fallbackSession.owner);
+          return;
+        } catch (authErr) {
+          setError(
+            authErr instanceof Error
+              ? authErr.message
+              : 'Email hoặc mật khẩu định danh Chính chủ không chính xác.'
+          );
+          return;
+        }
+      }
       setError(err instanceof Error ? err.message : 'Lỗi xác thực Chính chủ.');
     } finally {
       setLoading(false);
