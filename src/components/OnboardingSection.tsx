@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
-import { ArrowRight, BookOpenCheck, Info, Sparkles, UserPlus, Users } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import type { User } from 'firebase/auth';
+import { ArrowRight, BookOpenCheck, CheckCircle2, Cloud, Info, Sparkles, UserPlus, Users } from 'lucide-react';
 import type { QuickLearnerSummary, StageId } from '../types';
 import {
   IELTS_CURRENT_BANDS,
@@ -11,6 +12,9 @@ import {
 interface OnboardingSectionProps {
   quickLearners: QuickLearnerSummary[];
   loading: boolean;
+  firebaseUser: User | null;
+  onGoogleConnect: () => Promise<User | null>;
+  onGoogleDisconnect: () => Promise<void>;
   onLoginSubmit: (data: {
     fullName: string;
     email: string;
@@ -38,6 +42,9 @@ const STAGE_LABEL_MAP: Record<StageId, string> = {
 export const OnboardingSection: React.FC<OnboardingSectionProps> = ({
   quickLearners,
   loading,
+  firebaseUser,
+  onGoogleConnect,
+  onGoogleDisconnect,
   onLoginSubmit,
   onQuickReLogin,
   onLoadDemo,
@@ -49,6 +56,18 @@ export const OnboardingSection: React.FC<OnboardingSectionProps> = ({
   const [targetBand, setTargetBand] = useState(6.5);
   const [error, setError] = useState('');
   const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    if (firebaseUser) {
+      if (!fullName && firebaseUser.displayName) {
+        setFullName(firebaseUser.displayName);
+      }
+      if (!email && firebaseUser.email) {
+        setEmail(firebaseUser.email);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [firebaseUser?.uid]);
 
   const allowedTargetBands = useMemo(() => getAllowedTargetBands(currentBand), [currentBand]);
   const tierProfile = useMemo(() => getBandTierProfile(targetBand), [targetBand]);
@@ -187,7 +206,52 @@ export const OnboardingSection: React.FC<OnboardingSectionProps> = ({
               </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+            <div className="mt-5 rounded-2xl border border-teal-200 bg-teal-50/70 p-4">
+              {firebaseUser ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-teal-900">
+                  <span className="inline-flex items-center gap-1.5">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-700" />
+                    <span>
+                      Đã liên kết Google Đám mây: {firebaseUser.email} (Đồng bộ tự động về Giáo viên &amp; Google Sheet)
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={onGoogleDisconnect}
+                    className="rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-[11px] font-bold text-teal-800 hover:bg-teal-100 cursor-pointer"
+                  >
+                    Đổi tài khoản Google
+                  </button>
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="text-xs font-medium text-slate-700">
+                    <span className="font-bold text-teal-900">Đồng bộ Đám mây Firebase:</span> Kết nối tài khoản Google để bài viết &amp; tiến độ đồng bộ tức thì với Giáo viên ở mọi thiết bị.
+                  </div>
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={async () => {
+                      setError('');
+                      try {
+                        await onGoogleConnect();
+                      } catch (err) {
+                        setError(
+                          err instanceof Error ? err.message : 'Không thể kết nối tài khoản Google.'
+                        );
+                      }
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-teal-300 px-3.5 py-2 text-xs font-bold text-teal-900 shadow-xs hover:bg-teal-100 disabled:opacity-60 cursor-pointer shrink-0"
+                  >
+                    <Cloud className="h-3.5 w-3.5 text-teal-700" />
+                    <span>Kết nối Google trước</span>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <form onSubmit={handleSubmit} className="mt-5 space-y-5">
               <div>
                 <label className="block text-sm font-bold text-indigo-950" htmlFor="learner-name">
                   Họ và tên

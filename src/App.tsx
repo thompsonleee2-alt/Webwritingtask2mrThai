@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
 import { Header } from './components/Header';
 import { OnboardingSection } from './components/OnboardingSection';
 import { OwnerPortal } from './components/OwnerPortal';
@@ -10,13 +11,21 @@ import { Stage08ReviewChallenge } from './components/Stage08ReviewChallenge';
 import { STAGE_SEQUENCE, StageStepper } from './components/StageStepper';
 import { WritingStage } from './components/WritingStage';
 import { BUILTIN_TOPICS } from './data/topics';
+import { auth, googleProvider, OWNER_FIREBASE_EMAIL } from './firebase';
 import {
   getRequiredTopicsForLevel,
   getTopicForTargetBand,
   getTopicsVisibleForLearner,
 } from './utils/bandRules';
+import {
+  fetchFirestoreLearner,
+  promoteFirestoreLearnerBand,
+  syncFirestoreLearner,
+  upsertFirestoreLearnerOnLogin,
+} from './utils/firestoreSync';
 import { isApiUnavailableError, parseJsonResponse } from './utils/safeFetch';
 import {
+  forwardClientLeadToAppsScript,
   getLocalQuickLearners,
   isLocalOwnerToken,
   localLoadDemoLearner,
@@ -84,8 +93,31 @@ export default function App() {
   const [ownerInfo, setOwnerInfo] = useState<OwnerSessionInfo | null>(null);
   const [ownerModalOpen, setOwnerModalOpen] = useState(false);
   const [showOwnerPortal, setShowOwnerPortal] = useState(false);
+  const [firebaseUser, setFirebaseUser] = useState<User | null>(auth.currentUser);
 
   const syncTimeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, async (user) => {
+      setFirebaseUser(user);
+      if (user) {
+        const savedId = localStorage.getItem(ACTIVE_LEARNER_STORAGE_KEY);
+        if (savedId === user.uid) {
+          try {
+            const cloudProfile = await fetchFirestoreLearner(user.uid);
+            if (cloudProfile) {
+              setLearner(cloudProfile);
+              const activeProg = cloudProfile.topicProgress[cloudProfile.activeTopicId];
+              setCurrentStage(activeProg?.unlockedStage || '00A');
+            }
+          } catch {
+            // ignore transient startup lookup
+          }
+        }
+      }
+    });
+    return () => unsub();
+  }, []);
 
   const allTopics = useMemo(() => [...BUILTIN_TOPICS, ...customTopics], [customTopics]);
 
@@ -195,6 +227,21 @@ export default function App() {
         window.clearTimeout(syncTimeoutRef.current);
       }
       syncTimeoutRef.current = window.setTimeout(async () => {
+        let syncedSomewhere = false;
+
+        if (!updatedLearner.isDemo && auth.currentUser && updatedLearner.id === auth.currentUser.uid) {
+          try {
+            await syncFirestoreLearner(
+              auth.currentUser.uid,
+              updatedLearner.activeTopicId,
+              updatedLearner.topicProgress
+            );
+            syncedSomewhere = true;
+          } catch (fbErr) {
+            console.warn('[Firestore Sync]', fbErr);
+          }
+        }
+
         try {
           const res = await fetch(`/api/learners/${updatedLearner.id}/sync`, {
             method: 'PUT',
@@ -206,7 +253,7 @@ export default function App() {
           });
           if (res.ok) {
             await parseJsonResponse(res);
-            setSyncStatus('synced');
+            syncedSomewhere = true;
             refreshQuickList();
           } else {
             localSyncLearner(
@@ -214,7 +261,7 @@ export default function App() {
               updatedLearner.activeTopicId,
               updatedLearner.topicProgress
             );
-            setSyncStatus('synced');
+            syncedSomewhere = true;
           }
         } catch (err) {
           if (isApiUnavailableError(err)) {
@@ -223,11 +270,11 @@ export default function App() {
               updatedLearner.activeTopicId,
               updatedLearner.topicProgress
             );
-            setSyncStatus('synced');
-          } else {
-            setSyncStatus('error');
+            syncedSomewhere = true;
           }
         }
+
+        setSyncStatus(syncedSomewhere ? 'synced' : 'error');
       }, 350);
     },
     [refreshQuickList]
@@ -246,6 +293,29 @@ export default function App() {
     refreshQuickList();
   };
 
+  const handleGoogleConnect = async (): Promise<User | null> => {
+    const cred = await signInWithPopup(auth, googleProvider);
+    setFirebaseUser(cred.user);
+    return cred.user;
+  };
+
+  const handleGoogleDisconnect = async () => {
+    await signOut(auth).catch(() => {});
+    setFirebaseUser(null);
+  };
+
+  const handleConnectOwnerGoogle = async () => {
+    const cred = await signInWithPopup(auth, googleProvider);
+    const signedEmail = (cred.user.email || '').trim().toLowerCase();
+    if (signedEmail !== OWNER_FIREBASE_EMAIL || !cred.user.emailVerified) {
+      await signOut(auth).catch(() => {});
+      throw new Error(
+        `Tài khoản Google (${cred.user.email || 'không xác định'}) không khớp email Chính chủ (${OWNER_FIREBASE_EMAIL}).`
+      );
+    }
+    setFirebaseUser(cred.user);
+  };
+
   const handleLoginSubmit = async (payload: {
     fullName: string;
     email: string;
@@ -255,14 +325,75 @@ export default function App() {
   }) => {
     setAuthLoading(true);
     try {
+      let fbUser = auth.currentUser;
+      if (!fbUser) {
+        try {
+          const cred = await signInWithPopup(auth, googleProvider);
+          fbUser = cred.user;
+          setFirebaseUser(fbUser);
+        } catch (popupErr: unknown) {
+          const code =
+            typeof popupErr === 'object' && popupErr && 'code' in popupErr
+              ? String((popupErr as { code?: string }).code)
+              : '';
+          if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+            throw new Error(
+              'Bạn đã đóng cửa sổ đăng nhập Google. Vui lòng chọn tài khoản Google để đồng bộ hồ sơ học tập lên Đám mây.'
+            );
+          }
+          // For popup-blocked in restricted iframes, continue with backend/local fallback
+          fbUser = null;
+        }
+      }
+
+      if (fbUser && fbUser.emailVerified) {
+        const { learner: cloudLearner, action } = await upsertFirestoreLearnerOnLogin(
+          fbUser,
+          payload
+        );
+        const hasClientWebhook = Boolean((import.meta.env.VITE_APPS_SCRIPT_WEBHOOK_URL || '').trim());
+        if (hasClientWebhook) {
+          void forwardClientLeadToAppsScript({
+            action,
+            fullName: cloudLearner.fullName,
+            email: cloudLearner.email,
+            dob: cloudLearner.dob,
+            currentBand: cloudLearner.currentBand,
+            targetBand: cloudLearner.targetBand,
+            learnerId: cloudLearner.id,
+          });
+        }
+        // Best-effort sync to Express backend too (for server-side APPS_SCRIPT_WEBHOOK_URL if configured)
+        void fetch('/api/learners/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...payload, skipWebhook: hasClientWebhook }),
+        }).catch(() => {});
+
+        handleLearnerAuthenticated(cloudLearner);
+        return;
+      }
+
+      const hasClientWebhook = Boolean((import.meta.env.VITE_APPS_SCRIPT_WEBHOOK_URL || '').trim());
       const res = await fetch('/api/learners/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ ...payload, skipWebhook: hasClientWebhook }),
       });
       const data = await parseJsonResponse<{ learner?: LearnerProfile; error?: string }>(res);
       if (!res.ok || !data.learner) {
         throw new Error(data.error || 'Đăng nhập thất bại.');
+      }
+      if (hasClientWebhook) {
+        void forwardClientLeadToAppsScript({
+          action: 'login',
+          fullName: data.learner.fullName,
+          email: data.learner.email,
+          dob: data.learner.dob,
+          currentBand: data.learner.currentBand,
+          targetBand: data.learner.targetBand,
+          learnerId: data.learner.id,
+        });
       }
       handleLearnerAuthenticated(data.learner);
     } catch (err) {
@@ -340,7 +471,11 @@ export default function App() {
   };
 
   const handleLogoutOwner = async () => {
-    if (ownerToken && !isLocalOwnerToken(ownerToken)) {
+    if (
+      ownerToken &&
+      !isLocalOwnerToken(ownerToken) &&
+      !ownerToken.startsWith('firebase-owner-')
+    ) {
       await fetch('/api/admin/logout', {
         method: 'POST',
         headers: { Authorization: `Bearer ${ownerToken}` },
@@ -455,6 +590,19 @@ export default function App() {
     scorePercent?: number
   ) => {
     if (!learner) return;
+    if (!learner.isDemo && auth.currentUser && learner.id === auth.currentUser.uid) {
+      const updatedCloud = await promoteFirestoreLearnerBand(
+        learner,
+        decision,
+        newTargetBand,
+        scorePercent
+      );
+      setLearner(updatedCloud);
+      if (decision === 'level_up') {
+        setCurrentStage('00A');
+      }
+      return;
+    }
     try {
       const res = await fetch(`/api/learners/${learner.id}/band`, {
         method: 'PUT',
@@ -502,7 +650,9 @@ export default function App() {
           <OwnerPortal
             owner={ownerInfo}
             ownerToken={ownerToken}
+            firebaseUser={firebaseUser}
             topics={allTopics}
+            onConnectOwnerGoogle={handleConnectOwnerGoogle}
             onLogoutOwner={handleLogoutOwner}
             onTopicAdded={(t) => setCustomTopics((prev) => [...prev, t])}
             onBackToStudio={() => setShowOwnerPortal(false)}
@@ -511,6 +661,9 @@ export default function App() {
           <OnboardingSection
             quickLearners={quickLearners}
             loading={authLoading}
+            firebaseUser={firebaseUser}
+            onGoogleConnect={handleGoogleConnect}
+            onGoogleDisconnect={handleGoogleDisconnect}
             onLoginSubmit={handleLoginSubmit}
             onQuickReLogin={handleQuickReLogin}
             onLoadDemo={handleLoadDemo}

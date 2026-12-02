@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { Lock, ShieldCheck, X } from 'lucide-react';
+import { signInWithPopup, signOut } from 'firebase/auth';
+import { Cloud, Lock, ShieldCheck, X } from 'lucide-react';
+import { auth, googleProvider, OWNER_FIREBASE_EMAIL } from '../firebase';
 import type { OwnerSessionInfo } from '../types';
 import { isApiUnavailableError, parseJsonResponse } from '../utils/safeFetch';
 import { localAdminLogin } from '../utils/localLearnerStore';
@@ -21,6 +23,34 @@ export const OwnerPortalModal: React.FC<OwnerPortalModalProps> = ({
   const [error, setError] = useState('');
 
   if (!open) return null;
+
+  const handleGoogleOwnerLogin = async () => {
+    setError('');
+    setLoading(true);
+    try {
+      const cred = await signInWithPopup(auth, googleProvider);
+      const signedEmail = (cred.user.email || '').trim().toLowerCase();
+      if (signedEmail !== OWNER_FIREBASE_EMAIL || !cred.user.emailVerified) {
+        await signOut(auth).catch(() => {});
+        throw new Error(
+          `Tài khoản Google (${cred.user.email || 'không xác định'}) không khớp email Chính chủ (${OWNER_FIREBASE_EMAIL}).`
+        );
+      }
+      onSuccess(`firebase-owner-${cred.user.uid}`, {
+        fullName: 'Lê Quốc Thái',
+        email: 'Thompsonleee2@gmail.com',
+        role: 'owner',
+      });
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Không thể đăng nhập Google Chính chủ. Vui lòng thử lại.'
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,7 +121,31 @@ export const OwnerPortalModal: React.FC<OwnerPortalModalProps> = ({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+        <div className="mt-5 rounded-2xl border border-teal-200 bg-teal-50/75 p-4">
+          <div className="text-xs font-bold text-teal-950">
+            Đồng bộ Real-time từ mọi thiết bị (Khuyên dùng)
+          </div>
+          <p className="mt-1 text-xs font-medium text-slate-700">
+            Đăng nhập bằng tài khoản Google Chính chủ (<strong>Thompsonleee2@gmail.com</strong>) để xem toàn bộ học viên từ mọi địa điểm theo thời gian thực.
+          </p>
+          <button
+            type="button"
+            disabled={loading}
+            onClick={handleGoogleOwnerLogin}
+            className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-teal-800 disabled:opacity-60 cursor-pointer"
+          >
+            <Cloud className="h-4 w-4" />
+            <span>{loading ? 'Đang xác thực Google...' : 'Đăng nhập nhanh bằng Google Chính chủ'}</span>
+          </button>
+        </div>
+
+        <div className="my-4 flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-slate-400">
+          <div className="h-px flex-1 bg-violet-200" />
+          <span>Hoặc dùng mật khẩu định danh</span>
+          <div className="h-px flex-1 bg-violet-200" />
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-bold text-indigo-950" htmlFor="owner-email">
               Email Chính chủ
@@ -129,7 +183,7 @@ export const OwnerPortalModal: React.FC<OwnerPortalModalProps> = ({
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 py-3.5 text-[15px] font-bold text-white shadow-sm transition hover:bg-violet-800 disabled:opacity-60 cursor-pointer"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 py-3 text-[15px] font-bold text-white shadow-sm transition hover:bg-violet-800 disabled:opacity-60 cursor-pointer"
           >
             <Lock className="h-4 w-4" />
             <span>{loading ? 'Đang xác thực...' : 'Mở Cổng Quản Trị Chính Chủ'}</span>

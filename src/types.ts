@@ -206,6 +206,7 @@ export interface BandLevelRecord {
 
 export interface LearnerProfile {
   id: string;
+  ownerUid?: string;
   fullName: string;
   email: string;
   dob: string;

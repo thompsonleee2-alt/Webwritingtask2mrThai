@@ -1,5 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import type { User } from 'firebase/auth';
 import {
+  CheckCircle2,
+  Cloud,
   Eye,
   LogOut,
   Plus,
@@ -10,6 +13,7 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
+import { OWNER_FIREBASE_EMAIL } from '../firebase';
 import type {
   IELTSTopic,
   LearnerProfile,
@@ -19,6 +23,11 @@ import type {
   WritingStageId,
 } from '../types';
 import { normalizeIeltsBand } from '../utils/bandRules';
+import {
+  deleteFirestoreLearner,
+  resetFirestoreLearnerStage,
+  subscribeAllFirestoreLearners,
+} from '../utils/firestoreSync';
 import { isApiUnavailableError, parseJsonResponse } from '../utils/safeFetch';
 import {
   getLocalAllLearners,
@@ -30,7 +39,9 @@ import {
 interface OwnerPortalProps {
   owner: OwnerSessionInfo;
   ownerToken: string;
+  firebaseUser: User | null;
   topics: IELTSTopic[];
+  onConnectOwnerGoogle: () => Promise<void>;
   onLogoutOwner: () => void;
   onTopicAdded: (topic: IELTSTopic) => void;
   onBackToStudio: () => void;
@@ -39,25 +50,59 @@ interface OwnerPortalProps {
 export const OwnerPortal: React.FC<OwnerPortalProps> = ({
   owner,
   ownerToken,
+  firebaseUser,
   topics,
+  onConnectOwnerGoogle,
   onLogoutOwner,
   onTopicAdded,
   onBackToStudio,
 }) => {
-  const [learners, setLearners] = useState<LearnerProfile[]>([]);
+  const [serverLearners, setServerLearners] = useState<LearnerProfile[]>([]);
+  const [cloudLearners, setCloudLearners] = useState<LearnerProfile[]>([]);
   const [loading, setLoading] = useState(true);
+  const [connectingGoogle, setConnectingGoogle] = useState(false);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [selectedLearnerId, setSelectedLearnerId] = useState<string | null>(null);
   const [newPromptEn, setNewPromptEn] = useState('');
   const [addingTopic, setAddingTopic] = useState(false);
 
+  const isOwnerGoogleConnected = Boolean(
+    firebaseUser &&
+      firebaseUser.emailVerified &&
+      firebaseUser.email?.trim().toLowerCase() === OWNER_FIREBASE_EMAIL
+  );
+
+  const isFirebaseSessionToken =
+    ownerToken.startsWith('firebase-owner-') || isLocalOwnerToken(ownerToken);
+
+  const learners = useMemo(() => {
+    const byId = new Map<string, LearnerProfile>();
+    serverLearners.forEach((l) => byId.set(l.id, l));
+    cloudLearners.forEach((cl) => {
+      // Cloud Firestore records override same ID or same email non-demo record
+      for (const [k, existing] of byId.entries()) {
+        if (
+          !existing.isDemo &&
+          existing.email.toLowerCase() === cl.email.toLowerCase() &&
+          k !== cl.id
+        ) {
+          byId.delete(k);
+        }
+      }
+      byId.set(cl.id, cl);
+    });
+    return Array.from(byId.values()).sort(
+      (a, b) => new Date(b.lastActiveAt).getTime() - new Date(a.lastActiveAt).getTime()
+    );
+  }, [serverLearners, cloudLearners]);
+
   const fetchLearners = async () => {
     setLoading(true);
     setError('');
-    if (isLocalOwnerToken(ownerToken)) {
+    if (isFirebaseSessionToken) {
       const localList = getLocalAllLearners();
-      setLearners(localList);
+      setServerLearners(localList);
       if (!selectedLearnerId && localList.length > 0) {
         setSelectedLearnerId(localList[0].id);
       }
@@ -72,14 +117,14 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
       if (!res.ok || !data.learners) {
         throw new Error(data.error || 'Không thể tải danh sách học viên.');
       }
-      setLearners(data.learners);
+      setServerLearners(data.learners);
       if (!selectedLearnerId && data.learners.length > 0) {
         setSelectedLearnerId(data.learners[0].id);
       }
     } catch (err) {
       if (isApiUnavailableError(err)) {
         const localList = getLocalAllLearners();
-        setLearners(localList);
+        setServerLearners(localList);
         if (!selectedLearnerId && localList.length > 0) {
           setSelectedLearnerId(localList[0].id);
         }
@@ -95,6 +140,26 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
     fetchLearners();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ownerToken]);
+
+  useEffect(() => {
+    if (!isOwnerGoogleConnected) {
+      setCloudLearners([]);
+      return;
+    }
+    const unsub = subscribeAllFirestoreLearners(
+      (list) => {
+        setCloudLearners(list);
+        if (list.length > 0 && !selectedLearnerId) {
+          setSelectedLearnerId(list[0].id);
+        }
+      },
+      (err) => {
+        console.warn('[OwnerPortal Firestore]', err);
+      }
+    );
+    return () => unsub();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOwnerGoogleConnected]);
 
   const filteredLearners = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -140,9 +205,18 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
   }, [learners]);
 
   const handleDeleteLearner = async (id: string) => {
-    if (isLocalOwnerToken(ownerToken)) {
+    const target = learners.find((l) => l.id === id);
+    if (isOwnerGoogleConnected && target?.ownerUid) {
+      try {
+        await deleteFirestoreLearner(id);
+        setCloudLearners((prev) => prev.filter((l) => l.id !== id));
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Không thể xóa hồ sơ trên Firestore.');
+      }
+    }
+    if (isFirebaseSessionToken) {
       localDeleteLearner(id);
-      setLearners((prev) => prev.filter((l) => l.id !== id));
+      setServerLearners((prev) => prev.filter((l) => l.id !== id));
       if (selectedLearnerId === id) setSelectedLearnerId(null);
       return;
     }
@@ -152,7 +226,7 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
         headers: { Authorization: `Bearer ${ownerToken}` },
       });
       if (res.ok) {
-        setLearners((prev) => prev.filter((l) => l.id !== id));
+        setServerLearners((prev) => prev.filter((l) => l.id !== id));
         if (selectedLearnerId === id) {
           setSelectedLearnerId(null);
         }
@@ -160,17 +234,26 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
     } catch (err) {
       if (isApiUnavailableError(err)) {
         localDeleteLearner(id);
-        setLearners((prev) => prev.filter((l) => l.id !== id));
+        setServerLearners((prev) => prev.filter((l) => l.id !== id));
         if (selectedLearnerId === id) setSelectedLearnerId(null);
       }
     }
   };
 
   const handleResetStage = async (id: string, targetStage: StageId) => {
-    if (isLocalOwnerToken(ownerToken)) {
+    const target = learners.find((l) => l.id === id);
+    if (isOwnerGoogleConnected && target?.ownerUid) {
+      try {
+        const updatedCloud = await resetFirestoreLearnerStage(target, targetStage);
+        setCloudLearners((prev) => prev.map((l) => (l.id === id ? updatedCloud : l)));
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Không thể đặt lại tiến độ trên Firestore.');
+      }
+    }
+    if (isFirebaseSessionToken) {
       const updated = localResetLearnerStage(id, targetStage);
       if (updated) {
-        setLearners((prev) => prev.map((l) => (l.id === id ? updated : l)));
+        setServerLearners((prev) => prev.map((l) => (l.id === id ? updated : l)));
       }
       return;
     }
@@ -185,13 +268,13 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
       });
       const data = await parseJsonResponse<{ learner?: LearnerProfile }>(res);
       if (res.ok && data.learner) {
-        setLearners((prev) => prev.map((l) => (l.id === id ? data.learner! : l)));
+        setServerLearners((prev) => prev.map((l) => (l.id === id ? data.learner! : l)));
       }
     } catch (err) {
       if (isApiUnavailableError(err)) {
         const updated = localResetLearnerStage(id, targetStage);
         if (updated) {
-          setLearners((prev) => prev.map((l) => (l.id === id ? updated : l)));
+          setServerLearners((prev) => prev.map((l) => (l.id === id ? updated : l)));
         }
       }
     }
@@ -282,6 +365,49 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Cloud Sync Banner */}
+      {isOwnerGoogleConnected ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-300 bg-emerald-50/80 px-5 py-3.5 text-sm font-bold text-emerald-950">
+          <span className="inline-flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 text-emerald-700" />
+            <span>
+              Đang đồng bộ Real-time từ Firebase Firestore ({cloudLearners.length} hồ sơ đám mây từ mọi địa điểm)
+            </span>
+          </span>
+          <span className="font-mono text-xs text-emerald-800">{firebaseUser?.email}</span>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50/90 px-5 py-4">
+          <div className="text-sm font-medium text-amber-950">
+            <strong className="font-extrabold">Chưa bật đồng bộ Đám mây Firebase:</strong> Kết nối tài khoản Google{' '}
+            <span className="font-mono font-bold">Thompsonleee2@gmail.com</span> để tự động nhận dữ liệu học viên đăng nhập từ các nơi khác theo thời gian thực.
+          </div>
+          <button
+            type="button"
+            disabled={connectingGoogle}
+            onClick={async () => {
+              setError('');
+              setConnectingGoogle(true);
+              try {
+                await onConnectOwnerGoogle();
+              } catch (err) {
+                setError(
+                  err instanceof Error
+                    ? err.message
+                    : 'Không thể kết nối Google Chính chủ.'
+                );
+              } finally {
+                setConnectingGoogle(false);
+              }
+            }}
+            className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-teal-800 disabled:opacity-60 cursor-pointer shrink-0"
+          >
+            <Cloud className="h-3.5 w-3.5" />
+            <span>{connectingGoogle ? 'Đang kết nối...' : 'Kết nối Google Chính chủ'}</span>
+          </button>
+        </div>
+      )}
 
       {/* KPI Strip */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

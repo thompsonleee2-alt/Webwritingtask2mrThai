@@ -1,0 +1,178 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1 / Global Safety Net: deny all unmatched paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdminToken() {
+      return isVerified() && (
+        request.auth.token.email == 'thompsonleee2@gmail.com' ||
+        request.auth.token.email == 'Thompsonleee2@gmail.com'
+      );
+    }
+
+    function isAdmin() {
+      return isAdminToken() || (
+        isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidLevelHistory(data) {
+      return !('levelHistory' in data) || (
+        data.levelHistory is list &&
+        data.levelHistory.size() <= 20 &&
+        (data.levelHistory.size() == 0 || data.levelHistory[0] is map)
+      );
+    }
+
+    function isValidLearner(data, learnerId) {
+      return data.keys().hasAll([
+          'id',
+          'ownerUid',
+          'fullName',
+          'email',
+          'dob',
+          'currentBand',
+          'targetBand',
+          'isDemo',
+          'activeTopicId',
+          'topicProgress',
+          'lastActiveAt',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'ownerUid',
+          'fullName',
+          'email',
+          'dob',
+          'currentBand',
+          'targetBand',
+          'isDemo',
+          'activeTopicId',
+          'topicProgress',
+          'levelHistory',
+          'lastActiveAt',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.id == learnerId &&
+        isValidId(data.ownerUid) &&
+        data.fullName is string &&
+        data.fullName.size() >= 1 &&
+        data.fullName.size() <= 120 &&
+        data.email is string &&
+        data.email.size() >= 3 &&
+        data.email.size() <= 180 &&
+        data.dob is string &&
+        data.dob.size() >= 4 &&
+        data.dob.size() <= 20 &&
+        data.currentBand is number &&
+        data.currentBand >= 3.5 &&
+        data.currentBand <= 8.5 &&
+        data.targetBand is number &&
+        data.targetBand >= 4.0 &&
+        data.targetBand <= 9.0 &&
+        data.targetBand > data.currentBand &&
+        data.isDemo is bool &&
+        data.isDemo == false &&
+        isValidId(data.activeTopicId) &&
+        data.topicProgress is map &&
+        data.topicProgress.size() <= 60 &&
+        isValidLevelHistory(data) &&
+        data.lastActiveAt is string &&
+        data.lastActiveAt.size() >= 10 &&
+        data.lastActiveAt.size() <= 64 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Learner profiles & progress
+    match /learners/{learnerId} {
+      allow get: if isVerified() && isValidId(learnerId) && (
+        request.auth.uid == learnerId || isAdmin()
+      );
+
+      // Pillar 8: No get()/exists() in allow list; enforce resource.data ownership or verified admin token
+      allow list: if isVerified() && (
+        isAdminToken() || existing().ownerUid == request.auth.uid
+      );
+
+      allow create: if isVerified() &&
+        isValidId(learnerId) &&
+        learnerId == request.auth.uid &&
+        isValidLearner(incoming(), learnerId) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() &&
+        isValidId(learnerId) &&
+        isValidLearner(incoming(), learnerId) &&
+        incoming().id == existing().id &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            existing().ownerUid == request.auth.uid && (
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'activeTopicId',
+                'topicProgress',
+                'lastActiveAt',
+                'updatedAt'
+              ]) ||
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'fullName',
+                'dob',
+                'currentBand',
+                'targetBand',
+                'activeTopicId',
+                'topicProgress',
+                'levelHistory',
+                'lastActiveAt',
+                'updatedAt'
+              ])
+            )
+          )
+        );
+
+      allow delete: if isVerified() && isValidId(learnerId) && (
+        existing().ownerUid == request.auth.uid || isAdmin()
+      );
+    }
+
+    // Admin registry (bootstrap via console / read-only to self or admin)
+    match /admins/{adminId} {
+      allow get: if isVerified() && isValidId(adminId) && (
+        request.auth.uid == adminId || isAdminToken()
+      );
+      allow list: if isVerified() && isAdminToken();
+      allow create, update, delete: if false;
+    }
+  }
+}

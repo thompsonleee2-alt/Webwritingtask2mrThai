@@ -1403,13 +1403,14 @@ async function startServer() {
 
   // Learner login / register / quick re-login
   app.post('/api/learners/login', (req, res) => {
-    const { fullName, email, dob, currentBand, targetBand, learnerId } = req.body as {
+    const { fullName, email, dob, currentBand, targetBand, learnerId, skipWebhook } = req.body as {
       fullName?: string;
       email?: string;
       dob?: string;
       currentBand?: number;
       targetBand?: number;
       learnerId?: string;
+      skipWebhook?: boolean;
     };
 
     const db = ensureDatabase();
@@ -1472,15 +1473,17 @@ async function startServer() {
       existing.dob = cleanDob;
       existing.lastActiveAt = new Date().toISOString();
       saveDatabase(db);
-      void forwardLeadToAppsScript({
-        action: 'login',
-        fullName: existing.fullName,
-        email: existing.email,
-        dob: existing.dob,
-        currentBand: existing.currentBand,
-        targetBand: existing.targetBand,
-        learnerId: existing.id,
-      });
+      if (!skipWebhook) {
+        void forwardLeadToAppsScript({
+          action: 'login',
+          fullName: existing.fullName,
+          email: existing.email,
+          dob: existing.dob,
+          currentBand: existing.currentBand,
+          targetBand: existing.targetBand,
+          learnerId: existing.id,
+        });
+      }
       res.json({ learner: existing });
       return;
     }
@@ -1507,15 +1510,17 @@ async function startServer() {
     };
     db.learners.push(newLearner);
     saveDatabase(db);
-    void forwardLeadToAppsScript({
-      action: 'register',
-      fullName: newLearner.fullName,
-      email: newLearner.email,
-      dob: newLearner.dob,
-      currentBand: newLearner.currentBand,
-      targetBand: newLearner.targetBand,
-      learnerId: newLearner.id,
-    });
+    if (!skipWebhook) {
+      void forwardLeadToAppsScript({
+        action: 'register',
+        fullName: newLearner.fullName,
+        email: newLearner.email,
+        dob: newLearner.dob,
+        currentBand: newLearner.currentBand,
+        targetBand: newLearner.targetBand,
+        learnerId: newLearner.id,
+      });
+    }
     res.json({ learner: newLearner });
   });
 
