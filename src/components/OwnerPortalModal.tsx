@@ -36,6 +36,29 @@ export const OwnerPortalModal: React.FC<OwnerPortalModalProps> = ({
           `Tài khoản Google (${cred.user.email || 'không xác định'}) không khớp email Chính chủ (${OWNER_FIREBASE_EMAIL}).`
         );
       }
+
+      try {
+        const idToken = await cred.user.getIdToken();
+        const res = await fetch('/api/admin/firebase-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idToken }),
+        });
+        const data = await parseJsonResponse<{
+          token?: string;
+          owner?: OwnerSessionInfo;
+          error?: string;
+        }>(res);
+        if (res.ok && data.token && data.owner) {
+          onSuccess(data.token, data.owner);
+          return;
+        }
+      } catch (apiErr) {
+        if (!isApiUnavailableError(apiErr)) {
+          throw apiErr;
+        }
+      }
+
       onSuccess(`firebase-owner-${cred.user.uid}`, {
         fullName: 'Lê Quốc Thái',
         email: 'Thompsonleee2@gmail.com',

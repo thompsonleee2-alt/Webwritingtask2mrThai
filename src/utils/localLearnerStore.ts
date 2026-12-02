@@ -19,7 +19,7 @@ import {
   normalizeIeltsBand,
 } from './bandRules';
 
-const LOCAL_DB_KEY = 't2_local_learners_fallback_v1';
+const LOCAL_DB_KEY = 't2_local_learners_fallback_v2';
 const LOCAL_OWNER_SESSION_TOKEN = 'local-owner-session';
 const OWNER_EMAIL_LOWER = 'thompsonleee2@gmail.com';
 const OWNER_SALT = 'lqt_ielts_studio_2026_salt';
@@ -202,39 +202,56 @@ function buildLocalDemoLearner(): LearnerProfile {
 }
 
 function seedDefaultLearners(): LearnerProfile[] {
-  const now = new Date().toISOString();
-  const t2First = getRequiredTopicsForLevel(BUILTIN_TOPICS, 6.5)[0] || BUILTIN_TOPICS[0];
-  const t3First = getRequiredTopicsForLevel(BUILTIN_TOPICS, 7.5)[0] || BUILTIN_TOPICS[0];
+  const created = new Date(Date.now() - 86400000 * 3).toISOString();
+  const activeNam = new Date(Date.now() - 3600000 * 4).toISOString();
+  const activeVy = new Date(Date.now() - 3600000 * 12).toISOString();
+  const initialVyTopic = getRequiredTopicsForLevel(BUILTIN_TOPICS, 6.5)[0] || BUILTIN_TOPICS[0];
+
+  const namProgress = createInitialTopicProgress('topic-ai-automation', 'approach-balanced');
+  namProgress.stage00ACompleted = true;
+  namProgress.stage00B = {
+    copiedToNotebook: true,
+    flashcardStatus: {},
+    flashcardsCompleted: true,
+    quizPassed100: true,
+    unmasteredIds: [],
+    quizAttempts: 2,
+  };
+  namProgress.unlockedStage = '02';
+
   return [
     buildLocalDemoLearner(),
     {
       id: 'learner-sample-hoang-nam',
       fullName: 'Trần Hoàng Nam',
-      email: 'hoangnam.ielts@gmail.com',
-      dob: '2002-11-20',
-      currentBand: 5.5,
-      targetBand: 6.5,
+      email: 'hoangnam.study@gmail.com',
+      dob: '2002-11-08',
+      currentBand: 6.0,
+      targetBand: 7.0,
       isDemo: false,
-      createdAt: now,
-      lastActiveAt: new Date(Date.now() - 3600000).toISOString(),
-      activeTopicId: t2First.id,
+      createdAt: created,
+      lastActiveAt: activeNam,
+      activeTopicId: 'topic-ai-automation',
       topicProgress: {
-        [t2First.id]: createInitialTopicProgress(t2First.id, t2First.approaches[0]?.id || ''),
+        'topic-ai-automation': namProgress,
       },
     },
     {
       id: 'learner-sample-thao-vy',
       fullName: 'Lê Thảo Vy',
-      email: 'thaovy.writing@gmail.com',
-      dob: '2005-03-08',
-      currentBand: 6.0,
-      targetBand: 7.5,
+      email: 'thaovy.ielts@gmail.com',
+      dob: '2005-09-20',
+      currentBand: 5.0,
+      targetBand: 6.5,
       isDemo: false,
-      createdAt: now,
-      lastActiveAt: new Date(Date.now() - 7200000).toISOString(),
-      activeTopicId: t3First.id,
+      createdAt: activeVy,
+      lastActiveAt: activeVy,
+      activeTopicId: initialVyTopic.id,
       topicProgress: {
-        [t3First.id]: createInitialTopicProgress(t3First.id, t3First.approaches[0]?.id || ''),
+        [initialVyTopic.id]: createInitialTopicProgress(
+          initialVyTopic.id,
+          initialVyTopic.approaches[0]?.id || ''
+        ),
       },
     },
   ];

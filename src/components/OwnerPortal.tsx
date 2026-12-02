@@ -177,7 +177,8 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
   const [sheetStatus, setSheetStatus] = useState<{
     configured: boolean;
     needsScriptUpdate: boolean;
-  }>({ configured: false, needsScriptUpdate: false });
+    fetchFailed?: boolean;
+  }>({ configured: false, needsScriptUpdate: false, fetchFailed: false });
   const [loading, setLoading] = useState(true);
   const [connectingGoogle, setConnectingGoogle] = useState(false);
   const [error, setError] = useState('');
@@ -220,13 +221,16 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
     }
   }, [learners, selectedLearnerId]);
 
-  const fetchLearners = async () => {
-    setLoading(true);
+  const fetchLearners = async (silent = false) => {
+    if (!silent) {
+      setLoading(true);
+    }
     setError('');
 
     const sheetPromise = fetchLearnersFromSheet(ownerToken).catch(() => ({
       configured: false,
       needsScriptUpdate: false,
+      fetchFailed: false,
       learners: [],
     }));
 
@@ -235,7 +239,8 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
         return getLocalAllLearners();
       }
       try {
-        const res = await fetch('/api/admin/learners', {
+        const res = await fetch(`/api/admin/learners?t=${Date.now()}`, {
+          cache: 'no-store',
           headers: { Authorization: `Bearer ${ownerToken}` },
         });
         const data = await parseJsonResponse<{ learners?: LearnerProfile[]; error?: string }>(res);
@@ -260,6 +265,7 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
       setSheetStatus({
         configured: sheetRes.configured,
         needsScriptUpdate: sheetRes.needsScriptUpdate,
+        fetchFailed: sheetRes.fetchFailed,
       });
       setServerLearners(localOrServerList);
     } catch (err) {
@@ -268,15 +274,37 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
       setSheetStatus({
         configured: sheetRes.configured,
         needsScriptUpdate: sheetRes.needsScriptUpdate,
+        fetchFailed: sheetRes.fetchFailed,
       });
-      setError(err instanceof Error ? err.message : 'Lỗi tải dữ liệu quản trị.');
+      if (!silent) {
+        setError(err instanceof Error ? err.message : 'Lỗi tải dữ liệu quản trị.');
+      }
     } finally {
-      setLoading(false);
+      if (!silent) {
+        setLoading(false);
+      }
     }
   };
 
   useEffect(() => {
-    fetchLearners();
+    fetchLearners(false);
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        fetchLearners(true);
+      }
+    };
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+    const intervalId = window.setInterval(() => {
+      fetchLearners(true);
+    }, 15000);
+
+    return () => {
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+      window.clearInterval(intervalId);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ownerToken]);
 
@@ -489,7 +517,7 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
-            onClick={fetchLearners}
+            onClick={() => fetchLearners(false)}
             className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-4 py-2.5 text-xs font-bold text-teal-800 hover:bg-teal-100 cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" />
@@ -522,6 +550,15 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
               <strong className="font-extrabold">Google Sheet đã kết nối chiều gửi:</strong> Hãy cập nhật hàm{' '}
               <span className="font-mono font-bold">doGet</span> &amp; <span className="font-mono font-bold">doPost</span> mới trong Apps Script và{' '}
               <strong>Triển khai phiên bản mới (New version)</strong> để web tự đọc danh sách học viên từ xa về bảng này.
+            </span>
+          </div>
+        </div>
+      ) : sheetStatus.fetchFailed ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50/90 px-5 py-3.5 text-sm font-medium text-amber-950">
+          <div className="flex items-start gap-2.5">
+            <FileSpreadsheet className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+            <span>
+              <strong className="font-extrabold">Trình duyệt đang chặn đọc trực tiếp từ Google Sheet (Brave Shields / CORS):</strong> Hãy tắt biểu tượng Khiên Brave (Shields) cho trang web này hoặc đăng nhập Chính chủ trên link máy chủ chính để luôn đồng bộ đầy đủ.
             </span>
           </div>
         </div>

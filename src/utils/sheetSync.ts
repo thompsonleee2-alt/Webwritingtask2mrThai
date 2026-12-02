@@ -29,6 +29,7 @@ export interface SheetLearnerPayload {
 export interface SheetFetchResult {
   configured: boolean;
   needsScriptUpdate: boolean;
+  fetchFailed?: boolean;
   learners: LearnerProfile[];
 }
 
@@ -96,36 +97,64 @@ export async function pushLearnerSummaryToSheet(
 ): Promise<void> {
   if (learner.isDemo) return;
   const payload = buildSheetSummaryPayload(learner, action, topics);
-  const clientWebhookUrl = (import.meta.env.VITE_APPS_SCRIPT_WEBHOOK_URL || '').trim();
 
+  // 1. Prefer server-side proxy when Express backend has webhook URL (immune to Brave Shields / adblockers)
+  try {
+    const res = await fetch('/api/learners/sheet-sync', {
+      method: 'POST',
+      keepalive: true,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) {
+      const data = await parseJsonResponse<{ forwarded?: boolean }>(res);
+      if (data.forwarded) return;
+    }
+  } catch {
+    // Static host or offline: fall back to direct browser webhook below
+  }
+
+  // 2. Direct client webhook fallback for static shared preview links
+  const clientWebhookUrl = (import.meta.env.VITE_APPS_SCRIPT_WEBHOOK_URL || '').trim();
   if (clientWebhookUrl) {
     try {
       await fetch(clientWebhookUrl, {
         method: 'POST',
         mode: 'no-cors',
+        credentials: 'omit',
+        cache: 'no-store',
+        keepalive: true,
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload),
       });
     } catch {
       // non-blocking
     }
-    return;
-  }
-
-  try {
-    await fetch('/api/learners/sheet-sync', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-  } catch {
-    // non-blocking
   }
 }
 
 function normalizeStageId(raw: unknown): StageId {
+  const s = String(raw ?? '').trim();
+  // Google Sheets strips leading zeros on strings like "01" -> 1
+  const padded = /^[1-8]$/.test(s) ? `0${s}` : s;
   const valid: StageId[] = ['00A', '00B', '01', '02', '03', '04', '05', '06', '07', '08'];
-  return valid.includes(raw as StageId) ? (raw as StageId) : '00A';
+  return valid.includes(padded as StageId) ? (padded as StageId) : '00A';
+}
+
+function normalizeTimestampIso(raw: unknown): string {
+  const s = String(raw ?? '').trim();
+  if (!s) return new Date(0).toISOString();
+  const parsed = new Date(s);
+  return Number.isNaN(parsed.getTime()) ? new Date(0).toISOString() : parsed.toISOString();
+}
+
+function normalizeDob(raw: unknown): string {
+  const s = String(raw ?? '').trim();
+  if (!s) return '';
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
+    return s.slice(0, 10);
+  }
+  return s;
 }
 
 function sheetRowToLearnerProfile(row: Record<string, unknown>): LearnerProfile | null {
@@ -134,8 +163,8 @@ function sheetRowToLearnerProfile(row: Record<string, unknown>): LearnerProfile 
   if (!email && !fullName) return null;
 
   const id = String(row.learnerId || `sheet-${email || Math.random().toString(36).slice(2, 8)}`);
-  const timestamp = String(row.timestamp || new Date().toISOString());
-  const dob = String(row.dob || '');
+  const timestamp = normalizeTimestampIso(row.timestamp);
+  const dob = normalizeDob(row.dob);
   const currentBand = Number(row.currentBand) || 5.5;
   const targetBand = Number(row.targetBand) || 6.5;
   const activeTopicId = String(row.activeTopicId || 'topic-ai-automation');
@@ -249,10 +278,50 @@ function sheetRowToLearnerProfile(row: Record<string, unknown>): LearnerProfile 
 export async function fetchLearnersFromSheet(ownerToken?: string): Promise<SheetFetchResult> {
   const clientWebhookUrl = (import.meta.env.VITE_APPS_SCRIPT_WEBHOOK_URL || '').trim();
 
+  // 1. Prefer same-origin server proxy first when logged in with a server owner token (bypasses Brave Shields / CORS)
+  if (
+    ownerToken &&
+    !ownerToken.startsWith('local-owner-') &&
+    !ownerToken.startsWith('firebase-owner-')
+  ) {
+    try {
+      const res = await fetch(`/api/admin/sheet-learners?t=${Date.now()}`, {
+        cache: 'no-store',
+        headers: { Authorization: `Bearer ${ownerToken}` },
+      });
+      if (res.ok) {
+        const data = await parseJsonResponse<{
+          configured?: boolean;
+          needsScriptUpdate?: boolean;
+          fetchFailed?: boolean;
+          learners?: Record<string, unknown>[];
+        }>(res);
+        if (data.configured && !data.fetchFailed) {
+          const parsed = (data.learners || [])
+            .map(sheetRowToLearnerProfile)
+            .filter((item): item is LearnerProfile => Boolean(item));
+          return {
+            configured: true,
+            needsScriptUpdate: Boolean(data.needsScriptUpdate),
+            fetchFailed: false,
+            learners: parsed,
+          };
+        }
+      }
+    } catch {
+      // Fall through to direct browser fetch below
+    }
+  }
+
+  // 2. Direct browser fetch for static shared preview links
   if (clientWebhookUrl) {
     try {
       const sep = clientWebhookUrl.includes('?') ? '&' : '?';
-      const res = await fetch(`${clientWebhookUrl}${sep}action=list&t=${Date.now()}`);
+      const res = await fetch(`${clientWebhookUrl}${sep}action=list&t=${Date.now()}`, {
+        cache: 'no-store',
+        credentials: 'omit',
+        redirect: 'follow',
+      });
       const data = await parseJsonResponse<{
         ok?: boolean;
         learners?: Record<string, unknown>[];
@@ -261,42 +330,13 @@ export async function fetchLearnersFromSheet(ownerToken?: string): Promise<Sheet
         const parsed = data.learners
           .map(sheetRowToLearnerProfile)
           .filter((item): item is LearnerProfile => Boolean(item));
-        return { configured: true, needsScriptUpdate: false, learners: parsed };
+        return { configured: true, needsScriptUpdate: false, fetchFailed: false, learners: parsed };
       }
-      return { configured: true, needsScriptUpdate: true, learners: [] };
+      return { configured: true, needsScriptUpdate: true, fetchFailed: false, learners: [] };
     } catch {
-      // Fallback to server proxy below if CORS/network issue
+      return { configured: true, needsScriptUpdate: false, fetchFailed: true, learners: [] };
     }
   }
 
-  if (
-    ownerToken &&
-    !ownerToken.startsWith('local-owner-') &&
-    !ownerToken.startsWith('firebase-owner-')
-  ) {
-    try {
-      const res = await fetch('/api/admin/sheet-learners', {
-        headers: { Authorization: `Bearer ${ownerToken}` },
-      });
-      if (res.ok) {
-        const data = await parseJsonResponse<{
-          configured?: boolean;
-          needsScriptUpdate?: boolean;
-          learners?: Record<string, unknown>[];
-        }>(res);
-        const parsed = (data.learners || [])
-          .map(sheetRowToLearnerProfile)
-          .filter((item): item is LearnerProfile => Boolean(item));
-        return {
-          configured: Boolean(data.configured),
-          needsScriptUpdate: Boolean(data.needsScriptUpdate),
-          learners: parsed,
-        };
-      }
-    } catch {
-      // ignore offline
-    }
-  }
-
-  return { configured: Boolean(clientWebhookUrl), needsScriptUpdate: false, learners: [] };
+  return { configured: false, needsScriptUpdate: false, fetchFailed: false, learners: [] };
 }

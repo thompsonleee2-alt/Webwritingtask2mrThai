@@ -39,6 +39,27 @@ const OWNER_HASH_HEX =
 const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 const revokedTokens = new Set<string>();
 
+function getAppsScriptWebhookUrl(): string {
+  return (
+    process.env.APPS_SCRIPT_WEBHOOK_URL ||
+    process.env.VITE_APPS_SCRIPT_WEBHOOK_URL ||
+    ''
+  ).trim();
+}
+
+function getFirebaseApiKey(): string {
+  try {
+    const cfgPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
+    if (fs.existsSync(cfgPath)) {
+      const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf-8')) as { apiKey?: string };
+      return String(cfg.apiKey || '').trim();
+    }
+  } catch {
+    // ignore missing firebase config
+  }
+  return '';
+}
+
 interface StudioDatabase {
   learners: LearnerProfile[];
   customTopics: IELTSTopic[];
@@ -1360,14 +1381,15 @@ async function forwardLeadToAppsScript(payload: {
   completedEvalCount?: number;
   latestOverallBand?: number | null;
   stageSummary?: string;
-}): Promise<void> {
-  const webhookUrl = (process.env.APPS_SCRIPT_WEBHOOK_URL || '').trim();
-  if (!webhookUrl) return;
+}): Promise<boolean> {
+  const webhookUrl = getAppsScriptWebhookUrl();
+  if (!webhookUrl) return false;
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5000);
-    await fetch(webhookUrl, {
+    const timer = setTimeout(() => controller.abort(), 7000);
+    const res = await fetch(webhookUrl, {
       method: 'POST',
+      redirect: 'follow',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         timestamp: payload.timestamp || new Date().toISOString(),
@@ -1377,8 +1399,10 @@ async function forwardLeadToAppsScript(payload: {
       signal: controller.signal,
     });
     clearTimeout(timer);
+    return res.ok;
   } catch (err) {
     console.warn('[Apps Script Webhook] Không thể gửi dữ liệu (bỏ qua để không chặn đăng nhập):', err);
+    return false;
   }
 }
 
@@ -1760,6 +1784,50 @@ async function startServer() {
     });
   });
 
+  // Owner authentication via verified Firebase Google ID token
+  app.post('/api/admin/firebase-login', async (req, res) => {
+    const { idToken } = req.body as { idToken?: string };
+    const apiKey = getFirebaseApiKey();
+    if (!idToken || typeof idToken !== 'string' || !apiKey) {
+      res.status(400).json({ error: 'Thiếu mã xác thực Google Chính chủ.' });
+      return;
+    }
+    try {
+      const verifyRes = await fetch(
+        `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idToken }),
+        }
+      );
+      if (!verifyRes.ok) {
+        res.status(401).json({ error: 'Phiên đăng nhập Google Chính chủ không hợp lệ.' });
+        return;
+      }
+      const data = (await verifyRes.json()) as {
+        users?: Array<{ email?: string; emailVerified?: boolean }>;
+      };
+      const user = data.users?.[0];
+      const verifiedEmail = (user?.email || '').trim().toLowerCase();
+      if (!user?.emailVerified || verifiedEmail !== OWNER_EMAIL) {
+        res.status(403).json({ error: 'Tài khoản Google này không phải email Chính chủ.' });
+        return;
+      }
+      const token = createOwnerToken();
+      res.json({
+        token,
+        owner: {
+          fullName: OWNER_NAME,
+          email: 'Thompsonleee2@gmail.com',
+          role: 'owner',
+        },
+      });
+    } catch {
+      res.status(502).json({ error: 'Không thể xác minh tài khoản Google Chính chủ lúc này.' });
+    }
+  });
+
   app.post('/api/admin/logout', (req, res) => {
     const auth = req.headers.authorization || '';
     const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
@@ -1769,11 +1837,12 @@ async function startServer() {
     res.json({ ok: true });
   });
 
-  // Push lightweight progress summary to Apps Script when using server-side APPS_SCRIPT_WEBHOOK_URL
-  app.post('/api/learners/sheet-sync', (req, res) => {
+  // Push lightweight progress summary to Apps Script when server webhook env var is set
+  app.post('/api/learners/sheet-sync', async (req, res) => {
     const body = req.body as Record<string, unknown>;
+    let forwarded = false;
     if (body && typeof body.email === 'string' && typeof body.fullName === 'string') {
-      void forwardLeadToAppsScript({
+      forwarded = await forwardLeadToAppsScript({
         action:
           body.action === 'register' || body.action === 'login' ? body.action : 'progress',
         fullName: body.fullName,
@@ -1794,7 +1863,7 @@ async function startServer() {
         stageSummary: typeof body.stageSummary === 'string' ? body.stageSummary : '',
       });
     }
-    res.json({ ok: true });
+    res.json({ ok: true, forwarded });
   });
 
   app.get('/api/admin/learners', requireOwner, (_req, res) => {
@@ -1806,23 +1875,40 @@ async function startServer() {
   });
 
   app.get('/api/admin/sheet-learners', requireOwner, async (_req, res) => {
-    const webhookUrl = (process.env.APPS_SCRIPT_WEBHOOK_URL || '').trim();
+    const webhookUrl = getAppsScriptWebhookUrl();
     if (!webhookUrl) {
-      res.json({ configured: false, needsScriptUpdate: false, learners: [] });
+      res.json({ configured: false, needsScriptUpdate: false, fetchFailed: false, learners: [] });
       return;
     }
     try {
       const sep = webhookUrl.includes('?') ? '&' : '?';
-      const response = await fetch(`${webhookUrl}${sep}action=list&t=${Date.now()}`);
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
+      const response = await fetch(`${webhookUrl}${sep}action=list&t=${Date.now()}`, {
+        redirect: 'follow',
+        headers: { Accept: 'application/json' },
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
       const text = await response.text();
       const parsed = JSON.parse(text) as { learners?: unknown[] };
       if (Array.isArray(parsed.learners)) {
-        res.json({ configured: true, needsScriptUpdate: false, learners: parsed.learners });
+        res.json({
+          configured: true,
+          needsScriptUpdate: false,
+          fetchFailed: false,
+          learners: parsed.learners,
+        });
       } else {
-        res.json({ configured: true, needsScriptUpdate: true, learners: [] });
+        res.json({
+          configured: true,
+          needsScriptUpdate: true,
+          fetchFailed: false,
+          learners: [],
+        });
       }
     } catch {
-      res.json({ configured: true, needsScriptUpdate: false, learners: [] });
+      res.json({ configured: true, needsScriptUpdate: false, fetchFailed: true, learners: [] });
     }
   });
 
