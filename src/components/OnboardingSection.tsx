@@ -105,26 +105,36 @@ export const OnboardingSection: React.FC<OnboardingSectionProps> = ({
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-3xl border border-violet-200 bg-violet-50 shadow-xs lg:col-span-5">
+        <div className="relative overflow-hidden rounded-3xl border border-teal-200 bg-slate-900 shadow-xs lg:col-span-5">
           {!imgFailed ? (
             <img
-              src="/src/assets/images/studio_welcome_banner_1796174462434.jpg"
-              alt="Không gian luyện viết IELTS Writing Task 2 Guided Studio"
+              src="/src/assets/images/writing_task2_hero_1796215902798.jpg"
+              alt="IELTS Writing Task 2 · Dạy Tiếng Anh Online · Zalo 0967234610 (Mr. Thái)"
               referrerPolicy="no-referrer"
               onError={() => setImgFailed(true)}
-              className="h-64 w-full object-cover lg:h-full"
+              className="h-72 w-full object-cover object-center lg:h-full"
             />
           ) : (
-            <div className="flex h-full min-h-[260px] flex-col items-center justify-center bg-gradient-to-br from-teal-50 via-[#FFFDF9] to-violet-50 p-8 text-center">
-              <BookOpenCheck className="h-12 w-12 text-teal-700" />
-              <div className="mt-3 text-xl font-extrabold text-slate-900">
-                IELTS Writing Task 2 Guided Studio
+            <div className="flex h-full min-h-[280px] flex-col items-center justify-center bg-gradient-to-br from-teal-900 via-slate-900 to-indigo-950 p-8 pb-24 text-center">
+              <BookOpenCheck className="h-12 w-12 text-teal-300" />
+              <div className="mt-3 text-xl font-extrabold text-white">
+                IELTS Writing Task 2
               </div>
-              <div className="mt-1 text-sm font-medium text-slate-700">
+              <div className="mt-1 text-sm font-medium text-teal-100">
                 PEEL + Logical Thinking (A → B → C)
               </div>
             </div>
           )}
+
+          {/* Measured bottom scrim for crisp contact typography */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/95 via-slate-950/75 to-transparent px-6 pb-5 pt-14 text-white">
+            <div className="text-xs font-semibold tracking-wide text-teal-200">
+              IELTS Writing Task 2 <span aria-hidden="true">·</span> Dạy Tiếng Anh Online
+            </div>
+            <div className="mt-1 text-lg font-extrabold tracking-tight text-white [text-wrap:balance]">
+              Zalo <span className="font-mono tabular-nums text-amber-300">0967234610</span> (Mr. Thái)
+            </div>
+          </div>
         </div>
       </div>
 
