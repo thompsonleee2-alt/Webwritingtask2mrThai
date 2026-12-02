@@ -1,0 +1,744 @@
+{
+  "learners": [
+    {
+      "id": "learner-demo-minh-anh",
+      "fullName": "Nguyễn Minh Anh",
+      "email": "minhanh.ielts@gmail.com",
+      "dob": "2004-05-14",
+      "currentBand": 6,
+      "targetBand": 7.5,
+      "isDemo": true,
+      "createdAt": "2026-12-02T01:27:29.393Z",
+      "lastActiveAt": "2026-12-02T03:02:09.700Z",
+      "activeTopicId": "topic-ai-automation",
+      "topicProgress": {
+        "topic-ai-automation": {
+          "topicId": "topic-ai-automation",
+          "selectedApproachId": "approach-balanced",
+          "stage00ACompleted": true,
+          "stage00B": {
+            "copiedToNotebook": true,
+            "flashcardStatus": {
+              "ai-v1": "mastered",
+              "ai-v2": "mastered",
+              "ai-v3": "mastered",
+              "ai-v4": "mastered",
+              "ai-v5": "mastered",
+              "ai-v6": "mastered",
+              "ai-v7": "mastered",
+              "ai-v8": "mastered",
+              "ai-v9": "mastered",
+              "ai-v10": "mastered",
+              "ai-v11": "mastered",
+              "ai-v12": "mastered",
+              "ai-v13": "mastered",
+              "ai-v14": "mastered",
+              "ai-v15": "mastered",
+              "ai-v16": "mastered",
+              "ai-v17": "mastered",
+              "ai-v18": "mastered",
+              "ai-v19": "mastered",
+              "ai-v20": "mastered",
+              "ai-v21": "mastered",
+              "ai-v22": "mastered",
+              "ai-v23": "mastered",
+              "ai-v24": "mastered",
+              "ai-v25": "mastered"
+            },
+            "flashcardsCompleted": true,
+            "quizPassed100": true,
+            "unmasteredIds": [],
+            "quizAttempts": 1
+          },
+          "unlockedStage": "08",
+          "drafts": {
+            "01": "In recent decades, the rapid proliferation of artificial intelligence and automation has reshaped the global labor market. Although this shift may trigger structural unemployment in the short term, I believe it is largely a positive development provided that governments prioritize workforce reskilling.",
+            "02": "Admittedly, fast adoption of automated systems can create noticeable disruption for low-skilled staff. When machines handle repetitive tasks with low cost, companies tend to phase out manual positions and make many traditional skills redundant. As a consequence, vulnerable employees earn less money, which widens the income gap. For example, in modern logistics hubs, automated sorting robots have replaced many human packers.",
+            "03": "Nevertheless, the long-term productivity benefits of artificial intelligence outweigh these transitional difficulties. By operating accurately around the clock, technology helps enterprises boost operational efficiency and improve workplace safety. With the financial resources saved, firms and policymakers can invest in workforce reskilling so employees move into high-value cognitive roles such as data analysis or system supervision. For instance, training subsidy schemes in Singapore have helped thousands of factory workers adapt to the digital economy.",
+            "04": "In conclusion, although automation inevitably shrinks certain traditional occupations in the immediate future, I still contend that it represents a positive step forward for the future of work, provided that society mitigates the adverse repercussions through continuous training networks.",
+            "05": "In recent decades, the rapid proliferation of artificial intelligence and automation has reshaped the global labor market. Although this shift may trigger structural unemployment in the short term, I believe it is largely a positive development provided that governments prioritize workforce reskilling.\n\nAdmittedly, fast adoption of automated systems can create noticeable disruption for low-skilled staff. When machines handle repetitive tasks with low cost, companies tend to phase out manual positions and make many traditional skills redundant. As a consequence, vulnerable employees earn less money, which widens the income gap. For example, in modern logistics hubs, automated sorting robots have replaced many human packers.\n\nNevertheless, the long-term productivity benefits of artificial intelligence outweigh these transitional difficulties. By operating accurately around the clock, technology helps enterprises boost operational efficiency and improve workplace safety. With the financial resources saved, firms and policymakers can invest in workforce reskilling so employees move into high-value cognitive roles such as data analysis or system supervision. For instance, training subsidy schemes in Singapore have helped thousands of factory workers adapt to the digital economy.\n\nIn conclusion, although automation inevitably shrinks certain traditional occupations in the immediate future, I still contend that it represents a positive step forward for the future of work, provided that society mitigates the adverse repercussions through continuous training networks.",
+            "06": "In many nations, remote working enabled by digital technology is rapidly becoming a standard employment model. Although working from home can weaken spontaneous team bonding, I strongly believe that its advantages for productivity and work-life balance far outweigh these drawbacks.\n\nOn the one hand, prolonged remote arrangements may create communication barriers and social isolation for some employees. Because face-to-face interaction is replaced by scheduled video calls, colleagues have fewer casual exchanges to resolve misunderstandings quickly. As a result, new staff members may struggle to adapt to company culture and feel disconnected from team goals. For instance, several technology firms reported slower onboarding speeds when junior developers worked exclusively from home.\n\nOn the other hand, flexible telecommuting delivers substantial economic and personal benefits that surpass these challenges. By eliminating daily commuting hours, employees preserve mental energy and allocate more time to focused deep work and family care. Simultaneously, companies cut operating costs on office space and recruit diverse talent across geographic borders without relocation expenses. A clear illustration is that hybrid software companies frequently achieve higher staff retention alongside lower overhead expenditure.\n\nIn conclusion, while remote work requires deliberate digital communication practices to prevent isolation, its capacity to elevate worker autonomy and reduce operational burdens makes it a predominantly positive development."
+          },
+          "stage06Brainstorm": {
+            "intro": "Bối cảnh: Làm việc từ xa nhờ công nghệ số trở thành xu hướng phổ biến. Lập trường: Dù làm giảm gắn kết tự nhiên, lợi ích về năng suất và cân bằng cuộc sống vượt trội hơn.",
+            "body1": "(P) Rào cản giao tiếp & cô lập. (A) Trao đổi qua lịch họp trực tuyến thay thế tương tác trực tiếp → (B) Ít cơ hội hỏi nhanh & hiểu nhầm văn hóa nhóm → (C) Nhân sự mới chậm hòa nhập. Ví dụ: Junior developer mất nhiều thời gian làm quen dự án khi làm ở nhà hoàn toàn.",
+            "body2": "(P) Lợi ích kinh tế & tự chủ cá nhân. (A) Bỏ thời gian di chuyển & văn phòng cố định → (B) Nhân viên giữ năng lượng cho deep work, công ty cắt chi phí vận hành & tuyển nhân tài toàn cầu → (C) Tỷ lệ giữ chân nhân sự cao hơn. Ví dụ: Các hãng phần mềm hybrid.",
+            "conclusion": "Tóm lại: Cần quy trình giao tiếp số chủ động để tránh cô lập, nhưng tổng thể làm việc từ xa vẫn là xu hướng tích cực giúp nâng quyền tự chủ và tối ưu vận hành."
+          },
+          "evaluations": {
+            "01": {
+              "stageId": "01",
+              "submittedAt": "2026-12-01T09:02:00.744Z",
+              "learnerText": "In recent decades, the rapid proliferation of artificial intelligence and automation has reshaped the global labor market. Although this shift may trigger structural unemployment in the short term, I believe it is largely a positive development provided that governments prioritize workforce reskilling.",
+              "wordCount": 44,
+              "scores": {
+                "tr": 6.5,
+                "cc": 6.5,
+                "lr": 7,
+                "gra": 6.5,
+                "overallBand": 6.5
+              },
+              "passed": true,
+              "peelLogicScore": {
+                "pointClear": true,
+                "abcChainScore": 8,
+                "exampleRelevant": true,
+                "linkStrong": true,
+                "logicCommentVi": "Mở bài nêu lập trường cân bằng có điều kiện rõ ràng (provided that workforce reskilling is prioritized)."
+              },
+              "summaryVi": "Mở bài mạch lạc, sử dụng tốt các collocation mục tiêu (proliferation of, structural unemployment, workforce reskilling). Có thể nâng cấp động từ \"I believe\" thành \"I maintain/contend\" để trang trọng hơn.",
+              "criteriaFeedback": {
+                "trVi": "Trả lời thẳng câu hỏi và thiết lập lập trường ngay trong câu thứ hai.",
+                "ccVi": "Liên kết mượt giữa mệnh đề nhượng bộ Although và mệnh đề điều kiện provided that.",
+                "lrVi": "Dùng chuẩn xác các cụm học thuật chủ đề AI & lao động.",
+                "graVi": "Kiểm soát tốt câu phức; nên tránh lặp cấu trúc \"I believe\" ở mức Band 7.5+."
+              },
+              "errors": [
+                {
+                  "errorGroup": "LR",
+                  "wrongQuote": "I believe it is largely a positive development",
+                  "explanationVi": "Cụm \"I believe\" đúng ngữ pháp nhưng hơi phổ thông nếu nhắm Band 7.5; ngoài ra \"the global labor market\" có thể nâng thành \"labor markets worldwide\" hoặc \"employment landscapes\".",
+                  "correctedBand75": "I contend that this transition constitutes a predominantly positive trajectory",
+                  "improvementPrincipleVi": "Thay động từ ý kiến quen thuộc (think/believe) bằng động từ học thuật (contend/maintain) và danh từ trừu tượng."
+                }
+              ],
+              "modelUpgradeEn": "In recent decades, the relentless proliferation of artificial intelligence and automation has fundamentally restructured global employment landscapes. Although this transition may trigger short-term structural unemployment, I contend that it constitutes a predominantly positive trajectory provided governments prioritize continuous workforce reskilling."
+            },
+            "02": {
+              "stageId": "02",
+              "submittedAt": "2026-12-01T13:02:00.744Z",
+              "learnerText": "Admittedly, fast adoption of automated systems can create noticeable disruption for low-skilled staff. When machines handle repetitive tasks with low cost, companies tend to phase out manual positions and make many traditional skills redundant. As a consequence, vulnerable employees earn less money, which widens the income gap. For example, in modern logistics hubs, automated sorting robots have replaced many human packers.",
+              "wordCount": 68,
+              "scores": {
+                "tr": 6.5,
+                "cc": 6.5,
+                "lr": 7,
+                "gra": 6.5,
+                "overallBand": 6.5
+              },
+              "passed": true,
+              "peelLogicScore": {
+                "pointClear": true,
+                "abcChainScore": 8,
+                "exampleRelevant": true,
+                "linkStrong": true,
+                "logicCommentVi": "Chuỗi lập luận A (máy làm việc lặp lại) → B (doanh nghiệp loại bỏ vị trí thủ công) → C (nới rộng khoảng cách thu nhập) đầy đủ và logic."
+              },
+              "summaryVi": "Đoạn Thân bài 01 thể hiện rõ cấu trúc PEEL và vận dụng tốt \"repetitive tasks\", \"phase out\", \"widen the income gap\". Cần tinh chỉnh một số diễn đạt còn hơi khẩu ngữ như \"with low cost\" và \"earn less money\".",
+              "criteriaFeedback": {
+                "trVi": "Phát triển trọn vẹn mặt trái ngắn hạn với ví dụ thực tế về kho vận.",
+                "ccVi": "Các từ nối When, As a consequence, For example đặt đúng nhịp.",
+                "lrVi": "Có ý thức dùng collocation mục tiêu nhưng còn vài cụm hơi đời thường.",
+                "graVi": "Cần thêm mệnh đề quan hệ hoặc phân từ để đa dạng hóa cấu trúc câu."
+              },
+              "errors": [
+                {
+                  "errorGroup": "GRA",
+                  "wrongQuote": "Admittedly, fast adoption of automated systems",
+                  "explanationVi": "Thiếu mạo từ \"the\" trước cụm danh từ xác định \"fast adoption of...\"; đồng thời \"fast\" kém học thuật hơn \"rapid\".",
+                  "correctedBand75": "Admittedly, the rapid adoption of automated systems",
+                  "improvementPrincipleVi": "Luôn kiểm tra mạo từ \"the\" trước cấu trúc \"N1 + of + N2\" trong câu mở đoạn."
+                },
+                {
+                  "errorGroup": "LR",
+                  "wrongQuote": "vulnerable employees earn less money, which widens the income gap",
+                  "explanationVi": "Cụm \"earn less money\" hơi văn nói và cụm \"with low cost\" ở câu trước chưa tự nhiên (nên dùng \"at a fraction of the cost\").",
+                  "correctedBand75": "vulnerable workers experience wage stagnation, thereby widening the income gap",
+                  "improvementPrincipleVi": "Tránh các cụm từ chung chung như \"less money\" hay \"with low cost\"; hãy dùng danh từ kinh tế chính xác (wage stagnation / at minimal cost)."
+                }
+              ],
+              "modelUpgradeEn": "Admittedly, the rapid adoption of automated systems can precipitate noticeable disruption for low-skilled personnel. When machines execute repetitive tasks at minimal cost, corporations routinely phase out manual roles and render traditional skill sets redundant. Consequently, vulnerable workers suffer wage stagnation, thereby widening the income gap. For instance, in modern logistics hubs, automated sorting belts have largely replaced human packers."
+            },
+            "03": {
+              "stageId": "03",
+              "submittedAt": "2026-12-01T17:02:00.744Z",
+              "learnerText": "Nevertheless, the long-term productivity benefits of artificial intelligence outweigh these transitional difficulties. By operating accurately around the clock, technology helps enterprises boost operational efficiency and improve workplace safety. With the financial resources saved, firms and policymakers can invest in workforce reskilling so employees move into high-value cognitive roles such as data analysis or system supervision. For instance, training subsidy schemes in Singapore have helped thousands of factory workers adapt to the digital economy.",
+              "wordCount": 77,
+              "scores": {
+                "tr": 7,
+                "cc": 7,
+                "lr": 7,
+                "gra": 7,
+                "overallBand": 7
+              },
+              "passed": true,
+              "peelLogicScore": {
+                "pointClear": true,
+                "abcChainScore": 9,
+                "exampleRelevant": true,
+                "linkStrong": true,
+                "logicCommentVi": "Chuỗi A (vận hành chính xác 24/7) → B (tiết kiệm nguồn lực để tái đầu tư đào tạo) → C (chuyển dịch sang vai trò tư duy cao) rất thuyết phục."
+              },
+              "summaryVi": "Tiến bộ rõ rệt ở Thân bài 02: từ vựng chính xác hơn hẳn (\"operational efficiency\", \"high-value cognitive roles\") và ví dụ Singapore sát thực tế.",
+              "criteriaFeedback": {
+                "trVi": "Ý chính sâu sắc, giải thích cơ chế tái phân bổ nguồn lực hợp lý.",
+                "ccVi": "Liên kết mượt nhờ \"Nevertheless\", \"By operating...\", \"With the financial resources saved\".",
+                "lrVi": "Dùng tự nhiên các collocation mục tiêu Band 7.0–7.5.",
+                "graVi": "Câu phức sử dụng cụm phân từ rút gọn \"With the financial resources saved\" rất tốt; chỉ cần tinh gọn một vài cụm."
+              },
+              "errors": [
+                {
+                  "errorGroup": "CC",
+                  "wrongQuote": "so employees move into high-value cognitive roles",
+                  "explanationVi": "Liên từ \"so\" hơi đơn giản về mặt văn phong học thuật so với phần còn lại của đoạn.",
+                  "correctedBand75": "enabling displaced employees to transition into high-value cognitive roles",
+                  "improvementPrincipleVi": "Nâng cấp mệnh đề chỉ kết quả với \"so\" thành cụm V-ing (thereby enabling / allowing...) để đạt Band 7.5+."
+                }
+              ],
+              "modelUpgradeEn": "Nevertheless, the long-term productivity dividends of artificial intelligence far outweigh these transitional hurdles. By operating round the clock with minimal error, intelligent technology helps enterprises elevate operational efficiency and workplace safety. Reinvesting these saved resources into targeted workforce reskilling enables displaced employees to transition into high-value cognitive roles such as data auditing. Illustrative of this is Singapore’s training subsidy model, which has empowered thousands of factory workers to thrive in the digital economy."
+            },
+            "04": {
+              "stageId": "04",
+              "submittedAt": "2026-12-01T20:02:00.744Z",
+              "learnerText": "In conclusion, although automation inevitably shrinks certain traditional occupations in the immediate future, I still contend that it represents a positive step forward for the future of work, provided that society mitigates the adverse repercussions through continuous training networks.",
+              "wordCount": 41,
+              "scores": {
+                "tr": 7,
+                "cc": 7,
+                "lr": 7.5,
+                "gra": 7,
+                "overallBand": 7
+              },
+              "passed": true,
+              "peelLogicScore": {
+                "pointClear": true,
+                "abcChainScore": 9,
+                "exampleRelevant": true,
+                "linkStrong": true,
+                "logicCommentVi": "Kết luận tóm gọn đúng tinh thần cân bằng có điều kiện và nhất quán với Mở bài."
+              },
+              "summaryVi": "Kết luận súc tích, sử dụng tốt \"mitigates the adverse repercussions\" và cấu trúc nhượng bộ + điều kiện.",
+              "criteriaFeedback": {
+                "trVi": "Khẳng định lại lập trường rõ ràng, không đưa ý mới.",
+                "ccVi": "Cấu trúc \"In conclusion, although..., provided that...\" đóng bài rất gọn.",
+                "lrVi": "Vốn từ học thuật chính xác, tránh lặp từ với Mở bài.",
+                "graVi": "Câu phức hai tầng kiểm soát tốt; có thể bỏ chữ \"still\" thừa tính khẩu ngữ."
+              },
+              "errors": [
+                {
+                  "errorGroup": "LR",
+                  "wrongQuote": "I still contend that it represents a positive step forward",
+                  "explanationVi": "Từ \"still\" đi với \"contend\" hơi dư và cụm \"step forward\" có thể nâng thành \"trajectory / evolution\".",
+                  "correctedBand75": "I maintain that it represents a predominantly constructive trajectory",
+                  "improvementPrincipleVi": "Giữ câu kết luận trang trọng bằng cách loại bỏ phó từ thừa và dùng danh từ học thuật chính xác."
+                }
+              ],
+              "modelUpgradeEn": "In conclusion, although automation inevitably contracts certain manual occupations in the near term, I maintain that it represents a constructive trajectory for the future of work, provided stakeholders mitigate adverse repercussions through lifelong learning networks."
+            },
+            "05": {
+              "stageId": "05",
+              "submittedAt": "2026-12-01T23:02:00.744Z",
+              "learnerText": "In recent decades, the rapid proliferation of artificial intelligence and automation has reshaped the global labor market. Although this shift may trigger structural unemployment in the short term, I believe it is largely a positive development provided that governments prioritize workforce reskilling.\n\nAdmittedly, fast adoption of automated systems can create noticeable disruption for low-skilled staff. When machines handle repetitive tasks with low cost, companies tend to phase out manual positions and make many traditional skills redundant. As a consequence, vulnerable employees earn less money, which widens the income gap. For example, in modern logistics hubs, automated sorting robots have replaced many human packers.\n\nNevertheless, the long-term productivity benefits of artificial intelligence outweigh these transitional difficulties. By operating accurately around the clock, technology helps enterprises boost operational efficiency and improve workplace safety. With the financial resources saved, firms and policymakers can invest in workforce reskilling so employees move into high-value cognitive roles such as data analysis or system supervision. For instance, training subsidy schemes in Singapore have helped thousands of factory workers adapt to the digital economy.\n\nIn conclusion, although automation inevitably shrinks certain traditional occupations in the immediate future, I still contend that it represents a positive step forward for the future of work, provided that society mitigates the adverse repercussions through continuous training networks.",
+              "wordCount": 230,
+              "scores": {
+                "tr": 7,
+                "cc": 7.5,
+                "lr": 7.5,
+                "gra": 7,
+                "overallBand": 7.5
+              },
+              "passed": true,
+              "peelLogicScore": {
+                "pointClear": true,
+                "abcChainScore": 9,
+                "exampleRelevant": true,
+                "linkStrong": true,
+                "logicCommentVi": "Bài hoàn chỉnh 4 đoạn liên kết chặt chẽ, giữ xuyên suốt mạch lập luận PEEL + A → B → C từ Mở bài tới Kết luận."
+              },
+              "summaryVi": "Bài viết ghép hoàn chỉnh đạt Band 7.5 tham khảo: bố cục 4 đoạn cân đối, mạch lập luận nhân–quả rõ ràng và vận dụng trên 8 collocation mục tiêu.",
+              "criteriaFeedback": {
+                "trVi": "Độ dài và chiều sâu phân tích đáp ứng tốt yêu cầu đề bài Opinion.",
+                "ccVi": "Chuyển đoạn mượt từ thừa nhận rủi ro (Admittedly) sang lập luận trọng tâm (Nevertheless).",
+                "lrVi": "Từ vựng học thuật đa dạng, ít lặp từ.",
+                "graVi": "Đa dạng cấu trúc câu phức điều kiện và nhượng bộ; còn 1–2 chỗ có thể gọt sắc hơn để hướng tới Band 8.0."
+              },
+              "errors": [
+                {
+                  "errorGroup": "Logic A→B→C",
+                  "wrongQuote": "companies tend to phase out manual positions and make many traditional skills redundant",
+                  "explanationVi": "Có thể dùng cấu trúc nhân–quả rõ hơn (\"thereby rendering traditional skills redundant\") để nối liền mắt xích A → B → C.",
+                  "correctedBand75": "corporations routinely phase out manual roles, thereby rendering traditional skills redundant",
+                  "improvementPrincipleVi": "Dùng cụm phân từ \"thereby + V-ing\" để thể hiện quan hệ nhân–quả trực tiếp giữa B và C."
+                }
+              ],
+              "modelUpgradeEn": "Overall, the essay demonstrates solid Band 7.5 control. Polishing minor phrasing (\"with low cost\" -> \"at minimal cost\", \"so employees move\" -> \"thereby enabling employees to transition\") elevates the prose smoothly toward Band 8.0."
+            },
+            "06": {
+              "stageId": "06",
+              "submittedAt": "2026-12-02T01:02:00.744Z",
+              "learnerText": "In many nations, remote working enabled by digital technology is rapidly becoming a standard employment model. Although working from home can weaken spontaneous team bonding, I strongly believe that its advantages for productivity and work-life balance far outweigh these drawbacks.\n\nOn the one hand, prolonged remote arrangements may create communication barriers and social isolation for some employees. Because face-to-face interaction is replaced by scheduled video calls, colleagues have fewer casual exchanges to resolve misunderstandings quickly. As a result, new staff members may struggle to adapt to company culture and feel disconnected from team goals. For instance, several technology firms reported slower onboarding speeds when junior developers worked exclusively from home.\n\nOn the other hand, flexible telecommuting delivers substantial economic and personal benefits that surpass these challenges. By eliminating daily commuting hours, employees preserve mental energy and allocate more time to focused deep work and family care. Simultaneously, companies cut operating costs on office space and recruit diverse talent across geographic borders without relocation expenses. A clear illustration is that hybrid software companies frequently achieve higher staff retention alongside lower overhead expenditure.\n\nIn conclusion, while remote work requires deliberate digital communication practices to prevent isolation, its capacity to elevate worker autonomy and reduce operational burdens makes it a predominantly positive development.",
+              "wordCount": 252,
+              "scores": {
+                "tr": 7.5,
+                "cc": 7.5,
+                "lr": 7.5,
+                "gra": 7.5,
+                "overallBand": 7.5
+              },
+              "passed": true,
+              "peelLogicScore": {
+                "pointClear": true,
+                "abcChainScore": 9,
+                "exampleRelevant": true,
+                "linkStrong": true,
+                "logicCommentVi": "Vận dụng xuất sắc khung PEEL + A → B → C sang hoàn toàn đề mới (Remote Working) mà không cần dàn ý tiếng Việt."
+              },
+              "summaryVi": "Bài tự viết độc lập đạt chuẩn Band 7.5 toàn diện trên cả 4 tiêu chí! Bạn đã chuyển hóa thành công tư duy PEEL sang chủ đề mới với ví dụ thực tế và từ vựng tự nhiên.",
+              "criteriaFeedback": {
+                "trVi": "Trả lời trực diện câu hỏi Advantages outweigh Disadvantages với lập trường xuyên suốt và ví dụ cụ thể.",
+                "ccVi": "Phân tách 4 đoạn chuẩn mực, các câu chủ đề và câu chốt đoạn liên kết chặt chẽ.",
+                "lrVi": "Sử dụng linh hoạt các cụm tự nhiên như \"spontaneous team bonding\", \"cut operating costs\", \"staff retention\", \"overhead expenditure\".",
+                "graVi": "Cấu trúc câu đa dạng, kiểm soát tốt thì và sự hòa hợp chủ–vị suốt 252 từ."
+              },
+              "errors": [
+                {
+                  "errorGroup": "LR",
+                  "wrongQuote": "A clear illustration is that hybrid software companies frequently achieve",
+                  "explanationVi": "Diễn đạt đúng nhưng có thể tinh gọn hơn bằng \"Illustrative of this is the experience of hybrid software firms, which frequently achieve...\" để tiệm cận Band 8.0.",
+                  "correctedBand75": "Illustrative of this is the success of hybrid software firms in achieving higher staff retention",
+                  "improvementPrincipleVi": "Thử đảo ngữ học thuật \"Illustrative of this is...\" thay cho \"A clear illustration is that...\" ở bài viết độc lập."
+                }
+              ],
+              "modelUpgradeEn": "In many nations, remote working enabled by digital technology is rapidly becoming a standard employment model. Although working from home can weaken spontaneous team bonding, I strongly believe that its advantages for productivity and work-life balance far outweigh these drawbacks.\n\nOn the one hand, prolonged remote arrangements may create communication barriers and social isolation for some employees. Because face-to-face interaction is replaced by scheduled video calls, colleagues have fewer casual exchanges to resolve misunderstandings quickly. As a result, new staff members may struggle to adapt to company culture and feel disconnected from team goals. For instance, several technology firms reported slower onboarding speeds when junior developers worked exclusively from home.\n\nOn the other hand, flexible telecommuting delivers substantial economic and personal benefits that surpass these challenges. By eliminating daily commuting hours, employees preserve mental energy and allocate more time to focused deep work and family care. Simultaneously, companies cut operating costs on office space and recruit diverse talent across geographic borders without relocation expenses. Illustrative of this is the success of hybrid software firms, which consistently achieve higher staff retention alongside substantially lower overhead expenditure.\n\nIn conclusion, while remote work requires deliberate digital communication practices to prevent isolation, its capacity to elevate worker autonomy and reduce operational burdens makes it a predominantly positive development."
+            }
+          },
+          "evaluationHistory": [
+            {
+              "stageId": "01",
+              "submittedAt": "2026-12-01T09:02:00.744Z",
+              "learnerText": "In recent decades, the rapid proliferation of artificial intelligence and automation has reshaped the global labor market. Although this shift may trigger structural unemployment in the short term, I believe it is largely a positive development provided that governments prioritize workforce reskilling.",
+              "wordCount": 44,
+              "scores": {
+                "tr": 6.5,
+                "cc": 6.5,
+                "lr": 7,
+                "gra": 6.5,
+                "overallBand": 6.5
+              },
+              "passed": true,
+              "peelLogicScore": {
+                "pointClear": true,
+                "abcChainScore": 8,
+                "exampleRelevant": true,
+                "linkStrong": true,
+                "logicCommentVi": "Mở bài nêu lập trường cân bằng có điều kiện rõ ràng (provided that workforce reskilling is prioritized)."
+              },
+              "summaryVi": "Mở bài mạch lạc, sử dụng tốt các collocation mục tiêu (proliferation of, structural unemployment, workforce reskilling). Có thể nâng cấp động từ \"I believe\" thành \"I maintain/contend\" để trang trọng hơn.",
+              "criteriaFeedback": {
+                "trVi": "Trả lời thẳng câu hỏi và thiết lập lập trường ngay trong câu thứ hai.",
+                "ccVi": "Liên kết mượt giữa mệnh đề nhượng bộ Although và mệnh đề điều kiện provided that.",
+                "lrVi": "Dùng chuẩn xác các cụm học thuật chủ đề AI & lao động.",
+                "graVi": "Kiểm soát tốt câu phức; nên tránh lặp cấu trúc \"I believe\" ở mức Band 7.5+."
+              },
+              "errors": [
+                {
+                  "errorGroup": "LR",
+                  "wrongQuote": "I believe it is largely a positive development",
+                  "explanationVi": "Cụm \"I believe\" đúng ngữ pháp nhưng hơi phổ thông nếu nhắm Band 7.5; ngoài ra \"the global labor market\" có thể nâng thành \"labor markets worldwide\" hoặc \"employment landscapes\".",
+                  "correctedBand75": "I contend that this transition constitutes a predominantly positive trajectory",
+                  "improvementPrincipleVi": "Thay động từ ý kiến quen thuộc (think/believe) bằng động từ học thuật (contend/maintain) và danh từ trừu tượng."
+                }
+              ],
+              "modelUpgradeEn": "In recent decades, the relentless proliferation of artificial intelligence and automation has fundamentally restructured global employment landscapes. Although this transition may trigger short-term structural unemployment, I contend that it constitutes a predominantly positive trajectory provided governments prioritize continuous workforce reskilling."
+            },
+            {
+              "stageId": "02",
+              "submittedAt": "2026-12-01T13:02:00.744Z",
+              "learnerText": "Admittedly, fast adoption of automated systems can create noticeable disruption for low-skilled staff. When machines handle repetitive tasks with low cost, companies tend to phase out manual positions and make many traditional skills redundant. As a consequence, vulnerable employees earn less money, which widens the income gap. For example, in modern logistics hubs, automated sorting robots have replaced many human packers.",
+              "wordCount": 68,
+              "scores": {
+                "tr": 6.5,
+                "cc": 6.5,
+                "lr": 7,
+                "gra": 6.5,
+                "overallBand": 6.5
+              },
+              "passed": true,
+              "peelLogicScore": {
+                "pointClear": true,
+                "abcChainScore": 8,
+                "exampleRelevant": true,
+                "linkStrong": true,
+                "logicCommentVi": "Chuỗi lập luận A (máy làm việc lặp lại) → B (doanh nghiệp loại bỏ vị trí thủ công) → C (nới rộng khoảng cách thu nhập) đầy đủ và logic."
+              },
+              "summaryVi": "Đoạn Thân bài 01 thể hiện rõ cấu trúc PEEL và vận dụng tốt \"repetitive tasks\", \"phase out\", \"widen the income gap\". Cần tinh chỉnh một số diễn đạt còn hơi khẩu ngữ như \"with low cost\" và \"earn less money\".",
+              "criteriaFeedback": {
+                "trVi": "Phát triển trọn vẹn mặt trái ngắn hạn với ví dụ thực tế về kho vận.",
+                "ccVi": "Các từ nối When, As a consequence, For example đặt đúng nhịp.",
+                "lrVi": "Có ý thức dùng collocation mục tiêu nhưng còn vài cụm hơi đời thường.",
+                "graVi": "Cần thêm mệnh đề quan hệ hoặc phân từ để đa dạng hóa cấu trúc câu."
+              },
+              "errors": [
+                {
+                  "errorGroup": "GRA",
+                  "wrongQuote": "Admittedly, fast adoption of automated systems",
+                  "explanationVi": "Thiếu mạo từ \"the\" trước cụm danh từ xác định \"fast adoption of...\"; đồng thời \"fast\" kém học thuật hơn \"rapid\".",
+                  "correctedBand75": "Admittedly, the rapid adoption of automated systems",
+                  "improvementPrincipleVi": "Luôn kiểm tra mạo từ \"the\" trước cấu trúc \"N1 + of + N2\" trong câu mở đoạn."
+                },
+                {
+                  "errorGroup": "LR",
+                  "wrongQuote": "vulnerable employees earn less money, which widens the income gap",
+                  "explanationVi": "Cụm \"earn less money\" hơi văn nói và cụm \"with low cost\" ở câu trước chưa tự nhiên (nên dùng \"at a fraction of the cost\").",
+                  "correctedBand75": "vulnerable workers experience wage stagnation, thereby widening the income gap",
+                  "improvementPrincipleVi": "Tránh các cụm từ chung chung như \"less money\" hay \"with low cost\"; hãy dùng danh từ kinh tế chính xác (wage stagnation / at minimal cost)."
+                }
+              ],
+              "modelUpgradeEn": "Admittedly, the rapid adoption of automated systems can precipitate noticeable disruption for low-skilled personnel. When machines execute repetitive tasks at minimal cost, corporations routinely phase out manual roles and render traditional skill sets redundant. Consequently, vulnerable workers suffer wage stagnation, thereby widening the income gap. For instance, in modern logistics hubs, automated sorting belts have largely replaced human packers."
+            },
+            {
+              "stageId": "03",
+              "submittedAt": "2026-12-01T17:02:00.744Z",
+              "learnerText": "Nevertheless, the long-term productivity benefits of artificial intelligence outweigh these transitional difficulties. By operating accurately around the clock, technology helps enterprises boost operational efficiency and improve workplace safety. With the financial resources saved, firms and policymakers can invest in workforce reskilling so employees move into high-value cognitive roles such as data analysis or system supervision. For instance, training subsidy schemes in Singapore have helped thousands of factory workers adapt to the digital economy.",
+              "wordCount": 77,
+              "scores": {
+                "tr": 7,
+                "cc": 7,
+                "lr": 7,
+                "gra": 7,
+                "overallBand": 7
+              },
+              "passed": true,
+              "peelLogicScore": {
+                "pointClear": true,
+                "abcChainScore": 9,
+                "exampleRelevant": true,
+                "linkStrong": true,
+                "logicCommentVi": "Chuỗi A (vận hành chính xác 24/7) → B (tiết kiệm nguồn lực để tái đầu tư đào tạo) → C (chuyển dịch sang vai trò tư duy cao) rất thuyết phục."
+              },
+              "summaryVi": "Tiến bộ rõ rệt ở Thân bài 02: từ vựng chính xác hơn hẳn (\"operational efficiency\", \"high-value cognitive roles\") và ví dụ Singapore sát thực tế.",
+              "criteriaFeedback": {
+                "trVi": "Ý chính sâu sắc, giải thích cơ chế tái phân bổ nguồn lực hợp lý.",
+                "ccVi": "Liên kết mượt nhờ \"Nevertheless\", \"By operating...\", \"With the financial resources saved\".",
+                "lrVi": "Dùng tự nhiên các collocation mục tiêu Band 7.0–7.5.",
+                "graVi": "Câu phức sử dụng cụm phân từ rút gọn \"With the financial resources saved\" rất tốt; chỉ cần tinh gọn một vài cụm."
+              },
+              "errors": [
+                {
+                  "errorGroup": "CC",
+                  "wrongQuote": "so employees move into high-value cognitive roles",
+                  "explanationVi": "Liên từ \"so\" hơi đơn giản về mặt văn phong học thuật so với phần còn lại của đoạn.",
+                  "correctedBand75": "enabling displaced employees to transition into high-value cognitive roles",
+                  "improvementPrincipleVi": "Nâng cấp mệnh đề chỉ kết quả với \"so\" thành cụm V-ing (thereby enabling / allowing...) để đạt Band 7.5+."
+                }
+              ],
+              "modelUpgradeEn": "Nevertheless, the long-term productivity dividends of artificial intelligence far outweigh these transitional hurdles. By operating round the clock with minimal error, intelligent technology helps enterprises elevate operational efficiency and workplace safety. Reinvesting these saved resources into targeted workforce reskilling enables displaced employees to transition into high-value cognitive roles such as data auditing. Illustrative of this is Singapore’s training subsidy model, which has empowered thousands of factory workers to thrive in the digital economy."
+            },
+            {
+              "stageId": "04",
+              "submittedAt": "2026-12-01T20:02:00.744Z",
+              "learnerText": "In conclusion, although automation inevitably shrinks certain traditional occupations in the immediate future, I still contend that it represents a positive step forward for the future of work, provided that society mitigates the adverse repercussions through continuous training networks.",
+              "wordCount": 41,
+              "scores": {
+                "tr": 7,
+                "cc": 7,
+                "lr": 7.5,
+                "gra": 7,
+                "overallBand": 7
+              },
+              "passed": true,
+              "peelLogicScore": {
+                "pointClear": true,
+                "abcChainScore": 9,
+                "exampleRelevant": true,
+                "linkStrong": true,
+                "logicCommentVi": "Kết luận tóm gọn đúng tinh thần cân bằng có điều kiện và nhất quán với Mở bài."
+              },
+              "summaryVi": "Kết luận súc tích, sử dụng tốt \"mitigates the adverse repercussions\" và cấu trúc nhượng bộ + điều kiện.",
+              "criteriaFeedback": {
+                "trVi": "Khẳng định lại lập trường rõ ràng, không đưa ý mới.",
+                "ccVi": "Cấu trúc \"In conclusion, although..., provided that...\" đóng bài rất gọn.",
+                "lrVi": "Vốn từ học thuật chính xác, tránh lặp từ với Mở bài.",
+                "graVi": "Câu phức hai tầng kiểm soát tốt; có thể bỏ chữ \"still\" thừa tính khẩu ngữ."
+              },
+              "errors": [
+                {
+                  "errorGroup": "LR",
+                  "wrongQuote": "I still contend that it represents a positive step forward",
+                  "explanationVi": "Từ \"still\" đi với \"contend\" hơi dư và cụm \"step forward\" có thể nâng thành \"trajectory / evolution\".",
+                  "correctedBand75": "I maintain that it represents a predominantly constructive trajectory",
+                  "improvementPrincipleVi": "Giữ câu kết luận trang trọng bằng cách loại bỏ phó từ thừa và dùng danh từ học thuật chính xác."
+                }
+              ],
+              "modelUpgradeEn": "In conclusion, although automation inevitably contracts certain manual occupations in the near term, I maintain that it represents a constructive trajectory for the future of work, provided stakeholders mitigate adverse repercussions through lifelong learning networks."
+            },
+            {
+              "stageId": "05",
+              "submittedAt": "2026-12-01T23:02:00.744Z",
+              "learnerText": "In recent decades, the rapid proliferation of artificial intelligence and automation has reshaped the global labor market. Although this shift may trigger structural unemployment in the short term, I believe it is largely a positive development provided that governments prioritize workforce reskilling.\n\nAdmittedly, fast adoption of automated systems can create noticeable disruption for low-skilled staff. When machines handle repetitive tasks with low cost, companies tend to phase out manual positions and make many traditional skills redundant. As a consequence, vulnerable employees earn less money, which widens the income gap. For example, in modern logistics hubs, automated sorting robots have replaced many human packers.\n\nNevertheless, the long-term productivity benefits of artificial intelligence outweigh these transitional difficulties. By operating accurately around the clock, technology helps enterprises boost operational efficiency and improve workplace safety. With the financial resources saved, firms and policymakers can invest in workforce reskilling so employees move into high-value cognitive roles such as data analysis or system supervision. For instance, training subsidy schemes in Singapore have helped thousands of factory workers adapt to the digital economy.\n\nIn conclusion, although automation inevitably shrinks certain traditional occupations in the immediate future, I still contend that it represents a positive step forward for the future of work, provided that society mitigates the adverse repercussions through continuous training networks.",
+              "wordCount": 230,
+              "scores": {
+                "tr": 7,
+                "cc": 7.5,
+                "lr": 7.5,
+                "gra": 7,
+                "overallBand": 7.5
+              },
+              "passed": true,
+              "peelLogicScore": {
+                "pointClear": true,
+                "abcChainScore": 9,
+                "exampleRelevant": true,
+                "linkStrong": true,
+                "logicCommentVi": "Bài hoàn chỉnh 4 đoạn liên kết chặt chẽ, giữ xuyên suốt mạch lập luận PEEL + A → B → C từ Mở bài tới Kết luận."
+              },
+              "summaryVi": "Bài viết ghép hoàn chỉnh đạt Band 7.5 tham khảo: bố cục 4 đoạn cân đối, mạch lập luận nhân–quả rõ ràng và vận dụng trên 8 collocation mục tiêu.",
+              "criteriaFeedback": {
+                "trVi": "Độ dài và chiều sâu phân tích đáp ứng tốt yêu cầu đề bài Opinion.",
+                "ccVi": "Chuyển đoạn mượt từ thừa nhận rủi ro (Admittedly) sang lập luận trọng tâm (Nevertheless).",
+                "lrVi": "Từ vựng học thuật đa dạng, ít lặp từ.",
+                "graVi": "Đa dạng cấu trúc câu phức điều kiện và nhượng bộ; còn 1–2 chỗ có thể gọt sắc hơn để hướng tới Band 8.0."
+              },
+              "errors": [
+                {
+                  "errorGroup": "Logic A→B→C",
+                  "wrongQuote": "companies tend to phase out manual positions and make many traditional skills redundant",
+                  "explanationVi": "Có thể dùng cấu trúc nhân–quả rõ hơn (\"thereby rendering traditional skills redundant\") để nối liền mắt xích A → B → C.",
+                  "correctedBand75": "corporations routinely phase out manual roles, thereby rendering traditional skills redundant",
+                  "improvementPrincipleVi": "Dùng cụm phân từ \"thereby + V-ing\" để thể hiện quan hệ nhân–quả trực tiếp giữa B và C."
+                }
+              ],
+              "modelUpgradeEn": "Overall, the essay demonstrates solid Band 7.5 control. Polishing minor phrasing (\"with low cost\" -> \"at minimal cost\", \"so employees move\" -> \"thereby enabling employees to transition\") elevates the prose smoothly toward Band 8.0."
+            },
+            {
+              "stageId": "06",
+              "submittedAt": "2026-12-02T01:02:00.744Z",
+              "learnerText": "In many nations, remote working enabled by digital technology is rapidly becoming a standard employment model. Although working from home can weaken spontaneous team bonding, I strongly believe that its advantages for productivity and work-life balance far outweigh these drawbacks.\n\nOn the one hand, prolonged remote arrangements may create communication barriers and social isolation for some employees. Because face-to-face interaction is replaced by scheduled video calls, colleagues have fewer casual exchanges to resolve misunderstandings quickly. As a result, new staff members may struggle to adapt to company culture and feel disconnected from team goals. For instance, several technology firms reported slower onboarding speeds when junior developers worked exclusively from home.\n\nOn the other hand, flexible telecommuting delivers substantial economic and personal benefits that surpass these challenges. By eliminating daily commuting hours, employees preserve mental energy and allocate more time to focused deep work and family care. Simultaneously, companies cut operating costs on office space and recruit diverse talent across geographic borders without relocation expenses. A clear illustration is that hybrid software companies frequently achieve higher staff retention alongside lower overhead expenditure.\n\nIn conclusion, while remote work requires deliberate digital communication practices to prevent isolation, its capacity to elevate worker autonomy and reduce operational burdens makes it a predominantly positive development.",
+              "wordCount": 252,
+              "scores": {
+                "tr": 7.5,
+                "cc": 7.5,
+                "lr": 7.5,
+                "gra": 7.5,
+                "overallBand": 7.5
+              },
+              "passed": true,
+              "peelLogicScore": {
+                "pointClear": true,
+                "abcChainScore": 9,
+                "exampleRelevant": true,
+                "linkStrong": true,
+                "logicCommentVi": "Vận dụng xuất sắc khung PEEL + A → B → C sang hoàn toàn đề mới (Remote Working) mà không cần dàn ý tiếng Việt."
+              },
+              "summaryVi": "Bài tự viết độc lập đạt chuẩn Band 7.5 toàn diện trên cả 4 tiêu chí! Bạn đã chuyển hóa thành công tư duy PEEL sang chủ đề mới với ví dụ thực tế và từ vựng tự nhiên.",
+              "criteriaFeedback": {
+                "trVi": "Trả lời trực diện câu hỏi Advantages outweigh Disadvantages với lập trường xuyên suốt và ví dụ cụ thể.",
+                "ccVi": "Phân tách 4 đoạn chuẩn mực, các câu chủ đề và câu chốt đoạn liên kết chặt chẽ.",
+                "lrVi": "Sử dụng linh hoạt các cụm tự nhiên như \"spontaneous team bonding\", \"cut operating costs\", \"staff retention\", \"overhead expenditure\".",
+                "graVi": "Cấu trúc câu đa dạng, kiểm soát tốt thì và sự hòa hợp chủ–vị suốt 252 từ."
+              },
+              "errors": [
+                {
+                  "errorGroup": "LR",
+                  "wrongQuote": "A clear illustration is that hybrid software companies frequently achieve",
+                  "explanationVi": "Diễn đạt đúng nhưng có thể tinh gọn hơn bằng \"Illustrative of this is the experience of hybrid software firms, which frequently achieve...\" để tiệm cận Band 8.0.",
+                  "correctedBand75": "Illustrative of this is the success of hybrid software firms in achieving higher staff retention",
+                  "improvementPrincipleVi": "Thử đảo ngữ học thuật \"Illustrative of this is...\" thay cho \"A clear illustration is that...\" ở bài viết độc lập."
+                }
+              ],
+              "modelUpgradeEn": "In many nations, remote working enabled by digital technology is rapidly becoming a standard employment model. Although working from home can weaken spontaneous team bonding, I strongly believe that its advantages for productivity and work-life balance far outweigh these drawbacks.\n\nOn the one hand, prolonged remote arrangements may create communication barriers and social isolation for some employees. Because face-to-face interaction is replaced by scheduled video calls, colleagues have fewer casual exchanges to resolve misunderstandings quickly. As a result, new staff members may struggle to adapt to company culture and feel disconnected from team goals. For instance, several technology firms reported slower onboarding speeds when junior developers worked exclusively from home.\n\nOn the other hand, flexible telecommuting delivers substantial economic and personal benefits that surpass these challenges. By eliminating daily commuting hours, employees preserve mental energy and allocate more time to focused deep work and family care. Simultaneously, companies cut operating costs on office space and recruit diverse talent across geographic borders without relocation expenses. Illustrative of this is the success of hybrid software firms, which consistently achieve higher staff retention alongside substantially lower overhead expenditure.\n\nIn conclusion, while remote work requires deliberate digital communication practices to prevent isolation, its capacity to elevate worker autonomy and reduce operational burdens makes it a predominantly positive development."
+            }
+          ],
+          "stage07Report": {
+            "generatedAt": "2026-12-02T02:02:00.744Z",
+            "overallSummaryVi": "Học viên Nguyễn Minh Anh đã hoàn thành xuất sắc toàn bộ lộ trình từ Giai đoạn 01 (Band 6.5) lên tới bài Tự viết độc lập Giai đoạn 06 (Band 7.5), đạt đúng mục tiêu Band 7.5 đề ra. Tư duy PEEL và chuỗi lập luận nhân–quả A → B → C được giữ vững khi chuyển sang đề bài mới.",
+            "strengthsVi": [
+              "Làm chủ 25/25 từ vựng & collocation mục tiêu và vận dụng tự nhiên vào bối cảnh câu.",
+              "Chuỗi giải thích A → B → C rõ ràng, không nhảy cóc ý ở cả hai đoạn Thân bài.",
+              "Tự viết độc lập ở Giai đoạn 06 đạt độ dài chuẩn (252 từ) và giữ vững lập trường từ đầu đến cuối."
+            ],
+            "nextPrioritiesVi": [
+              "Thay các cụm khẩu ngữ còn sót (\"earn less money\", \"with low cost\") bằng thuật ngữ kinh tế học thuật.",
+              "Tăng tần suất sử dụng mệnh đề phân từ \"thereby + V-ing\" thay cho liên từ đơn \"so\".",
+              "Luyện cấu trúc đảo ngữ nhẹ và danh từ hóa (nominalization) để hướng lên mốc Band 8.0."
+            ],
+            "table1Errors": [
+              {
+                "stt": 1,
+                "stageLabel": "Giai đoạn 01",
+                "errorCategory": "LR",
+                "studentQuote": "I believe it is largely a positive development",
+                "rootCauseVi": "Động từ ý kiến \"I believe\" còn phổ thông ở ngưỡng Band 7.5+."
+              },
+              {
+                "stt": 2,
+                "stageLabel": "Giai đoạn 02",
+                "errorCategory": "GRA",
+                "studentQuote": "Admittedly, fast adoption of automated systems",
+                "rootCauseVi": "Thiếu mạo từ \"the\" trước cụm danh từ xác định \"N + of + N\" và dùng tính từ \"fast\" kém trang trọng."
+              },
+              {
+                "stt": 3,
+                "stageLabel": "Giai đoạn 02",
+                "errorCategory": "LR",
+                "studentQuote": "vulnerable employees earn less money, which widens the income gap",
+                "rootCauseVi": "Cụm \"earn less money\" mang sắc thái văn nói, chưa đạt độ chính xác từ vựng C1."
+              },
+              {
+                "stt": 4,
+                "stageLabel": "Giai đoạn 03",
+                "errorCategory": "CC",
+                "studentQuote": "so employees move into high-value cognitive roles",
+                "rootCauseVi": "Liên từ \"so\" tạo mạch nối đơn giản, bỏ lỡ cơ hội dùng mệnh đề phân từ nâng điểm GRA & CC."
+              },
+              {
+                "stt": 5,
+                "stageLabel": "Giai đoạn 04",
+                "errorCategory": "LR",
+                "studentQuote": "I still contend that it represents a positive step forward",
+                "rootCauseVi": "Phó từ \"still\" hơi thừa khi đi cùng \"contend\" và cụm \"step forward\" chưa thật sự học thuật."
+              },
+              {
+                "stt": 6,
+                "stageLabel": "Giai đoạn 06",
+                "errorCategory": "LR",
+                "studentQuote": "A clear illustration is that hybrid software companies frequently achieve",
+                "rootCauseVi": "Mẫu đưa ví dụ còn quen thuộc; có thể nâng cấp bằng cấu trúc đảo ngữ trang trọng."
+              }
+            ],
+            "table2Upgrades": [
+              {
+                "stt": 1,
+                "originalSentence": "I believe it is largely a positive development",
+                "band75Sentence": "I contend that this transition constitutes a predominantly positive trajectory",
+                "improvementPrincipleVi": "Dùng \"contend/maintain\" + danh từ trừu tượng thay cho \"believe + development\"."
+              },
+              {
+                "stt": 2,
+                "originalSentence": "Admittedly, fast adoption of automated systems",
+                "band75Sentence": "Admittedly, the rapid adoption of automated systems",
+                "improvementPrincipleVi": "Kiểm tra mạo từ \"the\" trước cụm danh từ \"the + adj + N + of...\" và ưu tiên từ \"rapid\"."
+              },
+              {
+                "stt": 3,
+                "originalSentence": "vulnerable employees earn less money, which widens the income gap",
+                "band75Sentence": "vulnerable workers experience wage stagnation, thereby widening the income gap",
+                "improvementPrincipleVi": "Thay \"earn less money\" bằng collocation kinh tế \"experience wage stagnation\"."
+              },
+              {
+                "stt": 4,
+                "originalSentence": "so employees move into high-value cognitive roles",
+                "band75Sentence": "enabling displaced employees to transition into high-value cognitive roles",
+                "improvementPrincipleVi": "Chuyển mệnh đề kết quả \"so + S + V\" sang cụm phân từ \"enabling/thereby allowing...\"."
+              },
+              {
+                "stt": 5,
+                "originalSentence": "I still contend that it represents a positive step forward",
+                "band75Sentence": "I maintain that it represents a predominantly constructive trajectory",
+                "improvementPrincipleVi": "Lược từ đệm thừa và chọn tính từ–danh từ học thuật nhất quán ở Kết bài."
+              },
+              {
+                "stt": 6,
+                "originalSentence": "A clear illustration is that hybrid software companies frequently achieve",
+                "band75Sentence": "Illustrative of this is the success of hybrid software firms in achieving higher staff retention",
+                "improvementPrincipleVi": "Vận dụng cấu trúc đảo ngữ nhẹ \"Illustrative of this is...\" để gây ấn tượng Band 8.0."
+              }
+            ]
+          },
+          "stage08Review": {
+            "completedAt": "2026-12-02T02:32:00.744Z",
+            "lastScorePercent": 94,
+            "passed90": true,
+            "attempts": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "learner-sample-hoang-nam",
+      "fullName": "Trần Hoàng Nam",
+      "email": "hoangnam.study@gmail.com",
+      "dob": "2002-11-08",
+      "targetBand": 7,
+      "isDemo": false,
+      "createdAt": "2026-11-29T01:27:29.393Z",
+      "lastActiveAt": "2026-12-01T21:27:29.393Z",
+      "activeTopicId": "topic-ai-automation",
+      "topicProgress": {
+        "topic-ai-automation": {
+          "topicId": "topic-ai-automation",
+          "selectedApproachId": "approach-balanced",
+          "stage00ACompleted": true,
+          "stage00B": {
+            "copiedToNotebook": true,
+            "flashcardStatus": {},
+            "flashcardsCompleted": true,
+            "quizPassed100": true,
+            "unmasteredIds": [],
+            "quizAttempts": 2
+          },
+          "unlockedStage": "02",
+          "drafts": {
+            "01": "In recent decades, the proliferation of artificial intelligence has transformed labor markets worldwide. While some argue that automation causes structural unemployment, I believe it offers long-term economic vitality provided that governments invest in workforce reskilling."
+          },
+          "evaluations": {
+            "01": {
+              "stageId": "01",
+              "submittedAt": "2026-12-01T21:27:29.393Z",
+              "learnerText": "In recent decades, the proliferation of artificial intelligence has transformed labor markets worldwide. While some argue that automation causes structural unemployment, I believe it offers long-term economic vitality provided that governments invest in workforce reskilling.",
+              "wordCount": 38,
+              "scores": {
+                "tr": 7,
+                "cc": 7,
+                "lr": 7.5,
+                "gra": 7,
+                "overallBand": 7
+              },
+              "passed": true,
+              "peelLogicScore": {
+                "pointClear": true,
+                "abcChainScore": 8,
+                "exampleRelevant": true,
+                "linkStrong": true,
+                "logicCommentVi": "Mở bài paraphrase sắc nét và nêu rõ lập trường có điều kiện (balanced conditional stance)."
+              },
+              "summaryVi": "Mở bài đạt chuẩn Band 7.0+, sử dụng tốt các collocations mục tiêu như proliferation, structural unemployment và workforce reskilling.",
+              "criteriaFeedback": {
+                "trVi": "Trả lời trực tiếp câu hỏi với quan điểm rõ ràng.",
+                "ccVi": "Mạch liên kết mượt mà bằng cấu trúc tương phản While... provided that...",
+                "lrVi": "Từ vựng học thuật chính xác, tự nhiên.",
+                "graVi": "Câu phức kiểm soát tốt, không lỗi ngữ pháp."
+              },
+              "errors": [],
+              "modelUpgradeEn": "In recent decades, the rapid proliferation of artificial intelligence has fundamentally reshaped global labor markets. Although critics contend that automation triggers structural unemployment, I maintain that it fosters sustainable economic vitality provided governments prioritize continuous workforce reskilling."
+            }
+          },
+          "evaluationHistory": []
+        }
+      },
+      "currentBand": 6
+    },
+    {
+      "id": "learner-sample-thao-vy",
+      "fullName": "Lê Thảo Vy",
+      "email": "thaovy.ielts@gmail.com",
+      "dob": "2005-09-20",
+      "currentBand": 5,
+      "targetBand": 6.5,
+      "isDemo": false,
+      "createdAt": "2026-12-01T14:32:42.776Z",
+      "lastActiveAt": "2026-12-01T14:32:42.776Z",
+      "activeTopicId": "topic-ai-automation",
+      "topicProgress": {
+        "topic-ai-automation": {
+          "topicId": "topic-ai-automation",
+          "selectedApproachId": "approach-balanced",
+          "stage00ACompleted": false,
+          "stage00B": {
+            "copiedToNotebook": false,
+            "flashcardStatus": {},
+            "flashcardsCompleted": false,
+            "quizPassed100": false,
+            "unmasteredIds": [],
+            "quizAttempts": 0
+          },
+          "unlockedStage": "00A",
+          "drafts": {},
+          "evaluations": {},
+          "evaluationHistory": []
+        }
+      }
+    }
+  ],
+  "customTopics": []
+}

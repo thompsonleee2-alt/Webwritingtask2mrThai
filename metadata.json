@@ -1,0 +1,6 @@
+{
+  "name": "trainers-for-writing-task-02",
+  "description": "IELTS Writing Task 2 Guided Studio — Hệ thống luyện viết theo phương pháp PEEL + Logical Thinking (A → B → C) của giảng viên Lê Quốc Thái.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
