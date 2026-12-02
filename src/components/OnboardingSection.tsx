@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, BookOpenCheck, Info, UserPlus, Users } from 'lucide-react';
-import type { QuickLearnerSummary, StageId } from '../types';
+import { BookOpenCheck, Info, UserPlus } from 'lucide-react';
 import {
   IELTS_CURRENT_BANDS,
   getAllowedTargetBands,
@@ -9,7 +8,6 @@ import {
 } from '../utils/bandRules';
 
 interface OnboardingSectionProps {
-  quickLearners: QuickLearnerSummary[];
   loading: boolean;
   onLoginSubmit: (data: {
     fullName: string;
@@ -18,27 +16,11 @@ interface OnboardingSectionProps {
     currentBand: number;
     targetBand: number;
   }) => Promise<void>;
-  onQuickReLogin: (learnerId: string) => Promise<void>;
 }
 
-const STAGE_LABEL_MAP: Record<StageId, string> = {
-  '00A': 'Nền tảng 01 · Phân tích đề',
-  '00B': 'Nền tảng 02 · Từ vựng & Flashcards',
-  '01': '01 · Dịch Mở bài',
-  '02': '02 · Dịch Thân bài 01',
-  '03': '03 · Dịch Thân bài 02',
-  '04': '04 · Dịch Kết luận',
-  '05': '05 · Dịch Cả bài',
-  '06': '06 · Tự viết độc lập',
-  '07': '07 · Báo cáo cải thiện',
-  '08': '08 · Ôn tập & Lên Band',
-};
-
 export const OnboardingSection: React.FC<OnboardingSectionProps> = ({
-  quickLearners,
   loading,
   onLoginSubmit,
-  onQuickReLogin,
 }) => {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -47,11 +29,6 @@ export const OnboardingSection: React.FC<OnboardingSectionProps> = ({
   const [targetBand, setTargetBand] = useState(6.5);
   const [error, setError] = useState('');
   const [imgFailed, setImgFailed] = useState(false);
-
-  const visibleQuickLearners = useMemo(
-    () => quickLearners.filter((item) => !item.isDemo),
-    [quickLearners]
-  );
 
   const allowedTargetBands = useMemo(() => getAllowedTargetBands(currentBand), [currentBand]);
   const tierProfile = useMemo(() => getBandTierProfile(targetBand), [targetBand]);
@@ -151,10 +128,10 @@ export const OnboardingSection: React.FC<OnboardingSectionProps> = ({
         </div>
       </div>
 
-      {/* Onboarding Form + Quick Re-Login Cards */}
-      <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+      {/* Onboarding Form */}
+      <div className="mx-auto w-full max-w-3xl">
         {/* Form Đăng nhập / Tạo hồ sơ mới */}
-        <section className="flex flex-col justify-between rounded-3xl border border-teal-200 bg-white/95 p-6 shadow-xs lg:col-span-6 sm:p-8">
+        <section className="flex flex-col justify-between rounded-3xl border border-teal-200 bg-white/95 p-6 shadow-xs sm:p-8">
           <div>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
@@ -303,76 +280,6 @@ export const OnboardingSection: React.FC<OnboardingSectionProps> = ({
                 <span>{loading ? 'Đang kết nối hồ sơ...' : 'Đăng nhập / Tạo hồ sơ học tập'}</span>
               </button>
             </form>
-          </div>
-        </section>
-
-        {/* Danh sách thẻ Đăng nhập nhanh lại các tài khoản đã học */}
-        <section className="flex flex-col rounded-3xl border border-violet-200 bg-white/95 p-6 shadow-xs lg:col-span-6 sm:p-8">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <span className="inline-flex rounded-full border border-violet-200 bg-violet-50 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-violet-800">
-                Truy cập nhanh 1 chạm
-              </span>
-              <h2 className="mt-2 text-2xl font-extrabold text-slate-900">
-                Tài Khoản Học Viên Đăng Nhập Nhanh
-              </h2>
-              <p className="mt-1 text-sm font-medium text-slate-600">
-                Chọn tài khoản học viên để quay lại tiếp tục thực hành đúng bài đang học.
-              </p>
-            </div>
-            <Users className="h-6 w-6 text-violet-700 shrink-0" />
-          </div>
-
-          <div className="mt-6 flex-1 space-y-3.5 max-h-[480px] overflow-y-auto pr-1">
-            {visibleQuickLearners.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-violet-200 bg-violet-50/50 p-8 text-center text-sm font-medium text-slate-600">
-                Chưa có tài khoản học viên nào. Hãy điền thông tin bên trái để tạo hồ sơ học tập mới.
-              </div>
-            ) : (
-              visibleQuickLearners.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  disabled={loading}
-                  onClick={() => onQuickReLogin(item.id)}
-                  className="group flex w-full items-center justify-between gap-4 rounded-2xl border border-violet-200 bg-[#FFFDF9] p-4.5 text-left shadow-xs transition hover:-translate-y-0.5 hover:border-violet-400 hover:bg-violet-50/70 cursor-pointer"
-                >
-                  <div className="min-w-0 space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="truncate text-base font-extrabold text-slate-900">
-                        {item.fullName}
-                      </span>
-                      {item.highestStage === '00A' ? (
-                        <span className="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-teal-800">
-                          Tài khoản mới · Bắt đầu từ đầu
-                        </span>
-                      ) : (
-                        <span className="rounded-full border border-violet-200 bg-violet-100 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-violet-900">
-                          Tài khoản đang học
-                        </span>
-                      )}
-                    </div>
-                    <div className="truncate text-sm font-medium text-slate-700">
-                      <span className="font-mono text-xs font-bold text-slate-800">{item.email}</span> ·{' '}
-                      <span className="font-mono tabular-nums font-bold text-teal-800">
-                        Band {(item.currentBand ?? 6.0).toFixed(1)} → {item.targetBand.toFixed(1)}
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
-                      <span className="rounded-full border border-violet-200 bg-violet-50 px-2.5 py-0.5 text-violet-800">
-                        {STAGE_LABEL_MAP[item.highestStage]}
-                      </span>
-                      {typeof item.latestOverallBand === 'number' && (
-                        <span className="rounded-full border border-emerald-300 bg-emerald-100/80 px-2.5 py-0.5 font-mono tabular-nums text-emerald-800">
-                          Điểm gần nhất: {item.latestOverallBand.toFixed(1)}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <ArrowRight className="h-5 w-5 shrink-0 text-slate-400 transition group-hover:translate-x-1 group-hover:text-violet-700" />
-                </button>
-              ))
-            )}
           </div>
         </section>
       </div>

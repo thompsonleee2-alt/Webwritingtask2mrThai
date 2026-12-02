@@ -388,12 +388,10 @@ export function localLoginLearner(payload: {
   if (existing) {
     const existingCurrent = normalizeIeltsBand(existing.currentBand);
     const existingTarget = normalizeIeltsBand(existing.targetBand);
-    const wantsHigherOrDifferentLevel =
-      cleanCurrentBand > existingCurrent ||
-      parsedTarget > existingTarget ||
-      getBandTierProfile(parsedTarget).tierKey !== getBandTierProfile(existingTarget).tierKey;
+    const wantsHigherLevel =
+      cleanCurrentBand > existingCurrent || parsedTarget > existingTarget;
 
-    if (wantsHigherOrDifferentLevel) {
+    if (wantsHigherLevel) {
       const requiredTopics = getRequiredTopicsForLevel(BUILTIN_TOPICS, existingTarget);
       const mastery = evaluateAllTopicsBandMastery(existing, requiredTopics);
       const hasPassedStage08 = Object.values(existing.topicProgress || {}).some((p) =>
@@ -401,7 +399,7 @@ export function localLoginLearner(payload: {
       );
       if (!mastery.allTypesMetBand || !hasPassedStage08) {
         throw new Error(
-          `Không thể chuyển level cho hồ sơ ${existing.email}: bạn mới đạt ${mastery.completedCount}/${mastery.totalCount} dạng bài ở mốc Band ${existingCurrent.toFixed(1)} → ${existingTarget.toFixed(1)}. Phải làm đủ các dạng và đạt yêu cầu mới được chuyển level (hãy chọn thẻ đăng nhập nhanh bên phải để học tiếp).`
+          `Không thể tăng level cho hồ sơ ${existing.email}: bạn mới đạt ${mastery.completedCount}/${mastery.totalCount} dạng bài ở mốc Band ${existingCurrent.toFixed(1)} → ${existingTarget.toFixed(1)}. Hãy nhập đúng mốc Band hiện tại (${existingCurrent.toFixed(1)} → ${existingTarget.toFixed(1)}) để đăng nhập học tiếp.`
         );
       }
     }

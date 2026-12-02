@@ -29,7 +29,6 @@ import {
   pushLearnerSummaryToSheet,
 } from './utils/sheetSync';
 import {
-  getLocalQuickLearners,
   isLocalOwnerToken,
   localLoginLearner,
   localPromoteBand,
@@ -39,7 +38,6 @@ import type {
   IELTSTopic,
   LearnerProfile,
   OwnerSessionInfo,
-  QuickLearnerSummary,
   Stage00BProgress,
   Stage06Brainstorm,
   Stage07Report,
@@ -84,7 +82,6 @@ function maxStage(a: StageId, b: StageId): StageId {
 
 export default function App() {
   const [customTopics, setCustomTopics] = useState<IELTSTopic[]>([]);
-  const [quickLearners, setQuickLearners] = useState<QuickLearnerSummary[]>([]);
   const [learner, setLearner] = useState<LearnerProfile | null>(null);
   const [currentStage, setCurrentStage] = useState<StageId>('00A');
   const [authLoading, setAuthLoading] = useState(false);
@@ -125,28 +122,10 @@ export default function App() {
 
   const allTopics = useMemo(() => [...BUILTIN_TOPICS, ...customTopics], [customTopics]);
 
-  const refreshQuickList = useCallback(async () => {
-    try {
-      const res = await fetch('/api/learners/quick-list');
-      if (res.ok) {
-        const data = await parseJsonResponse<{ learners?: QuickLearnerSummary[] }>(res);
-        setQuickLearners(data.learners || []);
-        return;
-      }
-    } catch (err) {
-      if (isApiUnavailableError(err)) {
-        setQuickLearners(getLocalQuickLearners());
-      }
-    }
-  }, []);
-
   useEffect(() => {
     (async () => {
       try {
-        const [topicsRes, quickRes] = await Promise.all([
-          fetch('/api/topics/custom'),
-          fetch('/api/learners/quick-list'),
-        ]);
+        const topicsRes = await fetch('/api/topics/custom');
         if (topicsRes.ok) {
           try {
             const td = await parseJsonResponse<{ topics?: IELTSTopic[] }>(topicsRes);
@@ -154,16 +133,6 @@ export default function App() {
           } catch {
             // ignore non-JSON static host response
           }
-        }
-        if (quickRes.ok) {
-          try {
-            const qd = await parseJsonResponse<{ learners?: QuickLearnerSummary[] }>(quickRes);
-            setQuickLearners(qd.learners || []);
-          } catch {
-            setQuickLearners(getLocalQuickLearners());
-          }
-        } else {
-          setQuickLearners(getLocalQuickLearners());
         }
 
         const savedId = localStorage.getItem(ACTIVE_LEARNER_STORAGE_KEY);
@@ -219,7 +188,7 @@ export default function App() {
           }
         }
       } catch {
-        setQuickLearners(getLocalQuickLearners());
+        // ignore offline startup error
       }
     })();
   }, []);
@@ -258,7 +227,6 @@ export default function App() {
           if (res.ok) {
             await parseJsonResponse(res);
             syncedSomewhere = true;
-            refreshQuickList();
           } else {
             localSyncLearner(
               updatedLearner.id,
@@ -297,7 +265,7 @@ export default function App() {
         }, 1500);
       }
     },
-    [refreshQuickList, allTopics]
+    [allTopics]
   );
 
   const handleLearnerAuthenticated = (loggedIn: LearnerProfile) => {
@@ -311,7 +279,6 @@ export default function App() {
         : activeProg?.unlockedStage || '00A';
     setCurrentStage(initialStage);
     setShowOwnerPortal(false);
-    refreshQuickList();
   };
 
   const handleConnectOwnerGoogle = async () => {
@@ -390,38 +357,6 @@ export default function App() {
     }
   };
 
-  const handleQuickReLogin = async (learnerId: string) => {
-    setAuthLoading(true);
-    try {
-      const res = await fetch('/api/learners/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ learnerId, skipWebhook: true }),
-      });
-      const data = await parseJsonResponse<{ learner?: LearnerProfile; error?: string }>(res);
-      if (res.ok && data.learner) {
-        handleLearnerAuthenticated(data.learner);
-        if (!data.learner.isDemo) {
-          void pushLearnerSummaryToSheet(data.learner, 'login', allTopics);
-        }
-        return;
-      }
-      throw new Error(data.error || 'Không thể đăng nhập nhanh tài khoản này.');
-    } catch (err) {
-      if (isApiUnavailableError(err)) {
-        const localLearner = localLoginLearner({ learnerId });
-        handleLearnerAuthenticated(localLearner);
-        if (!localLearner.isDemo) {
-          void pushLearnerSummaryToSheet(localLearner, 'login', allTopics);
-        }
-        return;
-      }
-      throw err;
-    } finally {
-      setAuthLoading(false);
-    }
-  };
-
   const handleLogoutLearner = () => {
     if (sheetTimeoutRef.current) {
       window.clearTimeout(sheetTimeoutRef.current);
@@ -431,7 +366,6 @@ export default function App() {
     localStorage.removeItem(ACTIVE_LEARNER_STORAGE_KEY);
     setLearner(null);
     setCurrentStage('00A');
-    refreshQuickList();
   };
 
   const handleOwnerLoginSuccess = (token: string, owner: OwnerSessionInfo) => {
@@ -455,7 +389,6 @@ export default function App() {
     setOwnerToken(null);
     setOwnerInfo(null);
     setShowOwnerPortal(false);
-    refreshQuickList();
   };
 
   const visibleTopics = useMemo(
@@ -589,7 +522,6 @@ export default function App() {
       setLearner(data.learner);
       lastSheetProgressSigRef.current = getBasicProgressSignature(data.learner);
       void pushLearnerSummaryToSheet(data.learner, 'progress', allTopics);
-      refreshQuickList();
       if (decision === 'level_up') {
         setCurrentStage('00A');
       }
@@ -599,7 +531,6 @@ export default function App() {
         setLearner(updatedLocal);
         lastSheetProgressSigRef.current = getBasicProgressSignature(updatedLocal);
         void pushLearnerSummaryToSheet(updatedLocal, 'progress', allTopics);
-        setQuickLearners(getLocalQuickLearners());
         if (decision === 'level_up') {
           setCurrentStage('00A');
         }
@@ -636,10 +567,8 @@ export default function App() {
           />
         ) : !learner ? (
           <OnboardingSection
-            quickLearners={quickLearners}
             loading={authLoading}
             onLoginSubmit={handleLoginSubmit}
-            onQuickReLogin={handleQuickReLogin}
           />
         ) : (
           <div className="mx-auto max-w-[1320px] space-y-6 px-4 py-6 sm:px-6">
