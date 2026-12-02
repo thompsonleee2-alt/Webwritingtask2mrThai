@@ -19,6 +19,7 @@ import type {
   WritingStageId,
 } from '../types';
 import { normalizeIeltsBand } from '../utils/bandRules';
+import { parseJsonResponse } from '../utils/safeFetch';
 
 interface OwnerPortalProps {
   owner: OwnerSessionInfo;
@@ -52,11 +53,11 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
       const res = await fetch('/api/admin/learners', {
         headers: { Authorization: `Bearer ${ownerToken}` },
       });
-      const data = await res.json();
-      if (!res.ok) {
+      const data = await parseJsonResponse<{ learners?: LearnerProfile[]; error?: string }>(res);
+      if (!res.ok || !data.learners) {
         throw new Error(data.error || 'Không thể tải danh sách học viên.');
       }
-      setLearners(data.learners as LearnerProfile[]);
+      setLearners(data.learners);
       if (!selectedLearnerId && data.learners.length > 0) {
         setSelectedLearnerId(data.learners[0].id);
       }
@@ -142,9 +143,9 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
         },
         body: JSON.stringify({ targetStage }),
       });
-      const data = await res.json();
+      const data = await parseJsonResponse<{ learner?: LearnerProfile }>(res);
       if (res.ok && data.learner) {
-        setLearners((prev) => prev.map((l) => (l.id === id ? data.learner : l)));
+        setLearners((prev) => prev.map((l) => (l.id === id ? data.learner! : l)));
       }
     } catch {
       // ignore
@@ -161,9 +162,9 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ promptEn: newPromptEn.trim() }),
       });
-      const data = await res.json();
+      const data = await parseJsonResponse<{ topic?: IELTSTopic }>(res);
       if (res.ok && data.topic) {
-        onTopicAdded(data.topic as IELTSTopic);
+        onTopicAdded(data.topic);
         setNewPromptEn('');
       }
     } finally {

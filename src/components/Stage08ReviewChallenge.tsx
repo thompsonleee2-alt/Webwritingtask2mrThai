@@ -21,6 +21,7 @@ import {
   getBandStepRuleDescription,
   getBandTierProfile,
 } from '../utils/bandRules';
+import { parseJsonResponse } from '../utils/safeFetch';
 
 interface Stage08ReviewChallengeProps {
   learner: LearnerProfile;
@@ -278,16 +279,19 @@ export const Stage08ReviewChallenge: React.FC<Stage08ReviewChallengeProps> = ({
           targetBand: learner.targetBand,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) {
+      const data = await parseJsonResponse<{
+        result?: {
+          scorePercent: number;
+          passed: boolean;
+          feedbackVi: string;
+          modelAnswerEn: string;
+        };
+        error?: string;
+      }>(res);
+      if (!res.ok || !data.result) {
         throw new Error(data.error || 'Không thể chấm bản dịch ý tưởng.');
       }
-      const r = data.result as {
-        scorePercent: number;
-        passed: boolean;
-        feedbackVi: string;
-        modelAnswerEn: string;
-      };
+      const r = data.result;
       if (r.scorePercent >= 85) {
         playSuccessChime(false);
       } else {

@@ -17,6 +17,7 @@ import type {
   WritingStageId,
 } from '../types';
 import { normalizeIeltsBand, roundToIeltsHalfStep } from '../utils/bandRules';
+import { parseJsonResponse } from '../utils/safeFetch';
 
 interface Stage07ReportViewProps {
   learner: LearnerProfile;
@@ -104,11 +105,11 @@ export const Stage07ReportView: React.FC<Stage07ReportViewProps> = ({
           evaluations: allToSend.length > 0 ? allToSend : evaluationHistory,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) {
+      const data = await parseJsonResponse<{ report?: Stage07Report; error?: string }>(res);
+      if (!res.ok || !data.report) {
         throw new Error(data.error || 'Không thể tổng hợp báo cáo Giai đoạn 07.');
       }
-      onReportGenerated(data.report as Stage07Report);
+      onReportGenerated(data.report);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Lỗi khi tạo báo cáo.');
     } finally {

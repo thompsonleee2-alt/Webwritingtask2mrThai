@@ -9,7 +9,7 @@
       "targetBand": 7.5,
       "isDemo": true,
       "createdAt": "2026-12-02T01:27:29.393Z",
-      "lastActiveAt": "2026-12-02T04:53:27.521Z",
+      "lastActiveAt": "2026-12-02T09:32:19.262Z",
       "activeTopicId": "topic-ai-automation",
       "levelHistory": [
         {
@@ -4909,6 +4909,37 @@
         "topic-ai-automation": {
           "topicId": "topic-ai-automation",
           "selectedApproachId": "approach-balanced",
+          "stage00ACompleted": false,
+          "stage00B": {
+            "copiedToNotebook": false,
+            "flashcardStatus": {},
+            "flashcardsCompleted": false,
+            "quizPassed100": false,
+            "unmasteredIds": [],
+            "quizAttempts": 0
+          },
+          "unlockedStage": "00A",
+          "drafts": {},
+          "evaluations": {},
+          "evaluationHistory": []
+        }
+      }
+    },
+    {
+      "id": "learner-6237a44b",
+      "fullName": "Nguyễn Hoài Nam",
+      "email": "thompsonleee1@gmail.com",
+      "dob": "1999-10-10",
+      "currentBand": 4,
+      "targetBand": 5.5,
+      "isDemo": false,
+      "createdAt": "2026-12-02T09:29:49.363Z",
+      "lastActiveAt": "2026-12-02T09:29:49.363Z",
+      "activeTopicId": "t1-pos-neg",
+      "topicProgress": {
+        "t1-pos-neg": {
+          "topicId": "t1-pos-neg",
+          "selectedApproachId": "t1pn-negative",
           "stage00ACompleted": false,
           "stage00B": {
             "copiedToNotebook": false,

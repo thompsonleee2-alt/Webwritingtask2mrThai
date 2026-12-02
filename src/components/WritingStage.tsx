@@ -22,6 +22,7 @@ import type {
 } from '../types';
 import { playCelebrateFanfare, speakEnglish } from '../utils/audio';
 import { useActiveSpeech } from '../hooks/useActiveSpeech';
+import { parseJsonResponse } from '../utils/safeFetch';
 import {
   buildSentenceBreakdowns,
   buildStage06StarterReference,
@@ -306,11 +307,11 @@ export const WritingStage: React.FC<WritingStageProps> = ({
           targetBand,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) {
+      const data = await parseJsonResponse<{ evaluation?: StageEvaluation; error?: string }>(res);
+      if (!res.ok || !data.evaluation) {
         throw new Error(data.error || 'Không thể chấm bài lúc này.');
       }
-      const ev = data.evaluation as StageEvaluation;
+      const ev = data.evaluation;
       onEvaluationComplete(ev);
       if (ev.passed) {
         playCelebrateFanfare(false);

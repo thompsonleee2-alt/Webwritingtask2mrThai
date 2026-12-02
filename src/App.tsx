@@ -15,6 +15,14 @@ import {
   getTopicForTargetBand,
   getTopicsVisibleForLearner,
 } from './utils/bandRules';
+import { isApiUnavailableError, parseJsonResponse } from './utils/safeFetch';
+import {
+  getLocalQuickLearners,
+  localLoadDemoLearner,
+  localLoginLearner,
+  localPromoteBand,
+  localSyncLearner,
+} from './utils/localLearnerStore';
 import type {
   IELTSTopic,
   LearnerProfile,
@@ -84,11 +92,14 @@ export default function App() {
     try {
       const res = await fetch('/api/learners/quick-list');
       if (res.ok) {
-        const data = await res.json();
+        const data = await parseJsonResponse<{ learners?: QuickLearnerSummary[] }>(res);
         setQuickLearners(data.learners || []);
+        return;
       }
-    } catch {
-      // ignore offline transient
+    } catch (err) {
+      if (isApiUnavailableError(err)) {
+        setQuickLearners(getLocalQuickLearners());
+      }
     }
   }, []);
 
@@ -100,37 +111,78 @@ export default function App() {
           fetch('/api/learners/quick-list'),
         ]);
         if (topicsRes.ok) {
-          const td = await topicsRes.json();
-          setCustomTopics(td.topics || []);
+          try {
+            const td = await parseJsonResponse<{ topics?: IELTSTopic[] }>(topicsRes);
+            setCustomTopics(td.topics || []);
+          } catch {
+            // ignore non-JSON static host response
+          }
         }
         if (quickRes.ok) {
-          const qd = await quickRes.json();
-          setQuickLearners(qd.learners || []);
+          try {
+            const qd = await parseJsonResponse<{ learners?: QuickLearnerSummary[] }>(quickRes);
+            setQuickLearners(qd.learners || []);
+          } catch {
+            setQuickLearners(getLocalQuickLearners());
+          }
+        } else {
+          setQuickLearners(getLocalQuickLearners());
         }
 
         const savedId = localStorage.getItem(ACTIVE_LEARNER_STORAGE_KEY);
         if (savedId) {
-          const loginRes = await fetch('/api/learners/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ learnerId: savedId }),
-          });
-          if (loginRes.ok) {
-            const ld = await loginRes.json();
-            const restored = ld.learner as LearnerProfile;
-            setLearner(restored);
-            const activeProg = restored.topicProgress[restored.activeTopicId];
-            const initialStage: StageId =
-              restored.isDemo && activeProg?.stage07Report
-                ? '07'
-                : activeProg?.unlockedStage || '00A';
-            setCurrentStage(initialStage);
-          } else {
-            localStorage.removeItem(ACTIVE_LEARNER_STORAGE_KEY);
+          try {
+            const loginRes = await fetch('/api/learners/login', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ learnerId: savedId }),
+            });
+            if (loginRes.ok) {
+              const ld = await parseJsonResponse<{ learner: LearnerProfile }>(loginRes);
+              const restored = ld.learner;
+              setLearner(restored);
+              const activeProg = restored.topicProgress[restored.activeTopicId];
+              const initialStage: StageId =
+                restored.isDemo && activeProg?.stage07Report
+                  ? '07'
+                  : activeProg?.unlockedStage || '00A';
+              setCurrentStage(initialStage);
+            } else if (loginRes.status === 404) {
+              // Check if local fallback knows this ID (static host or server restarted)
+              try {
+                const restoredLocal = localLoginLearner({ learnerId: savedId });
+                setLearner(restoredLocal);
+                const activeProg = restoredLocal.topicProgress[restoredLocal.activeTopicId];
+                setCurrentStage(
+                  restoredLocal.isDemo && activeProg?.stage07Report
+                    ? '07'
+                    : activeProg?.unlockedStage || '00A'
+                );
+              } catch {
+                localStorage.removeItem(ACTIVE_LEARNER_STORAGE_KEY);
+              }
+            } else {
+              localStorage.removeItem(ACTIVE_LEARNER_STORAGE_KEY);
+            }
+          } catch (err) {
+            if (isApiUnavailableError(err)) {
+              try {
+                const restoredLocal = localLoginLearner({ learnerId: savedId });
+                setLearner(restoredLocal);
+                const activeProg = restoredLocal.topicProgress[restoredLocal.activeTopicId];
+                setCurrentStage(
+                  restoredLocal.isDemo && activeProg?.stage07Report
+                    ? '07'
+                    : activeProg?.unlockedStage || '00A'
+                );
+              } catch {
+                localStorage.removeItem(ACTIVE_LEARNER_STORAGE_KEY);
+              }
+            }
           }
         }
       } catch {
-        // ignore startup network blip
+        setQuickLearners(getLocalQuickLearners());
       }
     })();
   }, []);
@@ -152,13 +204,28 @@ export default function App() {
             }),
           });
           if (res.ok) {
+            await parseJsonResponse(res);
             setSyncStatus('synced');
             refreshQuickList();
           } else {
+            localSyncLearner(
+              updatedLearner.id,
+              updatedLearner.activeTopicId,
+              updatedLearner.topicProgress
+            );
+            setSyncStatus('synced');
+          }
+        } catch (err) {
+          if (isApiUnavailableError(err)) {
+            localSyncLearner(
+              updatedLearner.id,
+              updatedLearner.activeTopicId,
+              updatedLearner.topicProgress
+            );
+            setSyncStatus('synced');
+          } else {
             setSyncStatus('error');
           }
-        } catch {
-          setSyncStatus('error');
         }
       }, 350);
     },
@@ -192,11 +259,18 @@ export default function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
-      if (!res.ok) {
+      const data = await parseJsonResponse<{ learner?: LearnerProfile; error?: string }>(res);
+      if (!res.ok || !data.learner) {
         throw new Error(data.error || 'Đăng nhập thất bại.');
       }
-      handleLearnerAuthenticated(data.learner as LearnerProfile);
+      handleLearnerAuthenticated(data.learner);
+    } catch (err) {
+      if (isApiUnavailableError(err)) {
+        const localLearner = localLoginLearner(payload);
+        handleLearnerAuthenticated(localLearner);
+        return;
+      }
+      throw err;
     } finally {
       setAuthLoading(false);
     }
@@ -210,10 +284,19 @@ export default function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ learnerId }),
       });
-      const data = await res.json();
-      if (res.ok) {
-        handleLearnerAuthenticated(data.learner as LearnerProfile);
+      const data = await parseJsonResponse<{ learner?: LearnerProfile; error?: string }>(res);
+      if (res.ok && data.learner) {
+        handleLearnerAuthenticated(data.learner);
+        return;
       }
+      throw new Error(data.error || 'Không thể đăng nhập nhanh tài khoản này.');
+    } catch (err) {
+      if (isApiUnavailableError(err)) {
+        const localLearner = localLoginLearner({ learnerId });
+        handleLearnerAuthenticated(localLearner);
+        return;
+      }
+      throw err;
     } finally {
       setAuthLoading(false);
     }
@@ -223,10 +306,19 @@ export default function App() {
     setAuthLoading(true);
     try {
       const res = await fetch('/api/learners/demo', { method: 'POST' });
-      const data = await res.json();
-      if (res.ok) {
-        handleLearnerAuthenticated(data.learner as LearnerProfile);
+      const data = await parseJsonResponse<{ learner?: LearnerProfile; error?: string }>(res);
+      if (res.ok && data.learner) {
+        handleLearnerAuthenticated(data.learner);
+        return;
       }
+      throw new Error(data.error || 'Không thể tải bản Demo.');
+    } catch (err) {
+      if (isApiUnavailableError(err)) {
+        const localDemo = localLoadDemoLearner();
+        handleLearnerAuthenticated(localDemo);
+        return;
+      }
+      throw err;
     } finally {
       setAuthLoading(false);
     }
@@ -334,11 +426,11 @@ export default function App() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ promptEn, targetBand: learner?.targetBand ?? 7.5 }),
     });
-    const data = await res.json();
-    if (!res.ok) {
+    const data = await parseJsonResponse<{ topic?: IELTSTopic; error?: string }>(res);
+    if (!res.ok || !data.topic) {
       throw new Error(data.error || 'Không thể tạo đề bài mới.');
     }
-    const created = data.topic as IELTSTopic;
+    const created = data.topic;
     setCustomTopics((prev) => [...prev, created]);
     if (learner) {
       const prog = createDefaultProgress(created);
@@ -362,20 +454,32 @@ export default function App() {
     scorePercent?: number
   ) => {
     if (!learner) return;
-    const res = await fetch(`/api/learners/${learner.id}/band`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ decision, newTargetBand, scorePercent }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      throw new Error(data.error || 'Không thể cập nhật cấp độ Band.');
-    }
-    const updatedLearner = data.learner as LearnerProfile;
-    setLearner(updatedLearner);
-    refreshQuickList();
-    if (decision === 'level_up') {
-      setCurrentStage('00A');
+    try {
+      const res = await fetch(`/api/learners/${learner.id}/band`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ decision, newTargetBand, scorePercent }),
+      });
+      const data = await parseJsonResponse<{ learner?: LearnerProfile; error?: string }>(res);
+      if (!res.ok || !data.learner) {
+        throw new Error(data.error || 'Không thể cập nhật cấp độ Band.');
+      }
+      setLearner(data.learner);
+      refreshQuickList();
+      if (decision === 'level_up') {
+        setCurrentStage('00A');
+      }
+    } catch (err) {
+      if (isApiUnavailableError(err)) {
+        const updatedLocal = localPromoteBand(learner.id, decision, newTargetBand, scorePercent);
+        setLearner(updatedLocal);
+        setQuickLearners(getLocalQuickLearners());
+        if (decision === 'level_up') {
+          setCurrentStage('00A');
+        }
+        return;
+      }
+      throw err;
     }
   };
 

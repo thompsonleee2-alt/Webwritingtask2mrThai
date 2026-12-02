@@ -1,5 +1,6 @@
 import 'dotenv/config';
-import express, { Request, Response, NextFunction } from 'express';
+import express from 'express';
+import type { Request, Response, NextFunction } from 'express';
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
@@ -1343,6 +1344,36 @@ function summarizeLearner(learner: LearnerProfile): QuickLearnerSummary {
   };
 }
 
+async function forwardLeadToAppsScript(payload: {
+  action: 'register' | 'login';
+  fullName: string;
+  email: string;
+  dob: string;
+  currentBand: number;
+  targetBand: number;
+  learnerId: string;
+}): Promise<void> {
+  const webhookUrl = (process.env.APPS_SCRIPT_WEBHOOK_URL || '').trim();
+  if (!webhookUrl) return;
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    await fetch(webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        timestamp: new Date().toISOString(),
+        source: 'trainers-for-writing-task-02',
+        ...payload,
+      }),
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+  } catch (err) {
+    console.warn('[Apps Script Webhook] Không thể gửi dữ liệu (bỏ qua để không chặn đăng nhập):', err);
+  }
+}
+
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: '2mb' }));
@@ -1441,6 +1472,15 @@ async function startServer() {
       existing.dob = cleanDob;
       existing.lastActiveAt = new Date().toISOString();
       saveDatabase(db);
+      void forwardLeadToAppsScript({
+        action: 'login',
+        fullName: existing.fullName,
+        email: existing.email,
+        dob: existing.dob,
+        currentBand: existing.currentBand,
+        targetBand: existing.targetBand,
+        learnerId: existing.id,
+      });
       res.json({ learner: existing });
       return;
     }
@@ -1467,6 +1507,15 @@ async function startServer() {
     };
     db.learners.push(newLearner);
     saveDatabase(db);
+    void forwardLeadToAppsScript({
+      action: 'register',
+      fullName: newLearner.fullName,
+      email: newLearner.email,
+      dob: newLearner.dob,
+      currentBand: newLearner.currentBand,
+      targetBand: newLearner.targetBand,
+      learnerId: newLearner.id,
+    });
     res.json({ learner: newLearner });
   });
 
@@ -2367,6 +2416,11 @@ Include:
     }
   });
 
+  // Ensure unknown /api/* routes always return JSON (never HTML/plain text)
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'API endpoint không tồn tại hoặc chưa được cấu hình.' });
+  });
+
   // Vite Dev Middleware or Static Production Build
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
@@ -2377,9 +2431,14 @@ Include:
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
+    const indexHtml = path.resolve(distDir, 'index.html');
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {
-      res.sendFile(path.resolve(distDir, 'index.html'));
+      if (fs.existsSync(indexHtml)) {
+        res.sendFile(indexHtml);
+      } else {
+        res.status(404).send('Production build not found. Run npm run build first.');
+      }
     });
   }
 

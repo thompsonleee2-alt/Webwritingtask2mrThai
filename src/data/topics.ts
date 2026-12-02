@@ -1,6 +1,6 @@
 import type { IELTSTopic } from '../types';
-import { TIER_1_AND_2_TOPICS } from './topicsTier12';
-import { TIER_3_EXTRA_AND_TIER_4_TOPICS } from './topicsTier34';
+import { TIER_1_AND_2_TOPICS } from './topicsTier12.ts';
+import { TIER_3_EXTRA_AND_TIER_4_TOPICS } from './topicsTier34.ts';
 
 const CORE_TIER_3_TOPICS: IELTSTopic[] = [
   {

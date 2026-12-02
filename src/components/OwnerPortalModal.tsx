@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Lock, ShieldCheck, X } from 'lucide-react';
 import type { OwnerSessionInfo } from '../types';
+import { parseJsonResponse } from '../utils/safeFetch';
 
 interface OwnerPortalModalProps {
   open: boolean;
@@ -35,8 +36,12 @@ export const OwnerPortalModal: React.FC<OwnerPortalModalProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.trim(), password }),
       });
-      const data = await res.json();
-      if (!res.ok) {
+      const data = await parseJsonResponse<{
+        token?: string;
+        owner?: OwnerSessionInfo;
+        error?: string;
+      }>(res);
+      if (!res.ok || !data.token || !data.owner) {
         throw new Error(data.error || 'Đăng nhập Chính chủ thất bại.');
       }
       setPassword('');
