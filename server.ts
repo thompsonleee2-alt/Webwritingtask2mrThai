@@ -1345,13 +1345,21 @@ function summarizeLearner(learner: LearnerProfile): QuickLearnerSummary {
 }
 
 async function forwardLeadToAppsScript(payload: {
-  action: 'register' | 'login';
+  action: 'register' | 'login' | 'progress';
   fullName: string;
   email: string;
   dob: string;
   currentBand: number;
   targetBand: number;
   learnerId: string;
+  timestamp?: string;
+  activeTopicId?: string;
+  activeTopicTitle?: string;
+  unlockedStage?: string;
+  quizPassed100?: boolean;
+  completedEvalCount?: number;
+  latestOverallBand?: number | null;
+  stageSummary?: string;
 }): Promise<void> {
   const webhookUrl = (process.env.APPS_SCRIPT_WEBHOOK_URL || '').trim();
   if (!webhookUrl) return;
@@ -1362,7 +1370,7 @@ async function forwardLeadToAppsScript(payload: {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        timestamp: new Date().toISOString(),
+        timestamp: payload.timestamp || new Date().toISOString(),
         source: 'trainers-for-writing-task-02',
         ...payload,
       }),
@@ -1763,12 +1771,61 @@ async function startServer() {
     res.json({ ok: true });
   });
 
+  // Push lightweight progress summary to Apps Script when using server-side APPS_SCRIPT_WEBHOOK_URL
+  app.post('/api/learners/sheet-sync', (req, res) => {
+    const body = req.body as Record<string, unknown>;
+    if (body && typeof body.email === 'string' && typeof body.fullName === 'string') {
+      void forwardLeadToAppsScript({
+        action:
+          body.action === 'register' || body.action === 'login' ? body.action : 'progress',
+        fullName: body.fullName,
+        email: body.email,
+        dob: String(body.dob || ''),
+        currentBand: Number(body.currentBand) || 5.5,
+        targetBand: Number(body.targetBand) || 6.5,
+        learnerId: String(body.learnerId || ''),
+        timestamp: typeof body.timestamp === 'string' ? body.timestamp : undefined,
+        activeTopicId: typeof body.activeTopicId === 'string' ? body.activeTopicId : undefined,
+        activeTopicTitle:
+          typeof body.activeTopicTitle === 'string' ? body.activeTopicTitle : undefined,
+        unlockedStage: typeof body.unlockedStage === 'string' ? body.unlockedStage : undefined,
+        quizPassed100: Boolean(body.quizPassed100),
+        completedEvalCount: Number(body.completedEvalCount) || 0,
+        latestOverallBand:
+          typeof body.latestOverallBand === 'number' ? body.latestOverallBand : null,
+        stageSummary: typeof body.stageSummary === 'string' ? body.stageSummary : '',
+      });
+    }
+    res.json({ ok: true });
+  });
+
   app.get('/api/admin/learners', requireOwner, (_req, res) => {
     const db = ensureDatabase();
     const learners = [...db.learners].sort(
       (a, b) => new Date(b.lastActiveAt).getTime() - new Date(a.lastActiveAt).getTime()
     );
     res.json({ learners, customTopics: db.customTopics });
+  });
+
+  app.get('/api/admin/sheet-learners', requireOwner, async (_req, res) => {
+    const webhookUrl = (process.env.APPS_SCRIPT_WEBHOOK_URL || '').trim();
+    if (!webhookUrl) {
+      res.json({ configured: false, needsScriptUpdate: false, learners: [] });
+      return;
+    }
+    try {
+      const sep = webhookUrl.includes('?') ? '&' : '?';
+      const response = await fetch(`${webhookUrl}${sep}action=list&t=${Date.now()}`);
+      const text = await response.text();
+      const parsed = JSON.parse(text) as { learners?: unknown[] };
+      if (Array.isArray(parsed.learners)) {
+        res.json({ configured: true, needsScriptUpdate: false, learners: parsed.learners });
+      } else {
+        res.json({ configured: true, needsScriptUpdate: true, learners: [] });
+      }
+    } catch {
+      res.json({ configured: true, needsScriptUpdate: false, learners: [] });
+    }
   });
 
   app.delete('/api/admin/learners/:id', requireOwner, (req, res) => {

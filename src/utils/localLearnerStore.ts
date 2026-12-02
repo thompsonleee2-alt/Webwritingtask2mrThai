@@ -410,15 +410,6 @@ export function localLoginLearner(payload: {
     existing.dob = cleanDob;
     existing.lastActiveAt = new Date().toISOString();
     saveLocalLearners(learners);
-    void forwardClientLeadToAppsScript({
-      action: 'login',
-      fullName: existing.fullName,
-      email: existing.email,
-      dob: existing.dob,
-      currentBand: existing.currentBand,
-      targetBand: existing.targetBand,
-      learnerId: existing.id,
-    });
     return existing;
   }
 
@@ -444,15 +435,6 @@ export function localLoginLearner(payload: {
   };
   learners.push(newLearner);
   saveLocalLearners(learners);
-  void forwardClientLeadToAppsScript({
-    action: 'register',
-    fullName: newLearner.fullName,
-    email: newLearner.email,
-    dob: newLearner.dob,
-    currentBand: newLearner.currentBand,
-    targetBand: newLearner.targetBand,
-    learnerId: newLearner.id,
-  });
   return newLearner;
 }
 

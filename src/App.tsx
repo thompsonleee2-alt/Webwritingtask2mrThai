@@ -25,10 +25,12 @@ import {
 } from './utils/firestoreSync';
 import { isApiUnavailableError, parseJsonResponse } from './utils/safeFetch';
 import {
-  forwardClientLeadToAppsScript,
+  getBasicProgressSignature,
+  pushLearnerSummaryToSheet,
+} from './utils/sheetSync';
+import {
   getLocalQuickLearners,
   isLocalOwnerToken,
-  localLoadDemoLearner,
   localLoginLearner,
   localPromoteBand,
   localSyncLearner,
@@ -96,6 +98,8 @@ export default function App() {
   const [firebaseUser, setFirebaseUser] = useState<User | null>(auth.currentUser);
 
   const syncTimeoutRef = useRef<number | null>(null);
+  const sheetTimeoutRef = useRef<number | null>(null);
+  const lastSheetProgressSigRef = useRef<string>('');
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (user) => {
@@ -276,12 +280,29 @@ export default function App() {
 
         setSyncStatus(syncedSomewhere ? 'synced' : 'error');
       }, 350);
+
+      // Push basic progress milestones (topic, unlocked stage, 00B quiz 100%, graded bands) to Google Sheet
+      const nextSig = getBasicProgressSignature(updatedLearner);
+      if (!updatedLearner.isDemo && nextSig !== lastSheetProgressSigRef.current) {
+        if (sheetTimeoutRef.current) {
+          window.clearTimeout(sheetTimeoutRef.current);
+        }
+        sheetTimeoutRef.current = window.setTimeout(() => {
+          lastSheetProgressSigRef.current = nextSig;
+          void pushLearnerSummaryToSheet(
+            { ...updatedLearner, lastActiveAt: new Date().toISOString() },
+            'progress',
+            allTopics
+          );
+        }, 1500);
+      }
     },
-    [refreshQuickList]
+    [refreshQuickList, allTopics]
   );
 
   const handleLearnerAuthenticated = (loggedIn: LearnerProfile) => {
     localStorage.setItem(ACTIVE_LEARNER_STORAGE_KEY, loggedIn.id);
+    lastSheetProgressSigRef.current = getBasicProgressSignature(loggedIn);
     setLearner(loggedIn);
     const activeProg = loggedIn.topicProgress[loggedIn.activeTopicId];
     const initialStage: StageId =
@@ -291,17 +312,6 @@ export default function App() {
     setCurrentStage(initialStage);
     setShowOwnerPortal(false);
     refreshQuickList();
-  };
-
-  const handleGoogleConnect = async (): Promise<User | null> => {
-    const cred = await signInWithPopup(auth, googleProvider);
-    setFirebaseUser(cred.user);
-    return cred.user;
-  };
-
-  const handleGoogleDisconnect = async () => {
-    await signOut(auth).catch(() => {});
-    setFirebaseUser(null);
   };
 
   const handleConnectOwnerGoogle = async () => {
@@ -325,81 +335,53 @@ export default function App() {
   }) => {
     setAuthLoading(true);
     try {
-      let fbUser = auth.currentUser;
-      if (!fbUser) {
-        try {
-          const cred = await signInWithPopup(auth, googleProvider);
-          fbUser = cred.user;
-          setFirebaseUser(fbUser);
-        } catch (popupErr: unknown) {
-          const code =
-            typeof popupErr === 'object' && popupErr && 'code' in popupErr
-              ? String((popupErr as { code?: string }).code)
-              : '';
-          if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
-            throw new Error(
-              'Bạn đã đóng cửa sổ đăng nhập Google. Vui lòng chọn tài khoản Google để đồng bộ hồ sơ học tập lên Đám mây.'
-            );
-          }
-          // For popup-blocked in restricted iframes, continue with backend/local fallback
-          fbUser = null;
-        }
-      }
-
-      if (fbUser && fbUser.emailVerified) {
+      const fbUser = auth.currentUser;
+      if (
+        fbUser &&
+        fbUser.emailVerified &&
+        (fbUser.email || '').trim().toLowerCase() === payload.email.trim().toLowerCase()
+      ) {
         const { learner: cloudLearner, action } = await upsertFirestoreLearnerOnLogin(
           fbUser,
           payload
         );
-        const hasClientWebhook = Boolean((import.meta.env.VITE_APPS_SCRIPT_WEBHOOK_URL || '').trim());
-        if (hasClientWebhook) {
-          void forwardClientLeadToAppsScript({
-            action,
-            fullName: cloudLearner.fullName,
-            email: cloudLearner.email,
-            dob: cloudLearner.dob,
-            currentBand: cloudLearner.currentBand,
-            targetBand: cloudLearner.targetBand,
-            learnerId: cloudLearner.id,
-          });
-        }
-        // Best-effort sync to Express backend too (for server-side APPS_SCRIPT_WEBHOOK_URL if configured)
         void fetch('/api/learners/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...payload, skipWebhook: hasClientWebhook }),
+          body: JSON.stringify({ ...payload, skipWebhook: true }),
         }).catch(() => {});
 
         handleLearnerAuthenticated(cloudLearner);
+        void pushLearnerSummaryToSheet(cloudLearner, action, allTopics);
         return;
       }
 
-      const hasClientWebhook = Boolean((import.meta.env.VITE_APPS_SCRIPT_WEBHOOK_URL || '').trim());
       const res = await fetch('/api/learners/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...payload, skipWebhook: hasClientWebhook }),
+        body: JSON.stringify({ ...payload, skipWebhook: true }),
       });
       const data = await parseJsonResponse<{ learner?: LearnerProfile; error?: string }>(res);
       if (!res.ok || !data.learner) {
         throw new Error(data.error || 'Đăng nhập thất bại.');
       }
-      if (hasClientWebhook) {
-        void forwardClientLeadToAppsScript({
-          action: 'login',
-          fullName: data.learner.fullName,
-          email: data.learner.email,
-          dob: data.learner.dob,
-          currentBand: data.learner.currentBand,
-          targetBand: data.learner.targetBand,
-          learnerId: data.learner.id,
-        });
-      }
+      const isNew =
+        Math.abs(
+          new Date(data.learner.lastActiveAt).getTime() -
+            new Date(data.learner.createdAt).getTime()
+        ) < 3000;
       handleLearnerAuthenticated(data.learner);
+      void pushLearnerSummaryToSheet(data.learner, isNew ? 'register' : 'login', allTopics);
     } catch (err) {
       if (isApiUnavailableError(err)) {
         const localLearner = localLoginLearner(payload);
+        const isNew =
+          Math.abs(
+            new Date(localLearner.lastActiveAt).getTime() -
+              new Date(localLearner.createdAt).getTime()
+          ) < 3000;
         handleLearnerAuthenticated(localLearner);
+        void pushLearnerSummaryToSheet(localLearner, isNew ? 'register' : 'login', allTopics);
         return;
       }
       throw err;
@@ -414,11 +396,14 @@ export default function App() {
       const res = await fetch('/api/learners/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ learnerId }),
+        body: JSON.stringify({ learnerId, skipWebhook: true }),
       });
       const data = await parseJsonResponse<{ learner?: LearnerProfile; error?: string }>(res);
       if (res.ok && data.learner) {
         handleLearnerAuthenticated(data.learner);
+        if (!data.learner.isDemo) {
+          void pushLearnerSummaryToSheet(data.learner, 'login', allTopics);
+        }
         return;
       }
       throw new Error(data.error || 'Không thể đăng nhập nhanh tài khoản này.');
@@ -426,28 +411,9 @@ export default function App() {
       if (isApiUnavailableError(err)) {
         const localLearner = localLoginLearner({ learnerId });
         handleLearnerAuthenticated(localLearner);
-        return;
-      }
-      throw err;
-    } finally {
-      setAuthLoading(false);
-    }
-  };
-
-  const handleLoadDemo = async () => {
-    setAuthLoading(true);
-    try {
-      const res = await fetch('/api/learners/demo', { method: 'POST' });
-      const data = await parseJsonResponse<{ learner?: LearnerProfile; error?: string }>(res);
-      if (res.ok && data.learner) {
-        handleLearnerAuthenticated(data.learner);
-        return;
-      }
-      throw new Error(data.error || 'Không thể tải bản Demo.');
-    } catch (err) {
-      if (isApiUnavailableError(err)) {
-        const localDemo = localLoadDemoLearner();
-        handleLearnerAuthenticated(localDemo);
+        if (!localLearner.isDemo) {
+          void pushLearnerSummaryToSheet(localLearner, 'login', allTopics);
+        }
         return;
       }
       throw err;
@@ -457,6 +423,11 @@ export default function App() {
   };
 
   const handleLogoutLearner = () => {
+    if (sheetTimeoutRef.current) {
+      window.clearTimeout(sheetTimeoutRef.current);
+      sheetTimeoutRef.current = null;
+    }
+    lastSheetProgressSigRef.current = '';
     localStorage.removeItem(ACTIVE_LEARNER_STORAGE_KEY);
     setLearner(null);
     setCurrentStage('00A');
@@ -598,6 +569,8 @@ export default function App() {
         scorePercent
       );
       setLearner(updatedCloud);
+      lastSheetProgressSigRef.current = getBasicProgressSignature(updatedCloud);
+      void pushLearnerSummaryToSheet(updatedCloud, 'progress', allTopics);
       if (decision === 'level_up') {
         setCurrentStage('00A');
       }
@@ -614,6 +587,8 @@ export default function App() {
         throw new Error(data.error || 'Không thể cập nhật cấp độ Band.');
       }
       setLearner(data.learner);
+      lastSheetProgressSigRef.current = getBasicProgressSignature(data.learner);
+      void pushLearnerSummaryToSheet(data.learner, 'progress', allTopics);
       refreshQuickList();
       if (decision === 'level_up') {
         setCurrentStage('00A');
@@ -622,6 +597,8 @@ export default function App() {
       if (isApiUnavailableError(err)) {
         const updatedLocal = localPromoteBand(learner.id, decision, newTargetBand, scorePercent);
         setLearner(updatedLocal);
+        lastSheetProgressSigRef.current = getBasicProgressSignature(updatedLocal);
+        void pushLearnerSummaryToSheet(updatedLocal, 'progress', allTopics);
         setQuickLearners(getLocalQuickLearners());
         if (decision === 'level_up') {
           setCurrentStage('00A');
@@ -661,12 +638,8 @@ export default function App() {
           <OnboardingSection
             quickLearners={quickLearners}
             loading={authLoading}
-            firebaseUser={firebaseUser}
-            onGoogleConnect={handleGoogleConnect}
-            onGoogleDisconnect={handleGoogleDisconnect}
             onLoginSubmit={handleLoginSubmit}
             onQuickReLogin={handleQuickReLogin}
-            onLoadDemo={handleLoadDemo}
           />
         ) : (
           <div className="mx-auto max-w-[1320px] space-y-6 px-4 py-6 sm:px-6">

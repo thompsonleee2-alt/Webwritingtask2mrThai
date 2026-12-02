@@ -2,8 +2,10 @@ import React, { useEffect, useMemo, useState } from 'react';
 import type { User } from 'firebase/auth';
 import {
   CheckCircle2,
+  Clock,
   Cloud,
   Eye,
+  FileSpreadsheet,
   LogOut,
   Plus,
   RefreshCw,
@@ -20,6 +22,7 @@ import type {
   OwnerSessionInfo,
   StageEvaluation,
   StageId,
+  TopicProgress,
   WritingStageId,
 } from '../types';
 import { normalizeIeltsBand } from '../utils/bandRules';
@@ -29,6 +32,7 @@ import {
   subscribeAllFirestoreLearners,
 } from '../utils/firestoreSync';
 import { isApiUnavailableError, parseJsonResponse } from '../utils/safeFetch';
+import { fetchLearnersFromSheet } from '../utils/sheetSync';
 import {
   getLocalAllLearners,
   isLocalOwnerToken,
@@ -47,6 +51,116 @@ interface OwnerPortalProps {
   onBackToStudio: () => void;
 }
 
+const STAGE_RANK: StageId[] = ['00A', '00B', '01', '02', '03', '04', '05', '06', '07', '08'];
+
+function formatStageLabel(stage?: StageId): string {
+  if (!stage || stage === '00A') return 'Nền tảng 01';
+  if (stage === '00B') return 'Nền tảng 02';
+  return `Giai đoạn ${stage}`;
+}
+
+function formatDateTimeVi(iso?: string): string {
+  if (!iso) return 'Chưa rõ';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return 'Chưa rõ';
+  return d.toLocaleString('vi-VN', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+function getActivityBadge(iso?: string): { label: string; isLive: boolean } | null {
+  if (!iso) return null;
+  const ts = new Date(iso).getTime();
+  if (Number.isNaN(ts)) return null;
+  const diffMs = Date.now() - ts;
+  if (diffMs <= 15 * 60 * 1000) {
+    return { label: 'Đang hoạt động', isLive: true };
+  }
+  if (diffMs <= 24 * 60 * 60 * 1000) {
+    return { label: 'Hoạt động hôm nay', isLive: false };
+  }
+  return null;
+}
+
+function mergeTwoLearnerProfiles(base: LearnerProfile, incoming: LearnerProfile): LearnerProfile {
+  const baseTs = new Date(base.lastActiveAt || 0).getTime() || 0;
+  const incomingTs = new Date(incoming.lastActiveAt || 0).getTime() || 0;
+  const primary = incomingTs >= baseTs ? incoming : base;
+  const secondary = incomingTs >= baseTs ? base : incoming;
+
+  const mergedTopicProgress: Record<string, TopicProgress> = {
+    ...secondary.topicProgress,
+  };
+
+  Object.entries(primary.topicProgress || {}).forEach(([tId, pProg]) => {
+    const sProg = secondary.topicProgress?.[tId];
+    if (!sProg) {
+      mergedTopicProgress[tId] = pProg;
+      return;
+    }
+    const pRank = STAGE_RANK.indexOf(pProg.unlockedStage);
+    const sRank = STAGE_RANK.indexOf(sProg.unlockedStage);
+    const higherStage = pRank >= sRank ? pProg.unlockedStage : sProg.unlockedStage;
+
+    // Prefer detailed evaluations (e.g. from Server/Firestore) while keeping any newer stage scores
+    const mergedEvals: Partial<Record<WritingStageId, StageEvaluation>> = {
+      ...sProg.evaluations,
+    };
+    Object.entries(pProg.evaluations || {}).forEach(([st, ev]) => {
+      if (!ev) return;
+      const existingEv = mergedEvals[st as WritingStageId];
+      if (!existingEv || (ev.wordCount > 0 && existingEv.wordCount === 0)) {
+        mergedEvals[st as WritingStageId] = ev;
+      } else if (existingEv.wordCount > 0 && ev.wordCount === 0) {
+        // Keep existing richer essay text, update score if incoming is newer
+        mergedEvals[st as WritingStageId] = existingEv;
+      } else {
+        mergedEvals[st as WritingStageId] = ev;
+      }
+    });
+
+    mergedTopicProgress[tId] = {
+      ...sProg,
+      ...pProg,
+      unlockedStage: higherStage,
+      stage00ACompleted: Boolean(pProg.stage00ACompleted || sProg.stage00ACompleted),
+      stage00B: {
+        ...sProg.stage00B,
+        ...pProg.stage00B,
+        quizPassed100: Boolean(pProg.stage00B?.quizPassed100 || sProg.stage00B?.quizPassed100),
+      },
+      drafts: Object.keys(pProg.drafts || {}).length > 0 ? pProg.drafts : sProg.drafts,
+      evaluations: mergedEvals,
+      evaluationHistory:
+        (pProg.evaluationHistory || []).length >= (sProg.evaluationHistory || []).length
+          ? pProg.evaluationHistory
+          : sProg.evaluationHistory,
+      stage07Report: pProg.stage07Report || sProg.stage07Report,
+      stage08Review: pProg.stage08Review || sProg.stage08Review,
+    };
+  });
+
+  const earliestCreated =
+    [base.createdAt, incoming.createdAt]
+      .filter(Boolean)
+      .sort((a, b) => new Date(a).getTime() - new Date(b).getTime())[0] || primary.createdAt;
+
+  return {
+    ...secondary,
+    ...primary,
+    createdAt: earliestCreated,
+    topicProgress: mergedTopicProgress,
+    levelHistory:
+      (primary.levelHistory || []).length >= (secondary.levelHistory || []).length
+        ? primary.levelHistory
+        : secondary.levelHistory,
+  };
+}
+
 export const OwnerPortal: React.FC<OwnerPortalProps> = ({
   owner,
   ownerToken,
@@ -58,7 +172,12 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
   onBackToStudio,
 }) => {
   const [serverLearners, setServerLearners] = useState<LearnerProfile[]>([]);
+  const [sheetLearners, setSheetLearners] = useState<LearnerProfile[]>([]);
   const [cloudLearners, setCloudLearners] = useState<LearnerProfile[]>([]);
+  const [sheetStatus, setSheetStatus] = useState<{
+    configured: boolean;
+    needsScriptUpdate: boolean;
+  }>({ configured: false, needsScriptUpdate: false });
   const [loading, setLoading] = useState(true);
   const [connectingGoogle, setConnectingGoogle] = useState(false);
   const [error, setError] = useState('');
@@ -77,60 +196,80 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
     ownerToken.startsWith('firebase-owner-') || isLocalOwnerToken(ownerToken);
 
   const learners = useMemo(() => {
-    const byId = new Map<string, LearnerProfile>();
-    serverLearners.forEach((l) => byId.set(l.id, l));
-    cloudLearners.forEach((cl) => {
-      // Cloud Firestore records override same ID or same email non-demo record
-      for (const [k, existing] of byId.entries()) {
-        if (
-          !existing.isDemo &&
-          existing.email.toLowerCase() === cl.email.toLowerCase() &&
-          k !== cl.id
-        ) {
-          byId.delete(k);
-        }
-      }
-      byId.set(cl.id, cl);
-    });
-    return Array.from(byId.values()).sort(
+    const byKey = new Map<string, LearnerProfile>();
+    const addRecord = (item: LearnerProfile) => {
+      const key = item.isDemo
+        ? `demo:${item.id}`
+        : item.email.trim().toLowerCase() || `id:${item.id}`;
+      const existing = byKey.get(key);
+      byKey.set(key, existing ? mergeTwoLearnerProfiles(existing, item) : item);
+    };
+
+    serverLearners.forEach(addRecord);
+    sheetLearners.forEach(addRecord);
+    cloudLearners.forEach(addRecord);
+
+    return Array.from(byKey.values()).sort(
       (a, b) => new Date(b.lastActiveAt).getTime() - new Date(a.lastActiveAt).getTime()
     );
-  }, [serverLearners, cloudLearners]);
+  }, [serverLearners, sheetLearners, cloudLearners]);
+
+  useEffect(() => {
+    if (!selectedLearnerId && learners.length > 0) {
+      setSelectedLearnerId(learners[0].id);
+    }
+  }, [learners, selectedLearnerId]);
 
   const fetchLearners = async () => {
     setLoading(true);
     setError('');
-    if (isFirebaseSessionToken) {
-      const localList = getLocalAllLearners();
-      setServerLearners(localList);
-      if (!selectedLearnerId && localList.length > 0) {
-        setSelectedLearnerId(localList[0].id);
+
+    const sheetPromise = fetchLearnersFromSheet(ownerToken).catch(() => ({
+      configured: false,
+      needsScriptUpdate: false,
+      learners: [],
+    }));
+
+    const localOrServerPromise = (async () => {
+      if (isFirebaseSessionToken) {
+        return getLocalAllLearners();
       }
-      setLoading(false);
-      return;
-    }
-    try {
-      const res = await fetch('/api/admin/learners', {
-        headers: { Authorization: `Bearer ${ownerToken}` },
-      });
-      const data = await parseJsonResponse<{ learners?: LearnerProfile[]; error?: string }>(res);
-      if (!res.ok || !data.learners) {
-        throw new Error(data.error || 'Không thể tải danh sách học viên.');
-      }
-      setServerLearners(data.learners);
-      if (!selectedLearnerId && data.learners.length > 0) {
-        setSelectedLearnerId(data.learners[0].id);
-      }
-    } catch (err) {
-      if (isApiUnavailableError(err)) {
-        const localList = getLocalAllLearners();
-        setServerLearners(localList);
-        if (!selectedLearnerId && localList.length > 0) {
-          setSelectedLearnerId(localList[0].id);
+      try {
+        const res = await fetch('/api/admin/learners', {
+          headers: { Authorization: `Bearer ${ownerToken}` },
+        });
+        const data = await parseJsonResponse<{ learners?: LearnerProfile[]; error?: string }>(res);
+        if (!res.ok || !data.learners) {
+          throw new Error(data.error || 'Không thể tải danh sách học viên.');
         }
-      } else {
-        setError(err instanceof Error ? err.message : 'Lỗi tải dữ liệu quản trị.');
+        return data.learners;
+      } catch (err) {
+        if (isApiUnavailableError(err)) {
+          return getLocalAllLearners();
+        }
+        throw err;
       }
+    })();
+
+    try {
+      const [sheetRes, localOrServerList] = await Promise.all([
+        sheetPromise,
+        localOrServerPromise,
+      ]);
+      setSheetLearners(sheetRes.learners);
+      setSheetStatus({
+        configured: sheetRes.configured,
+        needsScriptUpdate: sheetRes.needsScriptUpdate,
+      });
+      setServerLearners(localOrServerList);
+    } catch (err) {
+      const sheetRes = await sheetPromise;
+      setSheetLearners(sheetRes.learners);
+      setSheetStatus({
+        configured: sheetRes.configured,
+        needsScriptUpdate: sheetRes.needsScriptUpdate,
+      });
+      setError(err instanceof Error ? err.message : 'Lỗi tải dữ liệu quản trị.');
     } finally {
       setLoading(false);
     }
@@ -149,9 +288,6 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
     const unsub = subscribeAllFirestoreLearners(
       (list) => {
         setCloudLearners(list);
-        if (list.length > 0 && !selectedLearnerId) {
-          setSelectedLearnerId(list[0].id);
-        }
       },
       (err) => {
         console.warn('[OwnerPortal Firestore]', err);
@@ -175,11 +311,21 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
   );
 
   const stats = useMemo(() => {
+    let registeredCount = 0;
+    let activeTodayCount = 0;
     let passed00B = 0;
     let reached06 = 0;
     const bands: number[] = [];
+    const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
 
     learners.forEach((l) => {
+      if (!l.isDemo) {
+        registeredCount++;
+        const ts = new Date(l.lastActiveAt || 0).getTime();
+        if (!Number.isNaN(ts) && ts >= dayAgo) {
+          activeTodayCount++;
+        }
+      }
       const prog = l.topicProgress[l.activeTopicId];
       if (!prog) return;
       if (prog.stage00B?.quizPassed100) passed00B++;
@@ -197,7 +343,8 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
         : '—';
 
     return {
-      total: learners.length,
+      registeredCount,
+      activeTodayCount,
       passed00B,
       reached06,
       avgBand,
@@ -366,53 +513,75 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
         </div>
       </div>
 
-      {/* Cloud Sync Banner */}
-      {isOwnerGoogleConnected ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-300 bg-emerald-50/80 px-5 py-3.5 text-sm font-bold text-emerald-950">
-          <span className="inline-flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 text-emerald-700" />
+      {/* Unified 2-Way Sync Status Strip */}
+      {sheetStatus.needsScriptUpdate ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50/90 px-5 py-3.5 text-sm font-medium text-amber-950">
+          <div className="flex items-start gap-2.5">
+            <FileSpreadsheet className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
             <span>
-              Đang đồng bộ Real-time từ Firebase Firestore ({cloudLearners.length} hồ sơ đám mây từ mọi địa điểm)
+              <strong className="font-extrabold">Google Sheet đã kết nối chiều gửi:</strong> Hãy cập nhật hàm{' '}
+              <span className="font-mono font-bold">doGet</span> &amp; <span className="font-mono font-bold">doPost</span> mới trong Apps Script và{' '}
+              <strong>Triển khai phiên bản mới (New version)</strong> để web tự đọc danh sách học viên từ xa về bảng này.
             </span>
-          </span>
-          <span className="font-mono text-xs text-emerald-800">{firebaseUser?.email}</span>
+          </div>
         </div>
       ) : (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50/90 px-5 py-4">
-          <div className="text-sm font-medium text-amber-950">
-            <strong className="font-extrabold">Chưa bật đồng bộ Đám mây Firebase:</strong> Kết nối tài khoản Google{' '}
-            <span className="font-mono font-bold">Thompsonleee2@gmail.com</span> để tự động nhận dữ liệu học viên đăng nhập từ các nơi khác theo thời gian thực.
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-teal-200 bg-teal-50/70 px-5 py-3.5 text-sm font-semibold text-teal-950">
+          <div className="flex flex-wrap items-center gap-3">
+            {sheetStatus.configured && (
+              <span className="inline-flex items-center gap-2 text-emerald-900">
+                <FileSpreadsheet className="h-4 w-4 text-emerald-700" />
+                <span>
+                  Đồng bộ 2 chiều Google Sheet: <strong>{sheetLearners.length}</strong> học viên từ xa
+                </span>
+              </span>
+            )}
+            {isOwnerGoogleConnected && (
+              <span className="inline-flex items-center gap-2 text-teal-900">
+                <CheckCircle2 className="h-4 w-4 text-teal-700" />
+                <span>
+                  Đám mây Firestore: <strong>{cloudLearners.length}</strong> hồ sơ ({firebaseUser?.email})
+                </span>
+              </span>
+            )}
+            {!sheetStatus.configured && !isOwnerGoogleConnected && (
+              <span className="text-slate-700">
+                Đang hiển thị hồ sơ học viên đã đăng ký từ máy chủ &amp; bộ nhớ cục bộ.
+              </span>
+            )}
           </div>
-          <button
-            type="button"
-            disabled={connectingGoogle}
-            onClick={async () => {
-              setError('');
-              setConnectingGoogle(true);
-              try {
-                await onConnectOwnerGoogle();
-              } catch (err) {
-                setError(
-                  err instanceof Error
-                    ? err.message
-                    : 'Không thể kết nối Google Chính chủ.'
-                );
-              } finally {
-                setConnectingGoogle(false);
-              }
-            }}
-            className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-teal-800 disabled:opacity-60 cursor-pointer shrink-0"
-          >
-            <Cloud className="h-3.5 w-3.5" />
-            <span>{connectingGoogle ? 'Đang kết nối...' : 'Kết nối Google Chính chủ'}</span>
-          </button>
+
+          {!isOwnerGoogleConnected && (
+            <button
+              type="button"
+              disabled={connectingGoogle}
+              onClick={async () => {
+                setError('');
+                setConnectingGoogle(true);
+                try {
+                  await onConnectOwnerGoogle();
+                } catch (err) {
+                  setError(
+                    err instanceof Error ? err.message : 'Không thể kết nối Google Chính chủ.'
+                  );
+                } finally {
+                  setConnectingGoogle(false);
+                }
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-teal-300 bg-white px-3.5 py-2 text-xs font-bold text-teal-900 shadow-xs hover:bg-teal-100 disabled:opacity-60 cursor-pointer shrink-0"
+            >
+              <Cloud className="h-3.5 w-3.5 text-teal-700" />
+              <span>{connectingGoogle ? 'Đang kết nối...' : 'Kết nối thêm Đám mây'}</span>
+            </button>
+          )}
         </div>
       )}
 
       {/* KPI Strip */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         {[
-          ['Tổng học viên', String(stats.total), 'border-teal-200 bg-teal-50/60 text-teal-800'],
+          ['Đã đăng ký', String(stats.registeredCount), 'border-teal-200 bg-teal-50/60 text-teal-800'],
+          ['Hoạt động 24h qua', String(stats.activeTodayCount), 'border-emerald-300 bg-emerald-50/70 text-emerald-800'],
           ['Đạt 100% Từ vựng', String(stats.passed00B), 'border-violet-200 bg-violet-50/60 text-violet-800'],
           ['Tới Tự viết 06–08', String(stats.reached06), 'border-rose-200 bg-rose-50/60 text-rose-800'],
           ['Overall Band TB', stats.avgBand, 'border-amber-300 bg-amber-50/60 text-amber-900'],
@@ -454,10 +623,15 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
               Đang tải hồ sơ học viên...
             </div>
           ) : (
-            <div className="space-y-3 max-h-[480px] overflow-y-auto pr-1">
+            <div className="space-y-3 max-h-[520px] overflow-y-auto pr-1">
               {filteredLearners.map((item) => {
                 const prog = item.topicProgress[item.activeTopicId];
                 const isSelected = item.id === selectedLearnerId;
+                const activityBadge = !item.isDemo ? getActivityBadge(item.lastActiveAt) : null;
+                const evalCount = (['01', '02', '03', '04', '05', '06'] as WritingStageId[]).filter(
+                  (st) => Boolean(prog?.evaluations?.[st])
+                ).length;
+
                 return (
                   <div
                     key={item.id}
@@ -472,10 +646,21 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
                       onClick={() => setSelectedLearnerId(item.id)}
                       className="min-w-0 flex-1 text-left cursor-pointer"
                     >
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="truncate text-base font-extrabold text-slate-900">
                           {item.fullName}
                         </span>
+                        {activityBadge && (
+                          <span
+                            className={`rounded-full border px-2 py-0.5 text-[10px] font-extrabold uppercase ${
+                              activityBadge.isLive
+                                ? 'border-emerald-300 bg-emerald-100 text-emerald-900'
+                                : 'border-teal-200 bg-teal-50 text-teal-800'
+                            }`}
+                          >
+                            {activityBadge.label}
+                          </span>
+                        )}
                         {item.isDemo && (
                           <span className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-extrabold uppercase text-amber-800">
                             Demo
@@ -483,19 +668,21 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
                         )}
                       </div>
                       <div className="truncate text-sm font-medium text-slate-700">
-                        {item.email} · Sinh {item.dob}
+                        {item.email}
+                        {item.dob ? ` · Sinh ${item.dob}` : ''}
                       </div>
-                      <div className="mt-1 text-xs font-bold text-teal-800">
-                        Giai đoạn:{' '}
-                        {prog?.unlockedStage === '00A'
-                          ? 'Nền tảng 01'
-                          : prog?.unlockedStage === '00B'
-                            ? 'Nền tảng 02'
-                            : prog?.unlockedStage || 'Nền tảng 01'}{' '}
-                        · Band{' '}
-                        <span className="font-mono tabular-nums">
-                          {(item.currentBand ?? 6.0).toFixed(1)} → {item.targetBand.toFixed(1)}
+                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-bold text-teal-800">
+                        <span>
+                          {formatStageLabel(prog?.unlockedStage)} · Quiz 00B:{' '}
+                          {prog?.stage00B?.quizPassed100 ? 'Đạt' : 'Chưa'} · {evalCount}/6 bài
                         </span>
+                        <span className="font-mono tabular-nums text-violet-800">
+                          Band {(item.currentBand ?? 6.0).toFixed(1)} → {item.targetBand.toFixed(1)}
+                        </span>
+                      </div>
+                      <div className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500">
+                        <Clock className="h-3 w-3" />
+                        <span>Hoạt động: {formatDateTimeVi(item.lastActiveAt)}</span>
                       </div>
                     </button>
                     <div className="flex items-center gap-2 shrink-0">
@@ -503,7 +690,7 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
                         type="button"
                         onClick={() => setSelectedLearnerId(item.id)}
                         className="rounded-xl border border-violet-200 bg-white p-2.5 text-violet-700 hover:bg-violet-100 cursor-pointer"
-                        title="Xem chi tiết bài làm"
+                        title="Xem chi tiết tiến độ"
                       >
                         <Eye className="h-4 w-4" />
                       </button>
@@ -536,10 +723,15 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
                   <h3 className="text-lg font-extrabold text-slate-900">
                     Chi tiết: {selectedLearner.fullName}
                   </h3>
-                  <div className="text-sm font-medium text-slate-600">
+                  <div className="text-sm font-medium text-slate-700">
                     Đề hiện tại:{' '}
                     {topics.find((t) => t.id === selectedLearner.activeTopicId)?.titleVi ||
                       selectedLearner.activeTopicId}
+                  </div>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-slate-500">
+                    <span>Đăng ký: {formatDateTimeVi(selectedLearner.createdAt)}</span>
+                    <span>·</span>
+                    <span>Hoạt động gần nhất: {formatDateTimeVi(selectedLearner.lastActiveAt)}</span>
                   </div>
                 </div>
                 <button
@@ -556,11 +748,7 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
                 <div className="rounded-2xl border border-teal-200 bg-teal-50 p-3.5">
                   <div className="text-xs font-bold text-slate-600">Giai đoạn mở khóa</div>
                   <div className="mt-1 font-mono text-lg font-extrabold text-teal-800">
-                    {activeTopicProg?.unlockedStage === '00A'
-                      ? 'Nền tảng 01'
-                      : activeTopicProg?.unlockedStage === '00B'
-                        ? 'Nền tảng 02'
-                        : activeTopicProg?.unlockedStage || 'Nền tảng 01'}
+                    {formatStageLabel(activeTopicProg?.unlockedStage)}
                   </div>
                 </div>
                 <div className="rounded-2xl border border-violet-200 bg-violet-50 p-3.5">

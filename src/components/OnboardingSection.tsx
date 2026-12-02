@@ -1,6 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import type { User } from 'firebase/auth';
-import { ArrowRight, BookOpenCheck, CheckCircle2, Cloud, Info, Sparkles, UserPlus, Users } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { ArrowRight, BookOpenCheck, Info, UserPlus, Users } from 'lucide-react';
 import type { QuickLearnerSummary, StageId } from '../types';
 import {
   IELTS_CURRENT_BANDS,
@@ -12,9 +11,6 @@ import {
 interface OnboardingSectionProps {
   quickLearners: QuickLearnerSummary[];
   loading: boolean;
-  firebaseUser: User | null;
-  onGoogleConnect: () => Promise<User | null>;
-  onGoogleDisconnect: () => Promise<void>;
   onLoginSubmit: (data: {
     fullName: string;
     email: string;
@@ -23,7 +19,6 @@ interface OnboardingSectionProps {
     targetBand: number;
   }) => Promise<void>;
   onQuickReLogin: (learnerId: string) => Promise<void>;
-  onLoadDemo: () => Promise<void>;
 }
 
 const STAGE_LABEL_MAP: Record<StageId, string> = {
@@ -42,12 +37,8 @@ const STAGE_LABEL_MAP: Record<StageId, string> = {
 export const OnboardingSection: React.FC<OnboardingSectionProps> = ({
   quickLearners,
   loading,
-  firebaseUser,
-  onGoogleConnect,
-  onGoogleDisconnect,
   onLoginSubmit,
   onQuickReLogin,
-  onLoadDemo,
 }) => {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -57,17 +48,10 @@ export const OnboardingSection: React.FC<OnboardingSectionProps> = ({
   const [error, setError] = useState('');
   const [imgFailed, setImgFailed] = useState(false);
 
-  useEffect(() => {
-    if (firebaseUser) {
-      if (!fullName && firebaseUser.displayName) {
-        setFullName(firebaseUser.displayName);
-      }
-      if (!email && firebaseUser.email) {
-        setEmail(firebaseUser.email);
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [firebaseUser?.uid]);
+  const visibleQuickLearners = useMemo(
+    () => quickLearners.filter((item) => !item.isDemo),
+    [quickLearners]
+  );
 
   const allowedTargetBands = useMemo(() => getAllowedTargetBands(currentBand), [currentBand]);
   const tierProfile = useMemo(() => getBandTierProfile(targetBand), [targetBand]);
@@ -194,61 +178,7 @@ export const OnboardingSection: React.FC<OnboardingSectionProps> = ({
                   <UserPlus className="h-3.5 w-3.5 text-teal-700" />
                   <span>Điền mẫu đăng nhập</span>
                 </button>
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={onLoadDemo}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-bold text-amber-900 shadow-xs transition hover:-translate-y-0.5 hover:bg-amber-100 disabled:opacity-50 cursor-pointer whitespace-nowrap"
-                >
-                  <Sparkles className="h-3.5 w-3.5 text-amber-700" />
-                  <span>Xem bản Demo (Đã điền 01 → 08)</span>
-                </button>
               </div>
-            </div>
-
-            <div className="mt-5 rounded-2xl border border-teal-200 bg-teal-50/70 p-4">
-              {firebaseUser ? (
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-teal-900">
-                  <span className="inline-flex items-center gap-1.5">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-700" />
-                    <span>
-                      Đã liên kết Google Đám mây: {firebaseUser.email} (Đồng bộ tự động về Giáo viên &amp; Google Sheet)
-                    </span>
-                  </span>
-                  <button
-                    type="button"
-                    disabled={loading}
-                    onClick={onGoogleDisconnect}
-                    className="rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-[11px] font-bold text-teal-800 hover:bg-teal-100 cursor-pointer"
-                  >
-                    Đổi tài khoản Google
-                  </button>
-                </div>
-              ) : (
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="text-xs font-medium text-slate-700">
-                    <span className="font-bold text-teal-900">Đồng bộ Đám mây Firebase:</span> Kết nối tài khoản Google để bài viết &amp; tiến độ đồng bộ tức thì với Giáo viên ở mọi thiết bị.
-                  </div>
-                  <button
-                    type="button"
-                    disabled={loading}
-                    onClick={async () => {
-                      setError('');
-                      try {
-                        await onGoogleConnect();
-                      } catch (err) {
-                        setError(
-                          err instanceof Error ? err.message : 'Không thể kết nối tài khoản Google.'
-                        );
-                      }
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-teal-300 px-3.5 py-2 text-xs font-bold text-teal-900 shadow-xs hover:bg-teal-100 disabled:opacity-60 cursor-pointer shrink-0"
-                  >
-                    <Cloud className="h-3.5 w-3.5 text-teal-700" />
-                    <span>Kết nối Google trước</span>
-                  </button>
-                </div>
-              )}
             </div>
 
             <form onSubmit={handleSubmit} className="mt-5 space-y-5">
@@ -384,43 +314,35 @@ export const OnboardingSection: React.FC<OnboardingSectionProps> = ({
                 Truy cập nhanh 1 chạm
               </span>
               <h2 className="mt-2 text-2xl font-extrabold text-slate-900">
-                Bản Demo Đầy Đủ &amp; Tài Khoản Đăng Nhập
+                Tài Khoản Học Viên Đăng Nhập Nhanh
               </h2>
               <p className="mt-1 text-sm font-medium text-slate-600">
-                Chọn <strong>Hồ sơ Demo</strong> để xem bài đã điền trọn vẹn 01 → 08, hoặc chọn tài khoản học viên để thực hành đăng nhập trực tiếp.
+                Chọn tài khoản học viên để quay lại tiếp tục thực hành đúng bài đang học.
               </p>
             </div>
             <Users className="h-6 w-6 text-violet-700 shrink-0" />
           </div>
 
           <div className="mt-6 flex-1 space-y-3.5 max-h-[480px] overflow-y-auto pr-1">
-            {quickLearners.length === 0 ? (
+            {visibleQuickLearners.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-violet-200 bg-violet-50/50 p-8 text-center text-sm font-medium text-slate-600">
-                Chưa có tài khoản học viên nào. Hãy tạo hồ sơ mới hoặc nhấn “Xem bản Demo”.
+                Chưa có tài khoản học viên nào. Hãy điền thông tin bên trái để tạo hồ sơ học tập mới.
               </div>
             ) : (
-              quickLearners.map((item) => (
+              visibleQuickLearners.map((item) => (
                 <button
                   key={item.id}
                   type="button"
                   disabled={loading}
                   onClick={() => onQuickReLogin(item.id)}
-                  className={`group flex w-full items-center justify-between gap-4 rounded-2xl border p-4.5 text-left shadow-xs transition hover:-translate-y-0.5 cursor-pointer ${
-                    item.isDemo
-                      ? 'border-amber-300 bg-amber-50/55 hover:border-amber-400 hover:bg-amber-50'
-                      : 'border-violet-200 bg-[#FFFDF9] hover:border-violet-400 hover:bg-violet-50/70'
-                  }`}
+                  className="group flex w-full items-center justify-between gap-4 rounded-2xl border border-violet-200 bg-[#FFFDF9] p-4.5 text-left shadow-xs transition hover:-translate-y-0.5 hover:border-violet-400 hover:bg-violet-50/70 cursor-pointer"
                 >
                   <div className="min-w-0 space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="truncate text-base font-extrabold text-slate-900">
                         {item.fullName}
                       </span>
-                      {item.isDemo ? (
-                        <span className="rounded-full border border-amber-300 bg-amber-100 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-amber-900">
-                          Bản Demo · Đã điền đủ 01 → 08
-                        </span>
-                      ) : item.highestStage === '00A' ? (
+                      {item.highestStage === '00A' ? (
                         <span className="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-teal-800">
                           Tài khoản mới · Bắt đầu từ đầu
                         </span>
