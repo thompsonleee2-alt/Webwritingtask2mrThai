@@ -2,7 +2,14 @@ export type StageId = '00A' | '00B' | '01' | '02' | '03' | '04' | '05' | '06' | 
 
 export type WritingStageId = '01' | '02' | '03' | '04' | '05' | '06';
 
-export type BandTierKey = '6.0-6.5' | '7.0-7.5' | '8.0-9.0';
+export type BandTierKey = '4.5-5.5' | '6.0-6.5' | '7.0-7.5' | '8.0-9.0';
+
+export type EssayTypeKey =
+  | 'pos_neg'
+  | 'agree_disagree'
+  | 'discuss_both'
+  | 'adv_disadv'
+  | 'cause_solution';
 
 export interface VocabItem {
   id: string;
@@ -56,6 +63,9 @@ export interface TopicApproach {
 
 export interface IELTSTopic {
   id: string;
+  bandTier?: BandTierKey;
+  essayTypeKey?: EssayTypeKey;
+  examSourceVi?: string;
   categoryVi: string;
   questionTypeVi: string;
   titleVi: string;
@@ -179,6 +189,21 @@ export interface TopicProgress {
   stage08Review?: Stage08ReviewResult;
 }
 
+export interface BandLevelRecord {
+  fromBand: number;
+  toBand: number;
+  tierKey: BandTierKey;
+  completedAt: string;
+  stage08ScorePercent: number;
+  completedTopics: {
+    topicId: string;
+    questionTypeVi: string;
+    titleVi: string;
+    examSourceVi?: string;
+    achievedBand: number;
+  }[];
+}
+
 export interface LearnerProfile {
   id: string;
   fullName: string;
@@ -191,6 +216,7 @@ export interface LearnerProfile {
   lastActiveAt: string;
   activeTopicId: string;
   topicProgress: Record<string, TopicProgress>;
+  levelHistory?: BandLevelRecord[];
 }
 
 export interface QuickLearnerSummary {

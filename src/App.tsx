@@ -10,7 +10,11 @@ import { Stage08ReviewChallenge } from './components/Stage08ReviewChallenge';
 import { STAGE_SEQUENCE, StageStepper } from './components/StageStepper';
 import { WritingStage } from './components/WritingStage';
 import { BUILTIN_TOPICS } from './data/topics';
-import { getTopicForTargetBand } from './utils/bandRules';
+import {
+  getRequiredTopicsForLevel,
+  getTopicForTargetBand,
+  getTopicsVisibleForLearner,
+} from './utils/bandRules';
 import type {
   IELTSTopic,
   LearnerProfile,
@@ -255,14 +259,29 @@ export default function App() {
     refreshQuickList();
   };
 
+  const visibleTopics = useMemo(
+    () => getTopicsVisibleForLearner(allTopics, learner?.targetBand ?? 7.5),
+    [allTopics, learner?.targetBand]
+  );
+
+  const requiredTopics = useMemo(
+    () => getRequiredTopicsForLevel(BUILTIN_TOPICS, learner?.targetBand ?? 7.5),
+    [learner?.targetBand]
+  );
+
   const rawActiveTopic = useMemo(() => {
-    if (!learner) return allTopics[0];
-    return allTopics.find((t) => t.id === learner.activeTopicId) || allTopics[0];
-  }, [allTopics, learner]);
+    if (!learner) return visibleTopics[0] || allTopics[0];
+    return allTopics.find((t) => t.id === learner.activeTopicId) || visibleTopics[0] || allTopics[0];
+  }, [allTopics, visibleTopics, learner]);
 
   const activeTopic = useMemo(() => {
-    return getTopicForTargetBand(rawActiveTopic, learner?.targetBand ?? 7.5);
-  }, [rawActiveTopic, learner?.targetBand]);
+    const fallbackTarget = learner?.targetBand ?? 7.5;
+    const archivedMatch = rawActiveTopic.bandTier
+      ? learner?.levelHistory?.find((rec) => rec.tierKey === rawActiveTopic.bandTier)
+      : undefined;
+    const effectiveBand = archivedMatch ? archivedMatch.toBand : fallbackTarget;
+    return getTopicForTargetBand(rawActiveTopic, effectiveBand);
+  }, [rawActiveTopic, learner?.targetBand, learner?.levelHistory]);
 
   const activeProgress = useMemo(() => {
     if (!learner) return createDefaultProgress(activeTopic);
@@ -406,10 +425,12 @@ export default function App() {
             {/* Stage Views */}
             {currentStage === '00A' && (
               <Stage00A
-                topics={allTopics}
+                topics={visibleTopics}
                 activeTopic={activeTopic}
                 selectedApproach={selectedApproach}
                 targetBand={learner.targetBand}
+                topicProgress={learner.topicProgress}
+                levelHistory={learner.levelHistory}
                 isCompleted={activeProgress.stage00ACompleted}
                 onSelectTopic={handleSelectTopic}
                 onSelectApproach={(approachId) =>
@@ -544,6 +565,7 @@ export default function App() {
                 key={`${activeTopic.id}-${learner.targetBand}-08`}
                 learner={learner}
                 topic={activeTopic}
+                allRequiredTopics={requiredTopics}
                 approach={selectedApproach}
                 reviewState={activeProgress.stage08Review}
                 onSaveAttempt={(scorePercent, passed90) =>
@@ -560,6 +582,7 @@ export default function App() {
                   }))
                 }
                 onBandDecision={handleStage08BandDecision}
+                onSelectTopic={handleSelectTopic}
                 onGoBackPractice={() => setCurrentStage('00A')}
               />
             )}
@@ -572,7 +595,7 @@ export default function App() {
         <span aria-hidden="true"> · </span>
         <span>Phương pháp PEEL + Logical Thinking (A → B → C)</span>
         <span aria-hidden="true"> · </span>
-        <span className="text-teal-800">Giảng viên: Lê Quốc Thái</span>
+        <span className="text-teal-800">Giáo viên/người sở hữu: Lê Quốc Thái</span>
       </footer>
 
       <OwnerPortalModal

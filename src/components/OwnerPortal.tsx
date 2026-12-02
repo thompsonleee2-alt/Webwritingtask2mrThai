@@ -193,7 +193,7 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
             <span>Cổng Quản Trị Chính Chủ</span>
           </span>
           <h1 className="mt-2 text-2xl font-extrabold text-slate-900">
-            Bảng Điều Khiển Giảng Viên — {owner.fullName}
+            Bảng Điều Khiển Giáo Viên/Người Sở Hữu — {owner.fullName}
           </h1>
           <p className="mt-1 text-sm font-medium text-slate-600">
             Email định danh: {owner.email} · Quản lý hồ sơ học viên, bài nộp 01–08 &amp; kho đề PEEL

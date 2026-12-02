@@ -1,8 +1,13 @@
 import type { IELTSTopic } from '../types';
+import { TIER_1_AND_2_TOPICS } from './topicsTier12';
+import { TIER_3_EXTRA_AND_TIER_4_TOPICS } from './topicsTier34';
 
-export const BUILTIN_TOPICS: IELTSTopic[] = [
+const CORE_TIER_3_TOPICS: IELTSTopic[] = [
   {
     id: 'topic-ai-automation',
+    bandTier: '7.0-7.5',
+    essayTypeKey: 'pos_neg',
+    examSourceVi: 'Đề thi thật IELTS Quốc tế (Ngân hàng đề 2024–2025)',
     categoryVi: 'Công nghệ & Thị trường lao động',
     questionTypeVi: 'Positive or Negative Development (Opinion)',
     titleVi: 'Trí tuệ nhân tạo & Tự động hóa nơi làm việc',
@@ -506,6 +511,9 @@ export const BUILTIN_TOPICS: IELTSTopic[] = [
   },
   {
     id: 'topic-env-tax',
+    bandTier: '7.0-7.5',
+    essayTypeKey: 'agree_disagree',
+    examSourceVi: 'Đề thi thật IELTS Quốc tế (Chủ đề Môi trường · Lưu hành 2021–2024)',
     categoryVi: 'Môi trường & Chính sách công',
     questionTypeVi: 'Agree or Disagree (Opinion)',
     titleVi: 'Đánh thuế nhiên liệu hóa thạch để bảo vệ môi trường',
@@ -922,6 +930,9 @@ export const BUILTIN_TOPICS: IELTSTopic[] = [
   },
   {
     id: 'topic-edu-practical',
+    bandTier: '7.0-7.5',
+    essayTypeKey: 'discuss_both',
+    examSourceVi: 'Đề thi thật IELTS Quốc tế (Chủ đề Giáo dục Đại học)',
     categoryVi: 'Giáo dục & Định hướng nghề nghiệp',
     questionTypeVi: 'Discuss Both Views and Give Your Opinion',
     titleVi: 'Giáo dục Đại học: Lý thuyết học thuật hay Kỹ năng thực tiễn?',
@@ -1336,4 +1347,10 @@ export const BUILTIN_TOPICS: IELTSTopic[] = [
     independentPromptVi:
       'Nhiều bạn trẻ hiện nay chọn nghỉ một năm (gap year) trước khi vào đại học để đi làm hoặc du lịch. Lợi ích của lựa chọn này có vượt trội hơn bất lợi không?',
   },
+];
+
+export const BUILTIN_TOPICS: IELTSTopic[] = [
+  ...TIER_1_AND_2_TOPICS,
+  ...CORE_TIER_3_TOPICS,
+  ...TIER_3_EXTRA_AND_TIER_4_TOPICS,
 ];

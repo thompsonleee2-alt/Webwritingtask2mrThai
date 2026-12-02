@@ -1,0 +1,1112 @@
+import type { IELTSTopic } from '../types';
+
+export const TIER_1_AND_2_TOPICS: IELTSTopic[] = [
+  // ============================================================================
+  // BẬC 1 (Band 4.5 - 5.5): 5 DẠNG BÀI CHUẨN IELTS - CHỦ ĐỀ GẦN GŨI THỰC TẾ
+  // ============================================================================
+  {
+    id: 't1-pos-neg',
+    bandTier: '4.5-5.5',
+    essayTypeKey: 'pos_neg',
+    examSourceVi: 'Đề thi thật IELTS (IELTS-Blog · 2025)',
+    categoryVi: 'Lối sống & Giải trí giới trẻ',
+    questionTypeVi: 'Positive or Negative Development (Opinion)',
+    titleVi: 'Giới trẻ dành thời gian ở trung tâm thương mại thay vì thể thao/âm nhạc',
+    promptEn:
+      'In many countries, young people increasingly spend their free time in shopping centres instead of engaging in traditional leisure activities such as sports or music. Do you think this is a positive or negative development?',
+    promptVi:
+      'Ở nhiều quốc gia, giới trẻ ngày càng dành thời gian rảnh ở các trung tâm thương mại thay vì tham gia các hoạt động giải trí truyền thống như thể thao hay âm nhạc. Bạn nghĩ đây là xu hướng tích cực hay tiêu cực?',
+    keywords: ['young people', 'free time', 'shopping centres', 'sports or music', 'positive or negative'],
+    pitfallsVi: [
+      'Chỉ kể lại trung tâm thương mại có gì mà quên so sánh tác động với thể thao hoặc âm nhạc.',
+      'Không chốt rõ xu hướng này thiên về tiêu cực hay tích cực ngay trong Mở bài.',
+    ],
+    backgroundKnowledgeVi: {
+      title: 'Kiến thức nền: Thói quen giải trí đô thị & Sức khỏe vị thành niên',
+      summary:
+        'Trung tâm thương mại tiện nghi có điều hòa, rạp phim và khu ăn uống nên dễ thu hút thanh thiếu niên. Tuy nhiên, việc ngồi quá lâu trong không gian tiêu dùng làm giảm vận động thể chất, tăng chi tiêu bốc đồng và thu hẹp kỹ năng nghệ thuật – thể thao.',
+      keyFacts: [
+        'Thể thao và âm nhạc giúp rèn kỷ luật, sức bền và kỹ năng làm việc nhóm lành mạnh.',
+        'Ở trung tâm thương mại quá nhiều dễ hình thành thói quen tiêu dùng sớm và lối sống ít vận động.',
+      ],
+    },
+    vocabList: [
+      { id: 't1pn-1', stt: 1, term: 'spend free time', ipa: '/spend friː taɪm/', pos: 'phr', meaningVi: 'dành thời gian rảnh', exampleEn: 'Teenagers often spend free time with friends at weekends.', exampleVi: 'Thanh thiếu niên thường dành thời gian rảnh với bạn bè vào cuối tuần.' },
+      { id: 't1pn-2', stt: 2, term: 'shopping centres', ipa: '/ˈʃɒp.ɪŋ ˈsen.təz/', pos: 'n', meaningVi: 'trung tâm thương mại', exampleEn: 'Large shopping centres attract thousands of visitors every day.', exampleVi: 'Các trung tâm thương mại lớn thu hút hàng nghìn lượt khách mỗi ngày.' },
+      { id: 't1pn-3', stt: 3, term: 'physical health', ipa: '/ˈfɪz.ɪ.kəl helθ/', pos: 'n', meaningVi: 'sức khỏe thể chất', exampleEn: 'Regular sports play a big role in improving physical health.', exampleVi: 'Chơi thể thao đều đặn đóng vai trò lớn giúp cải thiện sức khỏe thể chất.' },
+      { id: 't1pn-4', stt: 4, term: 'outdoor activities', ipa: '/ˌaʊtˈdɔːr ækˈtɪv.ə.tiz/', pos: 'n', meaningVi: 'các hoạt động ngoài trời', exampleEn: 'Schools should encourage students to join outdoor activities.', exampleVi: 'Nhà trường nên khuyến khích học sinh tham gia hoạt động ngoài trời.' },
+      { id: 't1pn-5', stt: 5, term: 'waste money on', ipa: '/weɪst ˈmʌn.i ɒn/', pos: 'phr', meaningVi: 'tiêu tốn tiền bạc vào', exampleEn: 'Young buyers may waste money on unnecessary clothes.', exampleVi: 'Người mua trẻ có thể lãng phí tiền vào quần áo không cần thiết.' },
+      { id: 't1pn-6', stt: 6, term: 'lack of exercise', ipa: '/læk əv ˈek.sə.saɪz/', pos: 'n', meaningVi: 'sự thiếu vận động', exampleEn: 'A lack of exercise often leads to weight gain.', exampleVi: 'Thiếu vận động thường dẫn tới tăng cân.' },
+      { id: 't1pn-7', stt: 7, term: 'play musical instruments', ipa: '/pleɪ ˈmjuː.zɪ.kəl ˈɪn.strə.mənts/', pos: 'phr', meaningVi: 'chơi nhạc cụ', exampleEn: 'Learning to play musical instruments builds patience.', exampleVi: 'Học chơi nhạc cụ giúp rèn luyện tính kiên nhẫn.' },
+      { id: 't1pn-8', stt: 8, term: 'creative skills', ipa: '/kriˈeɪ.tɪv skɪlz/', pos: 'n', meaningVi: 'kỹ năng sáng tạo', exampleEn: 'Art and music classes help develop creative skills.', exampleVi: 'Các lớp nghệ thuật và âm nhạc giúp phát triển kỹ năng sáng tạo.' },
+      { id: 't1pn-9', stt: 9, term: 'socialize with friends', ipa: '/ˈsəʊ.ʃə.laɪz wɪð frendz/', pos: 'phr', meaningVi: 'giao lưu với bạn bè', exampleEn: 'Malls give teenagers a safe place to socialize with friends.', exampleVi: 'Trung tâm mua sắm cho bạn trẻ nơi an toàn để giao lưu với bạn bè.' },
+      { id: 't1pn-10', stt: 10, term: 'sedentary lifestyle', ipa: '/ˈsed.ən.tər.i ˈlaɪf.staɪl/', pos: 'n', meaningVi: 'lối sống ít vận động', exampleEn: 'Sitting in cafes all afternoon encourages a sedentary lifestyle.', exampleVi: 'Ngồi quán cà phê cả buổi chiều tạo ra lối sống ít vận động.' },
+      { id: 't1pn-11', stt: 11, term: 'financial pressure', ipa: '/faɪˈnæn.ʃəl ˈpreʃ.ər/', pos: 'n', meaningVi: 'áp lực tài chính', exampleEn: 'Frequent mall trips can put financial pressure on parents.', exampleVi: 'Đi trung tâm mua sắm thường xuyên gây áp lực tài chính cho cha mẹ.' },
+      { id: 't1pn-12', stt: 12, term: 'consumer habits', ipa: '/kənˈsjuː.mər ˈhæb.ɪts/', pos: 'n', meaningVi: 'thói quen tiêu dùng', exampleEn: 'Early consumer habits are shaped by advertising in malls.', exampleVi: 'Thói quen tiêu dùng sớm bị ảnh hưởng bởi quảng cáo trong siêu thị.' },
+      { id: 't1pn-13', stt: 13, term: 'teamwork spirit', ipa: '/ˈtiːm.wɜːk ˈspɪr.ɪt/', pos: 'n', meaningVi: 'tinh thần làm việc nhóm', exampleEn: 'Football teaches teenagers teamwork spirit and respect.', exampleVi: 'Bóng đá dạy thanh thiếu niên tinh thần đồng đội và sự tôn trọng.' },
+      { id: 't1pn-14', stt: 14, term: 'personal development', ipa: '/ˈpɜː.sən.əl dɪˈvel.əp.mənt/', pos: 'n', meaningVi: 'sự phát triển bản thân', exampleEn: 'Active hobbies support healthy personal development.', exampleVi: 'Sở thích năng động hỗ trợ phát triển bản thân lành mạnh.' },
+      { id: 't1pn-15', stt: 15, term: 'reduce stress', ipa: '/rɪˈdjuːs stres/', pos: 'phr', meaningVi: 'giảm căng thẳng', exampleEn: 'Playing badminton after school helps students reduce stress.', exampleVi: 'Chơi cầu lông sau giờ học giúp học sinh giảm căng thẳng.' },
+      { id: 't1pn-16', stt: 16, term: 'air-conditioned space', ipa: '/ˈeə kənˌdɪʃ.ənd speɪs/', pos: 'n', meaningVi: 'không gian có điều hòa', exampleEn: 'Malls offer a comfortable air-conditioned space in hot weather.', exampleVi: 'Trung tâm thương mại mang lại không gian mát mẻ vào ngày nóng.' },
+      { id: 't1pn-17', stt: 17, term: 'negative impact', ipa: '/ˈneɡ.ə.tɪv ˈɪm.pækt/', pos: 'n', meaningVi: 'tác động tiêu cực', exampleEn: 'Too much shopping has a negative impact on young minds.', exampleVi: 'Mua sắm quá mức gây tác động tiêu cực tới tư duy người trẻ.' },
+      { id: 't1pn-18', stt: 18, term: 'healthy hobbies', ipa: '/ˈhel.θi ˈhɒb.iz/', pos: 'n', meaningVi: 'sở thích lành mạnh', exampleEn: 'Parents should guide children toward healthy hobbies.', exampleVi: 'Cha mẹ nên hướng con tới các sở thích lành mạnh.' },
+      { id: 't1pn-19', stt: 19, term: 'in the long run', ipa: '/ɪn ðə lɒŋ rʌn/', pos: 'phr', meaningVi: 'về lâu dài', exampleEn: 'Sports bring greater benefits in the long run.', exampleVi: 'Thể thao mang lại lợi ích lớn hơn về lâu dài.' },
+      { id: 't1pn-20', stt: 20, term: 'overall well-being', ipa: '/ˌəʊ.vərˈɔːl ˈwel.biː.ɪŋ/', pos: 'n', meaningVi: 'sức khỏe và hạnh phúc tổng thể', exampleEn: 'Balancing study and exercise improves overall well-being.', exampleVi: 'Cân bằng học tập và vận động giúp nâng cao sức khỏe tổng thể.' },
+    ],
+    approaches: [
+      {
+        id: 't1pn-negative',
+        titleVi: 'Hướng chuẩn: Nghiêng Tiêu cực (Negative Development)',
+        stanceEn: 'Although shopping malls are convenient for socializing, I believe this trend is a negative development because it harms physical health and encourages overspending.',
+        stanceVi: 'Dù trung tâm thương mại tiện gặp gỡ bạn bè, tôi cho rằng xu hướng này tiêu cực vì hại sức khỏe thể chất và dễ tiêu tiền lãng phí.',
+        introVi: 'Giới thiệu việc bạn trẻ thích đi trung tâm thương mại thay vì chơi thể thao hay âm nhạc. Nêu rõ lập trường: đây là xu hướng tiêu cực.',
+        body1: {
+          pointVi: 'Đoạn 1: Ảnh hưởng xấu tới sức khỏe thể chất và lối sống ít vận động.',
+          explainChain: {
+            causeA: '(A) Thanh thiếu niên ngồi hàng giờ ở quán trà sữa, rạp phim trong trung tâm thương mại thay vì chạy nhảy ngoài trời.',
+            mechanismB: '(B) Cơ thể thiếu vận động kéo dài và ít tiếp xúc ánh sáng tự nhiên.',
+            outcomeC: '(C) Dẫn tới tăng cân, yếu sức bền và mệt mỏi khi học tập.',
+          },
+          exampleVi: 'Ví dụ: Nhiều học sinh cuối tuần chỉ đi dạo siêu thị và ăn đồ nhanh thay vì đá bóng ở sân trường.',
+          linkVi: 'Vì vậy, bỏ qua hoạt động thể chất gây hại rõ rệt cho sức khỏe giới trẻ.',
+        },
+        body2: {
+          pointVi: 'Đoạn 2: Tạo thói quen tiêu tiền sớm và đánh mất kỹ năng sáng tạo.',
+          explainChain: {
+            causeA: '(A) Trung tâm mua sắm ngập tràn quảng cáo thời trang và cửa hàng giải trí hấp dẫn.',
+            mechanismB: '(B) Người trẻ dễ bị kích thích mua đồ không cần thiết bằng tiền của cha mẹ thay vì kiên nhẫn luyện tập nhạc cụ.',
+            outcomeC: '(C) Hình thành thói quen tiêu dùng bốc đồng và giảm cơ hội phát triển kỹ năng sáng tạo.',
+          },
+          exampleVi: 'Ví dụ: Thay vì tập đàn guitar hay tham gia câu lạc bộ âm nhạc, nhiều bạn trẻ tiêu tiền tiêu vặt vào quần áo chạy theo xu hướng.',
+          linkVi: 'Do đó, xu hướng này làm yếu đi sự phát triển toàn diện về lâu dài.',
+        },
+        conclusionVi: 'Tóm lại, dù trung tâm thương mại tiện lợi, việc thay thế thể thao và âm nhạc là xu hướng tiêu cực cho sức khỏe và kỹ năng của giới trẻ.',
+        templateFrames: {
+          intro: 'Nowadays, many young people prefer visiting shopping centres instead of doing sports or playing music. In my opinion, this is a negative development because it harms their health and spending habits.',
+          body1: 'First, spending too much time inside malls reduces physical exercise. When teenagers [Cause A], their bodies suffer from [Mechanism B], which leads to [Outcome C].',
+          body2: 'Second, frequent mall visits encourage unhealthy consumer habits. Because shops display attractive products everywhere, young people [Mechanism B], resulting in [Outcome C].',
+          conclusion: 'In conclusion, replacing sports and music with shopping centres is largely negative for youth health and personal growth.',
+        },
+        bandTemplates: {
+          '4.5-5.5': {
+            intro: 'Nowadays, many young people prefer visiting shopping centres instead of doing sports or playing music. In my opinion, this is a negative development because it harms their health and spending habits.',
+            body1: 'First, spending too much time inside malls reduces physical exercise. When teenagers [Cause A], their bodies suffer from [Mechanism B], which leads to [Outcome C].',
+            body2: 'Second, frequent mall visits encourage unhealthy consumer habits. Because shops display attractive products everywhere, young people [Mechanism B], resulting in [Outcome C].',
+            conclusion: 'In conclusion, replacing sports and music with shopping centres is largely negative for youth health and personal growth.',
+          },
+          '6.0-6.5': {
+            intro: 'In many nations, adolescents increasingly spend leisure hours in shopping malls rather than participating in sports or music. I believe this shift is predominantly negative for both physical well-being and personal development.',
+            body1: 'First, prioritizing indoor malls fosters a sedentary lifestyle. When young people [Cause A], a prolonged [Mechanism B] can gradually cause [Outcome C].',
+            body2: 'Second, constant exposure to retail stores shapes early consumer habits while crowding out creative skills. As teenagers [Mechanism B], this often triggers [Outcome C].',
+            conclusion: 'In conclusion, although shopping centres offer convenient spaces to socialize, neglecting active hobbies is a negative trend in the long run.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Ngày nay, nhiều bạn trẻ thích dành thời gian rảnh tại các trung tâm thương mại thay vì chơi thể thao hay âm nhạc. Theo quan điểm của tôi, đây là một xu hướng tiêu cực vì nó gây hại cho sức khỏe và thói quen chi tiêu của giới trẻ.',
+          '02': 'Thứ nhất, dành quá nhiều thời gian trong trung tâm mua sắm làm giảm vận động thể chất. Khi thanh thiếu niên ngồi hàng giờ trong các quán ăn và rạp phim thay vì tham gia hoạt động ngoài trời, cơ thể họ bị thiếu vận động kéo dài. Điều này dẫn tới lối sống ít vận động và ảnh hưởng xấu tới sức khỏe thể chất. Ví dụ, nhiều học sinh cuối tuần chỉ đi dạo siêu thị thay vì chơi đá bóng.',
+          '03': 'Thứ hai, việc thường xuyên đi trung tâm thương mại khuyến khích thói quen tiêu dùng không lành mạnh. Vì các cửa hàng luôn trưng bày nhiều sản phẩm bắt mắt, người trẻ dễ lãng phí tiền vào quần áo không cần thiết thay vì kiên nhẫn rèn kỹ năng sáng tạo như chơi nhạc cụ. Hệ quả là gia đình chịu áp lực tài chính còn giới trẻ thiếu sở thích lành mạnh. Ví dụ, nhiều bạn trẻ tiêu tiền tiêu vặt vào mua sắm thay vì tham gia câu lạc bộ âm nhạc.',
+          '04': 'Tóm lại, việc thay thế thể thao và âm nhạc bằng trung tâm thương mại mang lại tác động tiêu cực cho sức khỏe và sự phát triển bản thân của thanh thiếu niên.',
+          '05': 'Hãy dịch hoàn chỉnh cả bài 4 đoạn bằng tiếng Anh rõ ràng, sử dụng câu đơn đúng ngữ pháp và các cụm từ nền tảng đã học.',
+        },
+      },
+    ],
+    independentPromptEn:
+      'Nowadays, many young people spend most of their free time playing video games rather than playing outdoor sports. Do you think this is a positive or negative development?',
+    independentPromptVi:
+      'Ngày nay, nhiều bạn trẻ dành phần lớn thời gian rảnh chơi trò chơi điện tử thay vì chơi thể thao ngoài trời. Bạn nghĩ đây là xu hướng tích cực hay tiêu cực?',
+  },
+  {
+    id: 't1-agree-disagree',
+    bandTier: '4.5-5.5',
+    essayTypeKey: 'agree_disagree',
+    examSourceVi: 'Đề thi thật IELTS (IELTS-Blog · 2024–2025)',
+    categoryVi: 'Giao thông & Ngân sách công',
+    questionTypeVi: 'Agree or Disagree (Opinion)',
+    titleVi: 'Chính phủ tài trợ giao thông công cộng miễn phí cho người dân',
+    promptEn:
+      'Some people believe that public transport should be funded by the government so that it is free for users. To what extent do you agree or disagree?',
+    promptVi:
+      'Một số người cho rằng giao thông công cộng nên được chính phủ chi trả hoàn toàn để miễn phí cho người sử dụng. Bạn đồng ý hay không đồng ý ở mức độ nào?',
+    keywords: ['public transport', 'funded by the government', 'free for users', 'agree or disagree'],
+    pitfallsVi: [
+      'Nêu đồng ý ở Mở bài nhưng Thân bài lại nói quá nhiều về gánh nặng thuế mà không chốt lập trường.',
+      'Quên giải thích cơ chế vì sao miễn phí xe buýt/tàu điện giúp giảm kẹt xe và ô nhiễm.',
+    ],
+    backgroundKnowledgeVi: {
+      title: 'Kiến thức nền: Trợ giá giao thông công cộng & Đô thị xanh',
+      summary:
+        'Một số thành phố như Luxembourg đã miễn phí hoàn toàn phương tiện công cộng để giảm xe cá nhân. Tuy nhiên, miễn phí vé cũng đòi hỏi nguồn thuế ổn định và đầu tư chất lượng dịch vụ để hành khách thực sự chuyển đổi thói quen.',
+      keyFacts: [
+        'Miễn phí vé giúp người thu nhập thấp và học sinh tiết kiệm chi phí đi lại hằng ngày.',
+        'Khi nhiều người bỏ xe máy/ô tô chuyển sang xe buýt, đường phố thông thoáng và ít khói bụi hơn.',
+      ],
+    },
+    vocabList: [
+      { id: 't1ad-1', stt: 1, term: 'public transport', ipa: '/ˌpʌb.lɪk ˈtræn.spɔːt/', pos: 'n', meaningVi: 'giao thông công cộng', exampleEn: 'Good public transport makes city life much easier.', exampleVi: 'Giao thông công cộng tốt giúp cuộc sống đô thị dễ dàng hơn.' },
+      { id: 't1ad-2', stt: 2, term: 'traffic congestion', ipa: '/ˈtræf.ɪk kənˈdʒes.tʃən/', pos: 'n', meaningVi: 'tắc nghẽn giao thông', exampleEn: 'Free buses can help reduce traffic congestion during rush hour.', exampleVi: 'Xe buýt miễn phí giúp giảm ùn tắc giao thông giờ cao điểm.' },
+      { id: 't1ad-3', stt: 3, term: 'air pollution', ipa: '/ˈeə pəˌluː.ʃən/', pos: 'n', meaningVi: 'ô nhiễm không khí', exampleEn: 'Fewer private cars mean lower air pollution in big cities.', exampleVi: 'Ít xe cá nhân hơn đồng nghĩa mức ô nhiễm không khí thấp hơn.' },
+      { id: 't1ad-4', stt: 4, term: 'save money', ipa: '/seɪv ˈmʌn.i/', pos: 'phr', meaningVi: 'tiết kiệm tiền', exampleEn: 'Students can save money if train tickets are free.', exampleVi: 'Sinh viên có thể tiết kiệm tiền nếu vé tàu được miễn phí.' },
+      { id: 't1ad-5', stt: 5, term: 'government budget', ipa: '/ˈɡʌv.ən.mənt ˈbʌdʒ.ɪt/', pos: 'n', meaningVi: 'ngân sách chính phủ', exampleEn: 'Running free trains requires a large government budget.', exampleVi: 'Vận hành tàu miễn phí đòi hỏi ngân sách chính phủ lớn.' },
+      { id: 't1ad-6', stt: 6, term: 'low-income families', ipa: '/ləʊ ˈɪn.kʌm ˈfæm.əl.iz/', pos: 'n', meaningVi: 'các gia đình thu nhập thấp', exampleEn: 'Free travel directly supports low-income families.', exampleVi: 'Đi lại miễn phí hỗ trợ trực tiếp cho các gia đình thu nhập thấp.' },
+      { id: 't1ad-7', stt: 7, term: 'private vehicles', ipa: '/ˈpraɪ.vət ˈviː.ə.kəlz/', pos: 'n', meaningVi: 'phương tiện cá nhân', exampleEn: 'Many workers rely on private vehicles to reach factories.', exampleVi: 'Nhiều công nhân phụ thuộc vào xe cá nhân để đi làm.' },
+      { id: 't1ad-8', stt: 8, term: 'rush hour', ipa: '/ˈrʌʃ ˌaʊər/', pos: 'n', meaningVi: 'giờ cao điểm', exampleEn: 'Roads are always crowded during morning rush hour.', exampleVi: 'Đường phố luôn đông đúc vào giờ cao điểm buổi sáng.' },
+      { id: 't1ad-9', stt: 9, term: 'commute to work', ipa: '/kəˈmjuːt tuː wɜːk/', pos: 'phr', meaningVi: 'đi làm hằng ngày', exampleEn: 'Millions of citizens commute to work by bus.', exampleVi: 'Hàng triệu người dân đi làm hằng ngày bằng xe buýt.' },
+      { id: 't1ad-10', stt: 10, term: 'protect the environment', ipa: '/prəˈtekt ði ɪnˈvaɪ.rən.mənt/', pos: 'phr', meaningVi: 'bảo vệ môi trường', exampleEn: 'Using buses is a practical way to protect the environment.', exampleVi: 'Dùng xe buýt là cách thiết thực để bảo vệ môi trường.' },
+      { id: 't1ad-11', stt: 11, term: 'pay taxes', ipa: '/peɪ ˈtæk.sɪz/', pos: 'phr', meaningVi: 'đóng thuế', exampleEn: 'Citizens pay taxes to support public services.', exampleVi: 'Người dân đóng thuế để duy trì dịch vụ công.' },
+      { id: 't1ad-12', stt: 12, term: 'service quality', ipa: '/ˈsɜː.vɪs ˈkwɒl.ə.ti/', pos: 'n', meaningVi: 'chất lượng dịch vụ', exampleEn: 'Transport companies must keep high service quality.', exampleVi: 'Các đơn vị vận tải phải giữ chất lượng dịch vụ cao.' },
+      { id: 't1ad-13', stt: 13, term: 'clean and safe', ipa: '/kliːn ənd seɪf/', pos: 'phr', meaningVi: 'sạch sẽ và an toàn', exampleEn: 'People will ride buses if stations are clean and safe.', exampleVi: 'Người dân sẽ đi xe buýt nếu bến trạm sạch sẽ và an toàn.' },
+      { id: 't1ad-14', stt: 14, term: 'daily expenses', ipa: '/ˈdeɪ.li ɪkˈspen.sɪz/', pos: 'n', meaningVi: 'chi phí sinh hoạt hằng ngày', exampleEn: 'High petrol costs increase daily expenses for workers.', exampleVi: 'Giá xăng cao làm tăng chi phí sinh hoạt hằng ngày.' },
+      { id: 't1ad-15', stt: 15, term: 'traffic accidents', ipa: '/ˈtræf.ɪk ˈæk.sɪ.dənts/', pos: 'n', meaningVi: 'tai nạn giao thông', exampleEn: 'Fewer motorbikes on streets reduce traffic accidents.', exampleVi: 'Ít xe máy ngoài đường giúp giảm tai nạn giao thông.' },
+      { id: 't1ad-16', stt: 16, term: 'equal access', ipa: '/ˈiː.kwəl ˈæk.ses/', pos: 'n', meaningVi: 'cơ hội tiếp cận bình đẳng', exampleEn: 'Free transit gives everyone equal access to jobs.', exampleVi: 'Đi lại miễn phí giúp mọi người tiếp cận việc làm bình đẳng.' },
+      { id: 't1ad-17', stt: 17, term: 'public health', ipa: '/ˈpʌb.lɪk helθ/', pos: 'n', meaningVi: 'sức khỏe cộng đồng', exampleEn: 'Cleaner air leads to better public health.', exampleVi: 'Không khí sạch hơn giúp cải thiện sức khỏe cộng đồng.' },
+      { id: 't1ad-18', stt: 18, term: 'practical solution', ipa: '/ˈpræk.tɪ.kəl səˈluː.ʃən/', pos: 'n', meaningVi: 'giải pháp thiết thực', exampleEn: 'Free bus tickets can be a practical solution for crowded cities.', exampleVi: 'Vé xe buýt miễn phí có thể là giải pháp thiết thực cho đô thị đông đúc.' },
+      { id: 't1ad-19', stt: 19, term: 'maintain buses', ipa: '/meɪnˈteɪn ˈbʌs.ɪz/', pos: 'phr', meaningVi: 'bảo dưỡng xe buýt', exampleEn: 'Money is also needed to repair and maintain buses.', exampleVi: 'Cần có kinh phí để sửa chữa và bảo dưỡng xe buýt.' },
+      { id: 't1ad-20', stt: 20, term: 'social benefit', ipa: '/ˈsəʊ.ʃəl ˈben.ɪ.fɪt/', pos: 'n', meaningVi: 'lợi ích xã hội', exampleEn: 'Cleaner transport brings a clear social benefit to all.', exampleVi: 'Giao thông sạch mang lại lợi ích xã hội rõ ràng cho tất cả mọi người.' },
+    ],
+    approaches: [
+      {
+        id: 't1ad-agree',
+        titleVi: 'Hướng chuẩn: Đồng ý hoàn toàn (Strongly Agree)',
+        stanceEn: 'I completely agree that governments should make public transport free because it lowers traffic pollution and helps low-income citizens.',
+        stanceVi: 'Tôi hoàn toàn đồng ý chính phủ nên miễn phí giao thông công cộng vì giúp giảm ô nhiễm kẹt xe và hỗ trợ người thu nhập thấp.',
+        introVi: 'Paraphrase ý kiến về việc chính phủ tài trợ miễn phí giao thông công cộng. Khẳng định đồng ý hoàn toàn.',
+        body1: {
+          pointVi: 'Lý do 1: Khuyến khích người dân bỏ xe cá nhân, giảm tắc đường và ô nhiễm.',
+          explainChain: {
+            causeA: '(A) Khi xe buýt và tàu điện hoàn toàn miễn phí, người đi làm tiết kiệm được tiền xăng và vé gửi xe.',
+            mechanismB: '(B) Nhiều tài xế sẵn sàng để xe máy hoặc ô tô ở nhà và đi làm bằng phương tiện công cộng.',
+            outcomeC: '(C) Lượng xe trên đường giảm mạnh, giúp giảm kẹt xe giờ cao điểm và cải thiện không khí sạch hơn.',
+          },
+          exampleVi: 'Ví dụ: Sau khi Luxembourg miễn phí tàu điện và xe buýt, nhiều người lao động chọn đi tàu thay vì lái ô tô riêng.',
+          linkVi: 'Vì vậy, giao thông miễn phí bảo vệ môi trường đô thị rất hiệu quả.',
+        },
+        body2: {
+          pointVi: 'Lý do 2: Giảm gánh nặng tài chính cho học sinh, sinh viên và gia đình thu nhập thấp.',
+          explainChain: {
+            causeA: '(A) Chi phí đi lại chiếm phần đáng kể trong ngân sách hằng tháng của người lao động nghèo.',
+            mechanismB: '(B) Nhờ không phải mua vé tàu xe, các hộ gia đình giữ lại tiền cho ăn uống, học tập và y tế.',
+            outcomeC: '(C) Mọi công dân đều có cơ hội tiếp cận việc làm và trường học bình đẳng hơn.',
+          },
+          exampleVi: 'Ví dụ: Sinh viên đại học sống xa trường không còn lo tốn tiền vé xe buýt mỗi tháng.',
+          linkVi: 'Do đó, đầu tư ngân sách công vào vé miễn phí mang lại giá trị công bằng xã hội cao.',
+        },
+        conclusionVi: 'Tóm lại, chính phủ nên tài trợ miễn phí giao thông công cộng để bảo vệ môi trường và hỗ trợ đời sống người dân.',
+        templateFrames: {
+          intro: 'Many people argue that governments should pay for public transport so citizens can travel for free. I completely agree with this idea because it reduces pollution and supports poor families.',
+          body1: 'First, free buses and trains help solve traffic congestion. When tickets cost nothing, [Cause A], so more commuters [Mechanism B]. As a result, cities enjoy [Outcome C].',
+          body2: 'Second, free transport reduces daily expenses for low-income families. Since workers do not pay for tickets, [Mechanism B], which creates [Outcome C].',
+          conclusion: 'In conclusion, making public transport free is a smart policy that protects the environment and improves daily life.',
+        },
+        bandTemplates: {
+          '4.5-5.5': {
+            intro: 'Many people argue that governments should pay for public transport so citizens can travel for free. I completely agree with this idea because it reduces pollution and supports poor families.',
+            body1: 'First, free buses and trains help solve traffic congestion. When tickets cost nothing, [Cause A], so more commuters [Mechanism B]. As a result, cities enjoy [Outcome C].',
+            body2: 'Second, free transport reduces daily expenses for low-income families. Since workers do not pay for tickets, [Mechanism B], which creates [Outcome C].',
+            conclusion: 'In conclusion, making public transport free is a smart policy that protects the environment and improves daily life.',
+          },
+          '6.0-6.5': {
+            intro: 'It is often proposed that state budgets should subsidize public transit completely so passengers ride free of charge. I firmly agree with this policy because it curbs urban pollution and eases financial pressure on lower-income households.',
+            body1: 'First, eliminating fares encourages commuters to abandon private vehicles. Once [Cause A], drivers willingly [Mechanism B], thereby achieving [Outcome C].',
+            body2: 'Second, complimentary transit promotes equal access to work and schooling. By removing travel costs, [Mechanism B], which delivers [Outcome C].',
+            conclusion: 'In conclusion, government-funded free transit offers compelling environmental and social benefits for modern cities.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Nhiều người cho rằng chính phủ nên chi trả cho giao thông công cộng để người dân được đi lại miễn phí. Tôi hoàn toàn đồng ý với ý kiến này vì nó giúp giảm ô nhiễm và hỗ trợ các gia đình thu nhập thấp.',
+          '02': 'Thứ nhất, xe buýt và tàu điện miễn phí giúp giảm ùn tắc giao thông. Khi vé không mất tiền, người đi làm tiết kiệm được chi phí hằng ngày nên sẵn sàng bỏ xe cá nhân để đi xe buýt vào giờ cao điểm. Kết quả là thành phố giảm tắc đường và ô nhiễm không khí rõ rệt. Ví dụ, nhiều công nhân chọn đi tàu điện miễn phí thay vì lái xe máy đi làm.',
+          '03': 'Thứ hai, giao thông miễn phí làm giảm chi phí sinh hoạt cho các gia đình thu nhập thấp. Vì học sinh và người lao động không phải mua vé mỗi ngày, họ có thể tiết kiệm tiền cho thực phẩm và học tập, tạo cơ hội tiếp cận việc làm bình đẳng hơn. Ví dụ, sinh viên sống xa trường sẽ đỡ gánh nặng tài chính đáng kể.',
+          '04': 'Tóm lại, miễn phí giao thông công cộng là một giải pháp thiết thực giúp bảo vệ môi trường và mang lại lợi ích xã hội cho mọi công dân.',
+          '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh đúng ngữ pháp, thể hiện rõ lập trường đồng ý hoàn toàn.',
+        },
+      },
+    ],
+    independentPromptEn:
+      'Some people think governments should spend money on railways rather than roads. To what extent do you agree or disagree?',
+    independentPromptVi:
+      'Một số người cho rằng chính phủ nên đầu tư tiền vào đường sắt thay vì đường bộ. Bạn đồng ý hay không đồng ý ở mức độ nào?',
+  },
+  {
+    id: 't1-discuss-both',
+    bandTier: '4.5-5.5',
+    essayTypeKey: 'discuss_both',
+    examSourceVi: 'Đề thi thật IDP / British Council (2024–2025)',
+    categoryVi: 'Giáo dục & Kiến thức thế giới',
+    questionTypeVi: 'Discuss Both Views and Give Your Opinion',
+    titleVi: 'Học sinh trung học học tin tức quốc tế như một môn học chính khóa',
+    promptEn:
+      'Some believe secondary students should learn international news as a subject at school, while some think it is a waste of time. Discuss both views and give your opinion.',
+    promptVi:
+      'Một số người tin rằng học sinh trung học nên học tin tức quốc tế như một môn học ở trường, trong khi người khác cho rằng điều đó lãng phí thời gian. Hãy thảo luận cả hai quan điểm và nêu ý kiến của bạn.',
+    keywords: ['secondary students', 'international news', 'subject at school', 'waste of time', 'discuss both views'],
+    pitfallsVi: [
+      'Chỉ phân tích lợi ích mà quên giải thích vì sao một số người coi môn tin tức là lãng phí thời gian.',
+      'Quên nêu quan điểm cá nhân rõ ràng.',
+    ],
+    backgroundKnowledgeVi: {
+      title: 'Kiến thức nền: Giáo dục công dân toàn cầu & Tải lượng chương trình học',
+      summary:
+        'Hiểu biết thời sự thế giới giúp học sinh trung học mở rộng tư duy, ngoại ngữ và nhận thức xã hội. Ngược lại, phụ huynh lo lắng lịch học vốn đã nặng với toán, khoa học và thi cử sẽ bị phân tán nếu thêm môn mới.',
+      keyFacts: [
+        'Tin tức quốc tế giúp học sinh hiểu biến đổi khí hậu, kinh tế và văn hóa đa quốc gia.',
+        'Nhiều người lo học sinh thiếu thời gian ôn các môn thi chính hoặc dễ bị quá tải thông tin tiêu cực.',
+      ],
+    },
+    vocabList: [
+      { id: 't1db-1', stt: 1, term: 'international news', ipa: '/ˌɪn.təˈnæʃ.ən.əl njuːz/', pos: 'n', meaningVi: 'tin tức quốc tế', exampleEn: 'Reading international news helps teenagers understand global events.', exampleVi: 'Đọc tin tức quốc tế giúp thanh thiếu niên hiểu các sự kiện toàn cầu.' },
+      { id: 't1db-2', stt: 2, term: 'secondary students', ipa: '/ˈsek.ən.dər.i ˈstjuː.dənts/', pos: 'n', meaningVi: 'học sinh trung học', exampleEn: 'Secondary students already study many compulsory subjects.', exampleVi: 'Học sinh trung học đã phải học nhiều môn bắt buộc.' },
+      { id: 't1db-3', stt: 3, term: 'waste of time', ipa: '/weɪst əv taɪm/', pos: 'phr', meaningVi: 'sự lãng phí thời gian', exampleEn: 'Some parents view extra non-exam lessons as a waste of time.', exampleVi: 'Một số phụ huynh coi các giờ học không thi cử là lãng phí thời gian.' },
+      { id: 't1db-4', stt: 4, term: 'broaden knowledge', ipa: '/ˈbrɔː.dən ˈnɒl.ɪdʒ/', pos: 'phr', meaningVi: 'mở rộng kiến thức', exampleEn: 'Global articles broaden knowledge about other cultures.', exampleVi: 'Bài báo quốc tế giúp mở rộng kiến thức về các nền văn hóa khác.' },
+      { id: 't1db-5', stt: 5, term: 'heavy workload', ipa: '/ˈhev.i ˈwɜːk.ləʊd/', pos: 'n', meaningVi: 'khối lượng bài vở nặng', exampleEn: 'Adding another subject may create a heavy workload.', exampleVi: 'Thêm môn học mới có thể tạo khối lượng bài vở nặng.' },
+      { id: 't1db-6', stt: 6, term: 'core subjects', ipa: '/kɔː ˈsʌb.dʒekts/', pos: 'n', meaningVi: 'các môn học cốt lõi', exampleEn: 'Students must focus on core subjects like maths and science.', exampleVi: 'Học sinh cần tập trung vào các môn cốt lõi như toán và khoa học.' },
+      { id: 't1db-7', stt: 7, term: 'critical thinking', ipa: '/ˈkrɪt.ɪ.kəl ˈθɪŋ.kɪŋ/', pos: 'n', meaningVi: 'tư duy phản biện', exampleEn: 'Discussing news articles builds critical thinking in class.', exampleVi: 'Thảo luận bài báo trên lớp giúp rèn tư duy phản biện.' },
+      { id: 't1db-8', stt: 8, term: 'global issues', ipa: '/ˈɡləʊ.bəl ˈɪʃ.uːz/', pos: 'n', meaningVi: 'các vấn đề toàn cầu', exampleEn: 'Climate change is one of the biggest global issues today.', exampleVi: 'Biến đổi khí hậu là một trong những vấn đề toàn cầu lớn nhất.' },
+      { id: 't1db-9', stt: 9, term: 'exam results', ipa: '/ɪɡˈzæm rɪˈzʌlts/', pos: 'n', meaningVi: 'kết quả thi cử', exampleEn: 'High schoolers feel pressured to get high exam results.', exampleVi: 'Học sinh cấp ba chịu áp lực đạt kết quả thi cử cao.' },
+      { id: 't1db-10', stt: 10, term: 'school timetable', ipa: '/skuːl ˈtaɪmˌteɪ.bəl/', pos: 'n', meaningVi: 'thời khóa biểu ở trường', exampleEn: 'There is little space left in the school timetable.', exampleVi: 'Thời khóa biểu ở trường không còn nhiều tiết trống.' },
+      { id: 't1db-11', stt: 11, term: 'reliable sources', ipa: '/rɪˈlaɪ.ə.bəl ˈsɔː.sɪz/', pos: 'n', meaningVi: 'nguồn thông tin đáng tin cậy', exampleEn: 'Teachers can guide students to read reliable sources.', exampleVi: 'Giáo viên có thể hướng dẫn học sinh đọc nguồn tin đáng tin cậy.' },
+      { id: 't1db-12', stt: 12, term: 'fake news', ipa: '/feɪk njuːz/', pos: 'n', meaningVi: 'tin giả', exampleEn: 'Young users easily believe fake news on social media.', exampleVi: 'Người dùng trẻ dễ tin vào tin giả trên mạng xã hội.' },
+      { id: 't1db-13', stt: 13, term: 'future careers', ipa: '/ˈfjuː.tʃər kəˈrɪəz/', pos: 'n', meaningVi: 'nghề nghiệp tương lai', exampleEn: 'Understanding world economics helps students choose future careers.', exampleVi: 'Hiểu kinh tế thế giới giúp học sinh định hướng nghề nghiệp tương lai.' },
+      { id: 't1db-14', stt: 14, term: 'communication skills', ipa: '/kəˌmjuː.nɪˈkeɪ.ʃən skɪlz/', pos: 'n', meaningVi: 'kỹ năng giao tiếp', exampleEn: 'Debating weekly news improves students’ communication skills.', exampleVi: 'Tranh luận tin tức hằng tuần cải thiện kỹ năng giao tiếp.' },
+      { id: 't1db-15', stt: 15, term: 'become stressed', ipa: '/bɪˈkʌm strest/', pos: 'phr', meaningVi: 'trở nên căng thẳng', exampleEn: 'Teenagers can become stressed if they have too many tests.', exampleVi: 'Học sinh dễ căng thẳng nếu có quá nhiều bài kiểm tra.' },
+      { id: 't1db-16', stt: 16, term: 'short sessions', ipa: '/ʃɔːt ˈseʃ.ənz/', pos: 'n', meaningVi: 'các buổi học ngắn', exampleEn: 'News can be taught through short sessions once a week.', exampleVi: 'Tin tức có thể được lồng ghép qua các buổi ngắn mỗi tuần một lần.' },
+      { id: 't1db-17', stt: 17, term: 'social awareness', ipa: '/ˈsəʊ.ʃəl əˈweə.nəs/', pos: 'n', meaningVi: 'nhận thức xã hội', exampleEn: 'Following world events increases young people’s social awareness.', exampleVi: 'Theo dõi sự kiện thế giới nâng cao nhận thức xã hội của người trẻ.' },
+      { id: 't1db-18', stt: 18, term: 'practical value', ipa: '/ˈpræk.tɪ.kəl ˈvæl.juː/', pos: 'n', meaningVi: 'giá trị thực tiễn', exampleEn: 'Learning about real-world issues brings strong practical value.', exampleVi: 'Học về các vấn đề thực tế mang lại giá trị thực tiễn cao.' },
+      { id: 't1db-19', stt: 19, term: 'balance study time', ipa: '/ˈbæl.əns ˈstʌd.i taɪm/', pos: 'phr', meaningVi: 'cân bằng thời gian học', exampleEn: 'Schools need to balance study time for every subject.', exampleVi: 'Nhà trường cần cân bằng thời gian học cho mọi môn.' },
+      { id: 't1db-20', stt: 20, term: 'well-informed citizens', ipa: '/wel ɪnˈfɔːmd ˈsɪt.ɪ.zənz/', pos: 'n', meaningVi: 'những công dân am hiểu', exampleEn: 'Good education prepares students to become well-informed citizens.', exampleVi: 'Giáo dục tốt chuẩn bị học sinh trở thành những công dân am hiểu.' },
+    ],
+    approaches: [
+      {
+        id: 't1db-support-light',
+        titleVi: 'Hướng chuẩn: Thảo luận 2 chiều & Ủng hộ học tin tức vừa phải',
+        stanceEn: 'While adding an extra subject could increase study pressure, I believe teaching international news in short weekly sessions helps students become well-informed citizens.',
+        stanceVi: 'Dù thêm môn có thể tăng áp lực học, tôi tin dạy tin tức quốc tế qua các buổi ngắn giúp học sinh trở thành công dân am hiểu.',
+        introVi: 'Giới thiệu hai luồng ý kiến về việc đưa tin tức quốc tế thành môn học ở bậc trung học. Nêu quan điểm cá nhân ủng hộ tích hợp hợp lý.',
+        body1: {
+          pointVi: 'Quan điểm 1: Vì sao nhiều người nghĩ môn học này lãng phí thời gian.',
+          explainChain: {
+            causeA: '(A) Học sinh trung học đã có thời khóa biểu dày đặc với toán, khoa học và ngoại ngữ.',
+            mechanismB: '(B) Nếu thêm một môn mới kèm bài kiểm tra, các em bị tăng khối lượng bài vở và giảm thời gian ôn môn thi chính.',
+            outcomeC: '(C) Điều này khiến học sinh căng thẳng và có thể ảnh hưởng kết quả thi cử.',
+          },
+          exampleVi: 'Ví dụ: Học sinh cuối cấp phải ôn thi tốt nghiệp thường không còn thời gian đọc thêm báo dài.',
+          linkVi: 'Bởi vậy, lo ngại về quá tải chương trình là hoàn toàn có cơ sở.',
+        },
+        body2: {
+          pointVi: 'Quan điểm 2 & Ý kiến cá nhân: Lợi ích thiết thực của tin tức quốc tế khi dạy khéo léo.',
+          explainChain: {
+            causeA: '(A) Giáo viên hướng dẫn học sinh đọc tin tức từ các nguồn đáng tin cậy mỗi tuần.',
+            mechanismB: '(B) Học sinh biết cách phân biệt tin giả trên mạng và hiểu rõ các vấn đề toàn cầu như khí hậu hay kinh tế.',
+            outcomeC: '(C) Các em rèn được tư duy phản biện và trở thành công dân am hiểu hơn.',
+          },
+          exampleVi: 'Ví dụ: Một tiết thảo luận tin tức ngắn mỗi tuần trong giờ tiếng Anh vừa mở rộng kiến thức vừa không gây áp lực thi cử.',
+          linkVi: 'Vì thế, học tin tức quốc tế rất hữu ích nếu được tổ chức nhẹ nhàng.',
+        },
+        conclusionVi: 'Tóm lại, dù lo ngại quá tải thời khóa biểu là đúng, việc lồng ghép tin tức quốc tế giúp học sinh mở rộng hiểu biết thực tế.',
+        templateFrames: {
+          intro: 'Some people think secondary students should study international news as a school subject, while others consider it a waste of time. This essay will discuss both views and explain why learning global news in a balanced way is beneficial.',
+          body1: 'On the one hand, critics worry about adding more lessons to a busy school timetable. Because students already [Cause A], a new subject can [Mechanism B], causing [Outcome C].',
+          body2: 'On the other hand, studying world events brings clear practical value. When teachers guide students to [Cause A], teenagers learn to [Mechanism B], which helps them [Outcome C].',
+          conclusion: 'In conclusion, although students need time for core subjects, short weekly sessions on international news help young people become well-informed citizens.',
+        },
+        bandTemplates: {
+          '4.5-5.5': {
+            intro: 'Some people think secondary students should study international news as a school subject, while others consider it a waste of time. This essay will discuss both views and explain why learning global news in a balanced way is beneficial.',
+            body1: 'On the one hand, critics worry about adding more lessons to a busy school timetable. Because students already [Cause A], a new subject can [Mechanism B], causing [Outcome C].',
+            body2: 'On the other hand, studying world events brings clear practical value. When teachers guide students to [Cause A], teenagers learn to [Mechanism B], which helps them [Outcome C].',
+            conclusion: 'In conclusion, although students need time for core subjects, short weekly sessions on international news help young people become well-informed citizens.',
+          },
+          '6.0-6.5': {
+            intro: 'Whether secondary schools should introduce international news as a formal subject sparks considerable debate. While opponents fear an excessive academic burden, I believe guided exposure to global affairs equips teenagers with vital critical thinking skills.',
+            body1: 'On the one hand, skeptics argue that expanding the curriculum risks undermining core subjects. Since [Cause A], extra assignments can [Mechanism B], ultimately harming [Outcome C].',
+            body2: 'On the other hand, structured discussion of world events counters misinformation. By helping students [Cause A], schools enable them to [Mechanism B], fostering [Outcome C].',
+            conclusion: 'In conclusion, rather than overloading students with exams, incorporating brief news discussions creates well-informed future citizens.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Một số người nghĩ học sinh trung học nên học tin tức quốc tế như một môn ở trường, trong khi người khác coi đó là lãng phí thời gian. Bài viết sẽ bàn luận cả hai quan điểm và giải thích vì sao học tin tức thế giới một cách cân bằng mang lại nhiều lợi ích.',
+          '02': 'Một mặt, nhiều người lo lắng khi thêm tiết học vào thời khóa biểu vốn đã bận rộn. Vì học sinh đã phải học nhiều môn cốt lõi, một môn học mới có thể tạo khối lượng bài vở nặng và làm các em căng thẳng, ảnh hưởng tới kết quả thi cử. Ví dụ, học sinh năm cuối cần tập trung ôn toán và ngoại ngữ cho kỳ thi lớn.',
+          '03': 'Mặt khác, tìm hiểu các sự kiện thế giới mang lại giá trị thực tiễn cao. Khi giáo viên hướng dẫn học sinh đọc nguồn tin đáng tin cậy, các em học được cách tránh tin giả và hiểu rõ các vấn đề toàn cầu, giúp phát triển tư duy phản biện. Ví dụ, một buổi thảo luận ngắn mỗi tuần giúp học sinh trở thành công dân am hiểu hơn.',
+          '04': 'Tóm lại, dù học sinh cần thời gian cho các môn chính, các buổi học ngắn về tin tức quốc tế rất có ích cho nhận thức xã hội của giới trẻ.',
+          '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh mạch lạc, đảm bảo phân tích đủ 2 quan điểm và ý kiến cá nhân.',
+        },
+      },
+    ],
+    independentPromptEn:
+      'Some people think schools should teach students how to manage money, while others believe academic subjects are more important. Discuss both views and give your opinion.',
+    independentPromptVi:
+      'Một số người cho rằng trường học nên dạy học sinh cách quản lý tiền bạc, trong khi người khác tin các môn học thuật quan trọng hơn. Thảo luận hai quan điểm và nêu ý kiến của bạn.',
+  },
+  {
+    id: 't1-adv-disadv',
+    bandTier: '4.5-5.5',
+    essayTypeKey: 'adv_disadv',
+    examSourceVi: 'Đề thi thật IELTS (2024)',
+    categoryVi: 'Giáo dục Đại học & Tự lập',
+    questionTypeVi: 'Advantages Outweigh Disadvantages',
+    titleVi: 'Sinh viên đại học sống xa gia đình ở thành phố khác',
+    promptEn:
+      'In some countries, students live with their family while studying at a university. In other countries, students attend university in another city. Do the advantages of living away from the family home while attending university outweigh the disadvantages?',
+    promptVi:
+      'Ở một số nước, sinh viên sống cùng gia đình khi học đại học, trong khi ở nước khác họ tới thành phố khác học tập. Lợi ích của việc sống xa nhà khi học đại học có vượt trội hơn bất lợi không?',
+    keywords: ['students', 'living away from family home', 'another city', 'advantages outweigh disadvantages'],
+    pitfallsVi: [
+      'Liệt kê cả lợi và hại nhưng không kết luận rõ bên nào nặng hơn.',
+      'Quên nhắc tới yếu tố chi phí sinh hoạt hoặc nỗi nhớ nhà ở phần bất lợi.',
+    ],
+    backgroundKnowledgeVi: {
+      title: 'Kiến thức nền: Cuộc sống tự lập của tân sinh viên',
+      summary:
+        'Rời gia đình lên thành phố lớn học đại học buộc sinh viên tự lo thuê trọ, nấu ăn, quản lý tiền bạc và lịch học. Dù giai đoạn đầu có thể tốn kém và cô đơn, kỹ năng tự lập này giúp các em trưởng thành nhanh chóng.',
+      keyFacts: [
+        'Bất lợi chính: tiền thuê phòng, tiền ăn cao hơn và cảm giác nhớ nhà (homesickness).',
+        'Lợi ích lớn hơn: rèn tính tự lập, quản lý thời gian, giao lưu bạn mới và mở rộng cơ hội việc làm tại đô thị lớn.',
+      ],
+    },
+    vocabList: [
+      { id: 't1av-1', stt: 1, term: 'live away from home', ipa: '/lɪv əˈweɪ frəm həʊm/', pos: 'phr', meaningVi: 'sống xa nhà', exampleEn: 'Living away from home teaches teenagers how to solve daily problems.', exampleVi: 'Sống xa nhà dạy người trẻ cách tự giải quyết vấn đề hằng ngày.' },
+      { id: 't1av-2', stt: 2, term: 'become independent', ipa: '/bɪˈkʌm ˌɪn.dɪˈpen.dənt/', pos: 'phr', meaningVi: 'trở nên tự lập', exampleEn: 'University life helps young adults become independent quickly.', exampleVi: 'Đời sống đại học giúp người trẻ nhanh chóng tự lập.' },
+      { id: 't1av-3', stt: 3, term: 'living costs', ipa: '/ˈlɪv.ɪŋ kɒsts/', pos: 'n', meaningVi: 'chi phí sinh hoạt', exampleEn: 'Rent and food make living costs high in big cities.', exampleVi: 'Tiền thuê nhà và ăn uống khiến chi phí sinh hoạt ở thành phố lớn cao.' },
+      { id: 't1av-4', stt: 4, term: 'feel homesick', ipa: '/fiːl ˈhəʊm.sɪk/', pos: 'phr', meaningVi: 'cảm thấy nhớ nhà', exampleEn: 'First-year students often feel homesick during the first month.', exampleVi: 'Sinh viên năm nhất thường thấy nhớ nhà trong tháng đầu.' },
+      { id: 't1av-5', stt: 5, term: 'manage a budget', ipa: '/ˈmæn.ɪdʒ ə ˈbʌdʒ.ɪt/', pos: 'phr', meaningVi: 'quản lý ngân sách chi tiêu', exampleEn: 'Students must learn to manage a budget carefully each month.', exampleVi: 'Sinh viên phải học cách quản lý chi tiêu cẩn thận mỗi tháng.' },
+      { id: 't1av-6', stt: 6, term: 'part-time job', ipa: '/ˈpɑːt taɪm dʒɒb/', pos: 'n', meaningVi: 'công việc làm thêm', exampleEn: 'Working a part-time job helps cover monthly rent.', exampleVi: 'Đi làm thêm giúp trang trải tiền thuê nhà hằng tháng.' },
+      { id: 't1av-7', stt: 7, term: 'life skills', ipa: '/laɪf skɪlz/', pos: 'n', meaningVi: 'kỹ năng sống', exampleEn: 'Cooking and cleaning are essential life skills for adults.', exampleVi: 'Nấu ăn và dọn dẹp là kỹ năng sống thiết yếu của người trưởng thành.' },
+      { id: 't1av-8', stt: 8, term: 'pay rent', ipa: '/peɪ rent/', pos: 'phr', meaningVi: 'trả tiền thuê trọ', exampleEn: 'Sharing an apartment helps friends pay rent more easily.', exampleVi: 'Ở ghép giúp bạn bè trả tiền thuê phòng dễ dàng hơn.' },
+      { id: 't1av-9', stt: 9, term: 'make new friends', ipa: '/meɪk njuː frendz/', pos: 'phr', meaningVi: 'kết bạn mới', exampleEn: 'Living in a dormitory makes it easy to make new friends.', exampleVi: 'Ở ký túc xá giúp dễ dàng kết bạn mới.' },
+      { id: 't1av-10', stt: 10, term: 'job opportunities', ipa: '/dʒɒb ˌɒp.əˈtjuː.nə.tiz/', pos: 'n', meaningVi: 'cơ hội việc làm', exampleEn: 'Large cities offer better job opportunities after graduation.', exampleVi: 'Các thành phố lớn mang lại cơ hội việc làm tốt hơn sau tốt nghiệp.' },
+      { id: 't1av-11', stt: 11, term: 'time management', ipa: '/taɪm ˈmæn.ɪdʒ.mənt/', pos: 'n', meaningVi: 'quản lý thời gian', exampleEn: 'Balancing housework and study improves time management.', exampleVi: 'Cân bằng việc nhà và học tập giúp cải thiện quản lý thời gian.' },
+      { id: 't1av-12', stt: 12, term: 'family support', ipa: '/ˈfæm.əl.i səˈpɔːt/', pos: 'n', meaningVi: 'sự hỗ trợ từ gia đình', exampleEn: 'Living at home gives students daily family support.', exampleVi: 'Ở nhà giúp sinh viên nhận được sự hỗ trợ hằng ngày từ gia đình.' },
+      { id: 't1av-13', stt: 13, term: 'personal responsibility', ipa: '/ˈpɜː.sən.əl rɪˌspɒn.səˈbɪl.ə.ti/', pos: 'n', meaningVi: 'trách nhiệm cá nhân', exampleEn: 'Living alone strengthens a student’s personal responsibility.', exampleVi: 'Sống tự lập củng cố tinh thần trách nhiệm cá nhân.' },
+      { id: 't1av-14', stt: 14, term: 'top universities', ipa: '/tɒp ˌjuː.nɪˈvɜː.sə.tiz/', pos: 'n', meaningVi: 'các trường đại học hàng đầu', exampleEn: 'Many top universities are located in major cities.', exampleVi: 'Nhiều trường đại học hàng đầu nằm ở các đô thị lớn.' },
+      { id: 't1av-15', stt: 15, term: 'social network', ipa: '/ˈsəʊ.ʃəl ˈnet.wɜːk/', pos: 'n', meaningVi: 'mạng lưới quan hệ xã hội', exampleEn: 'Meeting classmates from different regions widens your social network.', exampleVi: 'Gặp bạn học từ nhiều vùng giúp mở rộng quan hệ xã hội.' },
+      { id: 't1av-16', stt: 16, term: 'temporary difficulty', ipa: '/ˈtem.pər.ər.i ˈdɪf.ɪ.kəl.ti/', pos: 'n', meaningVi: 'khó khăn tạm thời', exampleEn: 'Homesickness is usually just a temporary difficulty.', exampleVi: 'Nỗi nhớ nhà thường chỉ là khó khăn tạm thời.' },
+      { id: 't1av-17', stt: 17, term: 'grow into adults', ipa: '/ɡrəʊ ˈɪn.tuː ˈæd.ʌlts/', pos: 'phr', meaningVi: 'trưởng thành thành người lớn', exampleEn: 'Facing challenges alone helps students grow into adults.', exampleVi: 'Đối mặt thử thách một mình giúp sinh viên trưởng thành.' },
+      { id: 't1av-18', stt: 18, term: 'long-term benefits', ipa: '/lɒŋ tɜːm ˈben.ɪ.fɪts/', pos: 'n', meaningVi: 'lợi ích lâu dài', exampleEn: 'Independence brings priceless long-term benefits.', exampleVi: 'Sự tự lập mang lại lợi ích lâu dài vô giá.' },
+      { id: 't1av-19', stt: 19, term: 'save commuting time', ipa: '/seɪv kəˈmjuː.tɪŋ taɪm/', pos: 'phr', meaningVi: 'tiết kiệm thời gian đi lại', exampleEn: 'Renting near campus helps students save commuting time.', exampleVi: 'Thuê trọ gần trường giúp tiết kiệm thời gian di chuyển.' },
+      { id: 't1av-20', stt: 20, term: 'outweigh the drawbacks', ipa: '/ˌaʊtˈweɪ ðə ˈdrɔː.bæks/', pos: 'phr', meaningVi: 'vượt trội hơn bất lợi', exampleEn: 'Overall, the benefits clearly outweigh the drawbacks.', exampleVi: 'Tổng thể, lợi ích vượt trội rõ rệt hơn bất lợi.' },
+    ],
+    approaches: [
+      {
+        id: 't1av-advantages',
+        titleVi: 'Hướng chuẩn: Lợi ích vượt trội hơn bất lợi (Advantages Outweigh)',
+        stanceEn: 'Although living away from home involves higher living expenses and homesickness, I believe the advantages of independence and career readiness far outweigh these drawbacks.',
+        stanceVi: 'Dù sống xa nhà tốn chi phí và nhớ nhà lúc đầu, tôi tin lợi ích về tính tự lập và cơ hội nghề nghiệp vượt trội hơn hẳn.',
+        introVi: 'Giới thiệu việc sinh viên rời nhà lên thành phố khác học đại học. Nêu rõ lập trường: lợi ích vượt trội hơn bất lợi.',
+        body1: {
+          pointVi: 'Đoạn 1 (Bất lợi): Chi phí sinh hoạt cao và cảm giác nhớ nhà ban đầu.',
+          explainChain: {
+            causeA: '(A) Sinh viên phải tự trả tiền thuê phòng, điện nước và ăn uống ở thành phố đắt đỏ.',
+            mechanismB: '(B) Nếu thiếu kinh nghiệm chi tiêu và không có bố mẹ chăm sóc hằng ngày, các em dễ thiếu tiền hoặc cảm thấy nhớ nhà.',
+            outcomeC: '(C) Áp lực tài chính và cô đơn có thể gây mệt mỏi trong học kỳ đầu.',
+          },
+          exampleVi: 'Ví dụ: Nhiều tân sinh viên phải tìm việc làm thêm để phụ giúp tiền trọ hằng tháng.',
+          linkVi: 'Tuy vậy, đây chủ yếu là những khó khăn tạm thời trong thời gian đầu.',
+        },
+        body2: {
+          pointVi: 'Đoạn 2 (Lợi ích lớn hơn): Rèn kỹ năng sống, tính tự lập và mở rộng cơ hội việc làm.',
+          explainChain: {
+            causeA: '(A) Tự mình xử lý mọi việc từ nấu ăn, quản lý ngân sách đến tìm nhà trọ.',
+            mechanismB: '(B) Sinh viên hình thành thói quen quản lý thời gian, trách nhiệm cá nhân và kết nối nhiều bạn bè mới.',
+            outcomeC: '(C) Các em trưởng thành nhanh chóng và tự tin nắm bắt cơ hội việc làm tốt tại đô thị lớn.',
+          },
+          exampleVi: 'Ví dụ: Sinh viên ở ký túc xá thường quen biết bạn từ nhiều tỉnh thành và dễ tìm thực tập sớm.',
+          linkVi: 'Bởi vậy, lợi ích lâu dài cho tương lai vượt xa bất lợi ngắn hạn.',
+        },
+        conclusionVi: 'Tóm lại, dù chi phí cao và nỗi nhớ nhà có thể xuất hiện lúc đầu, lợi ích tự lập khi học xa nhà hoàn toàn vượt trội.',
+        templateFrames: {
+          intro: 'Many university students move to another city instead of living with their parents. Although this choice brings extra costs and loneliness, I believe the advantages clearly outweigh the disadvantages.',
+          body1: 'On the one hand, moving away creates financial pressure and emotional challenges. When students [Cause A], they may [Mechanism B], leading to [Outcome C].',
+          body2: 'On the other hand, living independently provides priceless life skills. Because young adults must [Cause A], they quickly develop [Mechanism B], which prepares them for [Outcome C].',
+          conclusion: 'In conclusion, while living costs can be stressful at first, the personal growth gained from studying in another city is far more valuable.',
+        },
+        bandTemplates: {
+          '4.5-5.5': {
+            intro: 'Many university students move to another city instead of living with their parents. Although this choice brings extra costs and loneliness, I believe the advantages clearly outweigh the disadvantages.',
+            body1: 'On the one hand, moving away creates financial pressure and emotional challenges. When students [Cause A], they may [Mechanism B], leading to [Outcome C].',
+            body2: 'On the other hand, living independently provides priceless life skills. Because young adults must [Cause A], they quickly develop [Mechanism B], which prepares them for [Outcome C].',
+            conclusion: 'In conclusion, while living costs can be stressful at first, the personal growth gained from studying in another city is far more valuable.',
+          },
+          '6.0-6.5': {
+            intro: 'Attending university away from the family home has become common for young adults. Even though relocation entails higher living expenses and initial homesickness, I contend that its long-term benefits far outweigh these drawbacks.',
+            body1: 'On the one hand, independent accommodation imposes tangible financial and emotional burdens. As students [Cause A], managing unfamiliar routines can [Mechanism B], resulting in [Outcome C].',
+            body2: 'On the other hand, self-reliance accelerates personal maturity and career readiness. By learning to [Cause A], undergraduates strengthen [Mechanism B], ultimately unlocking [Outcome C].',
+            conclusion: 'In conclusion, temporary hurdles such as rent or homesickness are overshadowed by the lifelong resilience gained from living away from home.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Nhiều sinh viên đại học chuyển tới thành phố khác thay vì sống cùng cha mẹ. Dù lựa chọn này gây thêm chi phí và nỗi nhớ nhà, tôi tin rằng lợi ích rõ ràng vượt trội hơn bất lợi.',
+          '02': 'Một mặt, sống xa nhà tạo áp lực tài chính và thử thách tâm lý. Khi sinh viên phải tự trả tiền thuê trọ và ăn uống ở thành phố lớn, các em dễ gặp khó khăn nếu chưa quen quản lý chi tiêu và thường nhớ nhà trong tháng đầu. Ví dụ, nhiều bạn phải đi làm thêm để trang trải chi phí sinh hoạt.',
+          '03': 'Mặt khác, cuộc sống tự lập rèn luyện những kỹ năng sống vô giá. Vì phải tự nấu ăn và quản lý thời gian, sinh viên nhanh chóng trở nên tự lập, tăng trách nhiệm cá nhân và mở rộng cơ hội việc làm tại đô thị lớn. Ví dụ, sinh viên ở ký túc xá dễ kết bạn mới và tìm việc thực tập thuận lợi.',
+          '04': 'Tóm lại, dù tiền thuê phòng có thể gây áp lực ban đầu, sự trưởng thành khi học đại học xa nhà mang lại lợi ích lâu dài vượt trội.',
+          '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh chuẩn chỉnh, làm nổi bật lợi ích vượt trội hơn bất lợi.',
+        },
+      },
+    ],
+    independentPromptEn:
+      'More young adults today are choosing to live alone in big cities. Do the advantages of living alone outweigh the disadvantages?',
+    independentPromptVi:
+      'Ngày nay nhiều người trẻ chọn sống một mình tại các thành phố lớn. Lợi ích của việc sống một mình có vượt trội hơn bất lợi không?',
+  },
+  {
+    id: 't1-cause-sol',
+    bandTier: '4.5-5.5',
+    essayTypeKey: 'cause_solution',
+    examSourceVi: 'Đề thi thật IELTS · 22/03/2025 (TalkFirst)',
+    categoryVi: 'Giáo dục & Tâm lý trẻ em',
+    questionTypeVi: 'Causes / Reasons & Solutions',
+    titleVi: 'Trẻ em khó tập trung chú ý tại trường học',
+    promptEn:
+      'Nowadays, children find it difficult to concentrate or pay attention in school. What are the causes of this problem? What solutions can be suggested?',
+    promptVi:
+      'Ngày nay, trẻ em gặp khó khăn trong việc tập trung hoặc chú ý ở trường. Nguyên nhân của vấn đề này là gì? Có thể đề xuất những giải pháp nào?',
+    keywords: ['children', 'difficult to concentrate', 'pay attention in school', 'causes', 'solutions'],
+    pitfallsVi: [
+      'Nêu nguyên nhân về điện thoại nhưng giải pháp lại nói sang việc khác không liên quan.',
+      'Viết phần giải pháp quá ngắn, thiếu cụ thể ai thực hiện (cha mẹ / giáo viên).',
+    ],
+    backgroundKnowledgeVi: {
+      title: 'Kiến thức nền: Mất tập trung ở học sinh & Thời đại màn hình',
+      summary:
+        'Video ngắn, trò chơi điện tử và thiếu ngủ khiến trẻ quen với kích thích nhanh nên thấy bài giảng truyền thống nhàm chán. Kết hợp kiểm soát giờ dùng thiết bị tại nhà với phương pháp dạy tương tác ở trường giúp cải thiện rõ rệt.',
+      keyFacts: [
+        'Nguyên nhân chính: dùng điện thoại/mạng xã hội quá nhiều, thiếu ngủ và giờ học thụ động.',
+        'Giải pháp khớp nguyên nhân: giới hạn thời gian màn hình ở nhà, ngủ đủ giấc và tổ chức hoạt động nhóm sinh động trên lớp.',
+      ],
+    },
+    vocabList: [
+      { id: 't1cs-1', stt: 1, term: 'pay attention in class', ipa: '/peɪ əˈten.ʃən ɪn klɑːs/', pos: 'phr', meaningVi: 'chú ý nghe giảng trên lớp', exampleEn: 'Tired students struggle to pay attention in class.', exampleVi: 'Học sinh mệt mỏi rất khó chú ý nghe giảng trên lớp.' },
+      { id: 't1cs-2', stt: 2, term: 'electronic devices', ipa: '/ˌel.ekˈtrɒn.ɪk dɪˈvaɪ.sɪz/', pos: 'n', meaningVi: 'thiết bị điện tử', exampleEn: 'Children spend hours looking at electronic devices every evening.', exampleVi: 'Trẻ em dành hàng giờ nhìn thiết bị điện tử mỗi tối.' },
+      { id: 't1cs-3', stt: 3, term: 'lack of sleep', ipa: '/læk əv sliːp/', pos: 'n', meaningVi: 'tình trạng thiếu ngủ', exampleEn: 'A lack of sleep makes children feel sleepy at school.', exampleVi: 'Thiếu ngủ khiến trẻ cảm thấy buồn ngủ ở trường.' },
+      { id: 't1cs-4', stt: 4, term: 'short videos', ipa: '/ʃɔːt ˈvɪd.i.əʊz/', pos: 'n', meaningVi: 'các video ngắn', exampleEn: 'Watching fast short videos weakens patience for reading.', exampleVi: 'Xem video ngắn tốc độ nhanh làm giảm kiên nhẫn đọc sách.' },
+      { id: 't1cs-5', stt: 5, term: 'teaching methods', ipa: '/ˈtiː.tʃɪŋ ˈmeθ.ədz/', pos: 'n', meaningVi: 'phương pháp giảng dạy', exampleEn: 'Interesting teaching methods keep young learners focused.', exampleVi: 'Phương pháp giảng dạy thú vị giúp học sinh nhỏ tuổi tập trung.' },
+      { id: 't1cs-6', stt: 6, term: 'limit screen time', ipa: '/ˈlɪm.ɪt skriːn taɪm/', pos: 'phr', meaningVi: 'giới hạn thời gian xem màn hình', exampleEn: 'Parents must limit screen time before bedtime.', exampleVi: 'Cha mẹ phải giới hạn thời gian dùng màn hình trước giờ ngủ.' },
+      { id: 't1cs-7', stt: 7, term: 'lose focus', ipa: '/luːz ˈfəʊ.kəs/', pos: 'phr', meaningVi: 'mất tập trung', exampleEn: 'Long lectures often cause young kids to lose focus.', exampleVi: 'Bài giảng dài thường khiến trẻ nhỏ mất tập trung.' },
+      { id: 't1cs-8', stt: 8, term: 'classroom activities', ipa: '/ˈklɑːs.rʊm ækˈtɪv.ə.tiz/', pos: 'n', meaningVi: 'hoạt động trên lớp', exampleEn: 'Fun classroom activities make lessons more memorable.', exampleVi: 'Hoạt động trên lớp vui nhộn giúp bài học dễ nhớ hơn.' },
+      { id: 't1cs-9', stt: 9, term: 'healthy routine', ipa: '/ˈhel.θi ruːˈtiːn/', pos: 'n', meaningVi: 'thói quen sinh hoạt lành mạnh', exampleEn: 'A healthy routine includes sleeping early and eating breakfast.', exampleVi: 'Thói quen lành mạnh gồm ngủ sớm và ăn sáng đầy đủ.' },
+      { id: 't1cs-10', stt: 10, term: 'feel bored', ipa: '/fiːl bɔːd/', pos: 'phr', meaningVi: 'cảm thấy nhàm chán', exampleEn: 'Students feel bored when they only listen without speaking.', exampleVi: 'Học sinh thấy chán khi chỉ nghe giảng mà không được nói.' },
+      { id: 't1cs-11', stt: 11, term: 'solve this problem', ipa: '/sɒlv ðɪs ˈprɒb.ləm/', pos: 'phr', meaningVi: 'giải quyết vấn đề này', exampleEn: 'Both families and schools must work together to solve this problem.', exampleVi: 'Cả gia đình và nhà trường cần phối hợp để giải quyết vấn đề này.' },
+      { id: 't1cs-12', stt: 12, term: 'group discussions', ipa: '/ɡruːp dɪˈskʌʃ.ənz/', pos: 'n', meaningVi: 'thảo luận nhóm', exampleEn: 'Short group discussions encourage children to share ideas.', exampleVi: 'Thảo luận nhóm ngắn khuyến khích trẻ chia sẻ ý tưởng.' },
+      { id: 't1cs-13', stt: 13, term: 'academic performance', ipa: '/ˌæk.əˈdem.ɪk pəˈfɔː.məns/', pos: 'n', meaningVi: 'kết quả học tập', exampleEn: 'Better concentration leads to stronger academic performance.', exampleVi: 'Tập trung tốt hơn giúp nâng cao kết quả học tập.' },
+      { id: 't1cs-14', stt: 14, term: 'visual aids', ipa: '/ˈvɪʒ.u.əl eɪdz/', pos: 'n', meaningVi: 'học liệu trực quan (hình ảnh/video)', exampleEn: 'Teachers can use visual aids to explain difficult ideas.', exampleVi: 'Giáo viên có thể dùng hình ảnh trực quan để giải thích ý khó.' },
+      { id: 't1cs-15', stt: 15, term: 'play outside', ipa: '/pleɪ ˌaʊtˈsaɪd/', pos: 'phr', meaningVi: 'chơi ngoài trời', exampleEn: 'Encouraging kids to play outside refreshes their minds.', exampleVi: 'Khuyến khích trẻ chơi ngoài trời giúp tinh thần tỉnh táo.' },
+      { id: 't1cs-16', stt: 16, term: 'check homework', ipa: '/tʃek ˈhəʊm.wɜːk/', pos: 'phr', meaningVi: 'kiểm tra bài tập về nhà', exampleEn: 'Parents should sit down and check homework calmly.', exampleVi: 'Cha mẹ nên ngồi kiểm tra bài tập cùng con nhẹ nhàng.' },
+      { id: 't1cs-17', stt: 17, term: 'heavy pressure', ipa: '/ˈhev.i ˈpreʃ.ər/', pos: 'n', meaningVi: 'áp lực nặng nề', exampleEn: 'Heavy pressure from tests can tire young minds.', exampleVi: 'Áp lực nặng nề từ bài kiểm tra làm đầu óc trẻ mệt mỏi.' },
+      { id: 't1cs-18', stt: 18, term: 'take short breaks', ipa: '/teɪk ʃɔːt breɪks/', pos: 'phr', meaningVi: 'nghỉ giải lao ngắn', exampleEn: 'Kids focus better when they take short breaks between tasks.', exampleVi: 'Trẻ tập trung tốt hơn khi được nghỉ ngắn giữa các nhiệm vụ.' },
+      { id: 't1cs-19', stt: 19, term: 'parental guidance', ipa: '/pəˈren.təl ˈɡaɪ.dəns/', pos: 'n', meaningVi: 'sự hướng dẫn của cha mẹ', exampleEn: 'Clear parental guidance helps build discipline early.', exampleVi: 'Sự hướng dẫn rõ ràng của cha mẹ giúp rèn kỷ luật sớm.' },
+      { id: 't1cs-20', stt: 20, term: 'improve concentration', ipa: '/ɪmˈpruːv ˌkɒn.sənˈtreɪ.ʃən/', pos: 'phr', meaningVi: 'cải thiện sự tập trung', exampleEn: 'Adequate rest and interactive lessons improve concentration.', exampleVi: 'Nghỉ ngơi đủ và bài học tương tác giúp cải thiện sự tập trung.' },
+    ],
+    approaches: [
+      {
+        id: 't1cs-balanced',
+        titleVi: 'Hướng chuẩn: 2 Nguyên nhân (Thiết bị + Cách dạy) & 2 Giải pháp tương ứng',
+        stanceEn: 'Children struggle to focus mainly due to excessive screen time and passive lessons, which can be addressed by family limits and interactive teaching.',
+        stanceVi: 'Trẻ khó tập trung chủ yếu do xem màn hình quá nhiều và bài học thụ động; giải pháp là gia đình kiểm soát giờ dùng máy và trường đổi mới cách dạy.',
+        introVi: 'Giới thiệu thực trạng trẻ em ngày nay khó giữ tập trung ở trường. Nêu rõ bài viết sẽ trình bày các nguyên nhân chính và giải pháp khắc phục.',
+        body1: {
+          pointVi: 'Đoạn 1 (Causes): Lạm dụng thiết bị điện tử gây thiếu ngủ & bài giảng dài thiếu tương tác.',
+          explainChain: {
+            causeA: '(A) Nhiều em xem video ngắn và chơi game khuya trên điện thoại hoặc máy tính bảng.',
+            mechanismB: '(B) Não bộ quen kích thích nhanh và thiếu ngủ trầm trọng vào sáng hôm sau.',
+            outcomeC: '(C) Khi ngồi nghe giảng lý thuyết dài trên lớp, trẻ nhanh chóng thấy chán và mất tập trung.',
+          },
+          exampleVi: 'Ví dụ: Học sinh thức khuya xem điện thoại thường ngủ gật hoặc sao nhãng trong tiết học buổi sáng.',
+          linkVi: 'Đây chính là hai nguyên nhân trực tiếp khiến trẻ mất chú ý.',
+        },
+        body2: {
+          pointVi: 'Đoạn 2 (Solutions): Cha mẹ giới hạn thời gian màn hình & giáo viên tăng hoạt động tương tác.',
+          explainChain: {
+            causeA: '(A) Cha mẹ đặt quy định không dùng điện thoại trước giờ ngủ và cho con ngủ đủ giấc.',
+            mechanismB: '(B) Song song đó, giáo viên chia nhỏ bài học kết hợp thảo luận nhóm và học liệu trực quan.',
+            outcomeC: '(C) Trẻ tỉnh táo hơn và hứng thú tham gia phát biểu, cải thiện rõ rệt khả năng tập trung.',
+          },
+          exampleVi: 'Ví dụ: Dùng trò chơi đố vui 5 phút giữa tiết giúp cả lớp tập trung trở lại ngay lập tức.',
+          linkVi: 'Do đó, phối hợp gia đình và nhà trường là chìa khóa giải quyết vấn đề.',
+        },
+        conclusionVi: 'Tóm lại, kiểm soát thiết bị điện tử tại nhà kết hợp bài giảng sinh động ở trường sẽ giúp trẻ tập trung tốt hơn.',
+        templateFrames: {
+          intro: 'Many children today struggle to stay focused during school lessons. This problem is mainly caused by excessive screen use and boring lessons, and it requires action from both parents and teachers.',
+          body1: 'There are two major causes of poor concentration at school. First, when children [Cause A], they suffer from [Mechanism B], which makes them [Outcome C]. In addition, long lectures without interaction quickly make young students feel bored.',
+          body2: 'Fortunately, practical steps can solve this problem. Parents should [Cause A] so children rest well. At the same time, teachers can [Mechanism B], helping students [Outcome C].',
+          conclusion: 'In conclusion, limiting screen time at home and making lessons more interactive will significantly improve children’s concentration.',
+        },
+        bandTemplates: {
+          '4.5-5.5': {
+            intro: 'Many children today struggle to stay focused during school lessons. This problem is mainly caused by excessive screen use and boring lessons, and it requires action from both parents and teachers.',
+            body1: 'There are two major causes of poor concentration at school. First, when children [Cause A], they suffer from [Mechanism B], which makes them [Outcome C]. In addition, long lectures without interaction quickly make young students feel bored.',
+            body2: 'Fortunately, practical steps can solve this problem. Parents should [Cause A] so children rest well. At the same time, teachers can [Mechanism B], helping students [Outcome C].',
+            conclusion: 'In conclusion, limiting screen time at home and making lessons more interactive will significantly improve children’s concentration.',
+          },
+          '6.0-6.5': {
+            intro: 'A growing number of schoolchildren find it difficult to maintain attention in class. This decline largely stems from digital overexposure and passive instruction, yet coordinated efforts from families and educators can effectively resolve it.',
+            body1: 'Two primary factors undermine students’ focus. First, because youngsters frequently [Cause A], resulting [Mechanism B] causes them to [Outcome C]. Moreover, traditional one-way teaching fails to engage modern learners.',
+            body2: 'Addressing these root causes demands complementary measures. Families must [Cause A] to restore healthy routines, while educators should [Mechanism B], thereby enabling pupils to [Outcome C].',
+            conclusion: 'In conclusion, regulating screen habits alongside adopting interactive pedagogy provides a reliable remedy for classroom distraction.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Ngày nay, nhiều trẻ em gặp khó khăn khi giữ tập trung trong giờ học ở trường. Vấn đề này chủ yếu bắt nguồn từ việc dùng thiết bị điện tử quá mức và bài giảng nhàm chán, và cần sự chung tay từ cả cha mẹ lẫn giáo viên.',
+          '02': 'Có hai nguyên nhân chính dẫn đến việc mất tập trung. Thứ nhất, khi trẻ xem video ngắn quá khuya trên điện thoại, các em bị thiếu ngủ và quen kích thích nhanh, khiến trẻ dễ mất tập trung trên lớp. Ngoài ra, bài giảng dài thiếu tương tác làm học sinh cảm thấy chán. Ví dụ, trẻ thức khuya thường buồn ngủ vào tiết sáng.',
+          '03': 'May mắn là có những biện pháp thiết thực để giải quyết vấn đề này. Cha mẹ nên giới hạn thời gian dùng màn hình trước giờ ngủ để trẻ nghỉ ngơi đủ. Đồng thời, giáo viên có thể thêm thảo luận nhóm và hình ảnh trực quan, giúp học sinh cải thiện sự tập trung và kết quả học tập.',
+          '04': 'Tóm lại, hạn chế thời gian xem màn hình ở nhà kết hợp với phương pháp dạy học sinh động sẽ giúp trẻ tập trung hơn rất nhiều.',
+          '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh, nêu rõ 2 nguyên nhân và 2 giải pháp tương ứng.',
+        },
+      },
+    ],
+    independentPromptEn:
+      'In many cities, traffic congestion is getting worse every year. What are the causes of this problem, and what measures can governments take to solve it?',
+    independentPromptVi:
+      'Tại nhiều thành phố, tắc nghẽn giao thông ngày càng nghiêm trọng mỗi năm. Nguyên nhân là gì và chính phủ có thể thực hiện biện pháp nào?',
+  },
+
+  // ============================================================================
+  // BẬC 2 (Band 6.0 - 6.5): 5 DẠNG BÀI CHUẨN IELTS - CHỦ ĐỀ MỚI HOÀN TOÀN
+  // ============================================================================
+  {
+    id: 't2-pos-neg',
+    bandTier: '6.0-6.5',
+    essayTypeKey: 'pos_neg',
+    examSourceVi: 'Đề thi thật IDP / British Council · 01/2025 (TalkFirst)',
+    categoryVi: 'Tiêu dùng & Môi trường gia đình',
+    questionTypeVi: 'Positive or Negative Development (Opinion)',
+    titleVi: 'Xu hướng mua sắm ngày càng nhiều đồ gia dụng',
+    promptEn:
+      'More and more people are buying a wide range of household goods. Do you think it is a negative or positive development?',
+    promptVi:
+      'Ngày càng có nhiều người mua sắm đa dạng các mặt hàng đồ gia dụng. Bạn nghĩ đây là xu hướng tiêu cực hay tích cực?',
+    keywords: ['buying', 'wide range', 'household goods', 'negative or positive development'],
+    pitfallsVi: [
+      'Chỉ nói đồ gia dụng tiện lợi mà bỏ qua tác động rác thải nhựa, điện tử và tiêu dùng quá mức.',
+      'Lẫn lộn giữa đồ thiết yếu nâng cao chất lượng sống và văn hóa mua sắm lãng phí.',
+    ],
+    backgroundKnowledgeVi: {
+      title: 'Kiến thức nền: Kinh tế tiêu dùng hiện đại & Rác thải gia dụng',
+      summary:
+        'Máy giặt, robot hút bụi và thiết bị bếp thông minh giúp giảm gánh nặng việc nhà, nhất là cho người đi làm bận rộn. Tuy nhiên, sản xuất hàng loạt và vòng đời sản phẩm ngắn tạo núi rác thải và áp lực tài chính cho các hộ gia đình.',
+      keyFacts: [
+        'Tích cực ngắn hạn: tiết kiệm thời gian nội trợ và kích thích sản xuất công nghiệp.',
+        'Tiêu cực dài hạn: văn hóa dùng một lần (throwaway culture), rác thải điện tử và chi tiêu vượt thu nhập.',
+      ],
+    },
+    vocabList: [
+      { id: 't2pn-1', stt: 1, term: 'household appliances', ipa: '/ˈhaʊs.həʊld əˈplaɪ.ən.sɪz/', pos: 'n', meaningVi: 'thiết bị gia dụng', exampleEn: 'Modern household appliances save families hours of chores.', exampleVi: 'Thiết bị gia dụng hiện đại giúp gia đình tiết kiệm hàng giờ làm việc nhà.' },
+      { id: 't2pn-2', stt: 2, term: 'consumerism', ipa: '/kənˈsjuː.mə.rɪ.zəm/', pos: 'n', meaningVi: 'chủ nghĩa tiêu dùng', exampleEn: 'Aggressive marketing fuels excessive consumerism.', exampleVi: 'Quảng cáo dồn dập thúc đẩy chủ nghĩa tiêu dùng quá mức.' },
+      { id: 't2pn-3', stt: 3, term: 'throwaway culture', ipa: '/ˈθrəʊ.ə.weɪ ˈkʌl.tʃər/', pos: 'n', meaningVi: 'văn hóa dùng rồi vứt bỏ', exampleEn: 'Cheap electronics encourage a harmful throwaway culture.', exampleVi: 'Đồ điện tử rẻ tiền thúc đẩy văn hóa dùng rồi bỏ đầy hại.' },
+      { id: 't2pn-4', stt: 4, term: 'domestic chores', ipa: '/dəˈmes.tɪk tʃɔːz/', pos: 'n', meaningVi: 'việc vặt trong nhà', exampleEn: 'Dishwashers lighten domestic chores for working parents.', exampleVi: 'Máy rửa bát giảm nhẹ việc nhà cho cha mẹ đi làm.' },
+      { id: 't2pn-5', stt: 5, term: 'environmental degradation', ipa: '/ɪnˌvaɪ.rənˈmen.təl ˌdeɡ.rəˈdeɪ.ʃən/', pos: 'n', meaningVi: 'suy thoái môi trường', exampleEn: 'Overproduction accelerates environmental degradation worldwide.', exampleVi: 'Sản xuất thừa làm tăng tốc suy thoái môi trường toàn cầu.' },
+      { id: 't2pn-6', stt: 6, term: 'impulse buying', ipa: '/ˈɪm.pʌls ˈbaɪ.ɪŋ/', pos: 'n', meaningVi: 'mua sắm bốc đồng', exampleEn: 'Online flash sales trigger unnecessary impulse buying.', exampleVi: 'Khuyến mãi chớp nhoáng trực tuyến kích thích mua sắm bốc đồng.' },
+      { id: 't2pn-7', stt: 7, term: 'electronic waste', ipa: '/ˌel.ekˈtrɒn.ɪk weɪst/', pos: 'n', meaningVi: 'rác thải điện tử', exampleEn: 'Discarded gadgets generate toxic electronic waste.', exampleVi: 'Thiết bị bị vứt bỏ tạo ra rác thải điện tử độc hại.' },
+      { id: 't2pn-8', stt: 8, term: 'standard of living', ipa: '/ˈstæn.dəd əv ˈlɪv.ɪŋ/', pos: 'n', meaningVi: 'mức sống', exampleEn: 'Useful home devices clearly raise the standard of living.', exampleVi: 'Thiết bị gia đình hữu ích nâng cao rõ rệt mức sống.' },
+      { id: 't2pn-9', stt: 9, term: 'natural resources', ipa: '/ˈnætʃ.ər.əl rɪˈzɔː.sɪz/', pos: 'n', meaningVi: 'tài nguyên thiên nhiên', exampleEn: 'Manufacturing millions of items drains natural resources.', exampleVi: 'Sản xuất hàng triệu món đồ làm cạn kiệt tài nguyên thiên nhiên.' },
+      { id: 't2pn-10', stt: 10, term: 'personal debt', ipa: '/ˈpɜː.sən.əl det/', pos: 'n', meaningVi: 'nợ cá nhân', exampleEn: 'Overspending on non-essential goods pushes households into personal debt.', exampleVi: 'Chi tiêu quá tay vào đồ không thiết yếu đẩy hộ gia đình vào nợ nần.' },
+      { id: 't2pn-11', stt: 11, term: 'economic growth', ipa: '/ˌiː.kəˈnɒm.ɪk ɡrəʊθ/', pos: 'n', meaningVi: 'tăng trưởng kinh tế', exampleEn: 'Retail sales contribute to short-term economic growth.', exampleVi: 'Doanh số bán lẻ đóng góp vào tăng trưởng kinh tế ngắn hạn.' },
+      { id: 't2pn-12', stt: 12, term: 'short lifespan', ipa: '/ʃɔːt ˈlaɪf.spæn/', pos: 'n', meaningVi: 'tuổi thọ sản phẩm ngắn', exampleEn: 'Low-cost appliances often have a disappointingly short lifespan.', exampleVi: 'Đồ gia dụng giá rẻ thường có tuổi thọ rất ngắn.' },
+      { id: 't2pn-13', stt: 13, term: 'landfill sites', ipa: '/ˈlænd.fɪl saɪts/', pos: 'n', meaningVi: 'bãi chôn lấp rác', exampleEn: 'Broken plastic items quickly overflow local landfill sites.', exampleVi: 'Đồ nhựa hỏng nhanh chóng làm quá tải các bãi rác.' },
+      { id: 't2pn-14', stt: 14, term: 'material comfort', ipa: '/məˈtɪə.ri.əl ˈkʌm.fət/', pos: 'n', meaningVi: 'tiện nghi vật chất', exampleEn: 'People equate owning extra gadgets with material comfort.', exampleVi: 'Nhiều người đánh đồng việc sở hữu nhiều thiết bị với tiện nghi.' },
+      { id: 't2pn-15', stt: 15, term: 'financial strain', ipa: '/faɪˈnæn.ʃəl streɪn/', pos: 'n', meaningVi: 'căng thẳng tài chính', exampleEn: 'Constantly upgrading appliances creates unnecessary financial strain.', exampleVi: 'Liên tục nâng cấp đồ dùng gây căng thẳng tài chính không đáng có.' },
+      { id: 't2pn-16', stt: 16, term: 'repair rather than replace', ipa: '/rɪˈpeər ˈrɑː.ðər ðæn rɪˈpleɪs/', pos: 'phr', meaningVi: 'sửa chữa thay vì mua mới', exampleEn: 'Consumers should repair rather than replace slightly damaged items.', exampleVi: 'Người tiêu dùng nên sửa chữa thay vì thay mới đồ hơi hỏng.' },
+      { id: 't2pn-17', stt: 17, term: 'eco-friendly habits', ipa: '/ˌiː.kəʊ ˈfrend.li ˈhæb.ɪts/', pos: 'n', meaningVi: 'thói quen thân thiện môi trường', exampleEn: 'Minimalist living promotes sustainable eco-friendly habits.', exampleVi: 'Sống tối giản thúc đẩy các thói quen thân thiện môi trường.' },
+      { id: 't2pn-18', stt: 18, term: 'mass production', ipa: '/mæs prəˈdʌk.ʃən/', pos: 'n', meaningVi: 'sản xuất hàng loạt', exampleEn: 'Mass production lowers prices but increases factory emissions.', exampleVi: 'Sản xuất hàng loạt giảm giá thành nhưng tăng khí thải nhà máy.' },
+      { id: 't2pn-19', stt: 19, term: 'long-term consequences', ipa: '/lɒŋ tɜːm ˈkɒn.sɪ.kwən.sɪz/', pos: 'n', meaningVi: 'hệ quả lâu dài', exampleEn: 'Overconsumption carries serious long-term consequences for nature.', exampleVi: 'Tiêu dùng quá mức mang lại hệ quả lâu dài cho tự nhiên.' },
+      { id: 't2pn-20', stt: 20, term: 'mindful consumption', ipa: '/ˈmaɪnd.fəl kənˈsʌmp.ʃən/', pos: 'n', meaningVi: 'tiêu dùng có ý thức', exampleEn: 'Society should shift toward mindful consumption and durability.', exampleVi: 'Xã hội nên chuyển sang tiêu dùng có ý thức và chuộng độ bền.' },
+    ],
+    approaches: [
+      {
+        id: 't2pn-negative',
+        titleVi: 'Hướng chuẩn: Nghiêng Tiêu cực (Nhấn mạnh rác thải & áp lực tài chính)',
+        stanceEn: 'While diverse household appliances enhance domestic convenience, I contend that excessive purchasing is largely a negative trend due to environmental waste and household debt.',
+        stanceVi: 'Dù đồ gia dụng tăng tiện nghi, tôi cho rằng mua sắm ồ ạt là xu hướng tiêu cực vì gây rác thải môi trường và nợ nần hộ gia đình.',
+        introVi: 'Paraphrase xu hướng người dân mua đa dạng đồ gia dụng. Thừa nhận mặt tiện nghi nhỏ nhưng khẳng định tổng thể là xu hướng tiêu cực.',
+        body1: {
+          pointVi: 'Đoạn 1: Gây rác thải công nghiệp, rác điện tử và cạn kiệt tài nguyên.',
+          explainChain: {
+            causeA: '(A) Người tiêu dùng liên tục mua thiết bị giá rẻ và thay mới theo xu hướng.',
+            mechanismB: '(B) Sản xuất hàng loạt tiêu tốn nguyên liệu thô trong khi đồ cũ nhanh chóng bị vứt bỏ vì khó sửa.',
+            outcomeC: '(C) Lượng rác thải điện tử và rác nhựa tăng vọt tại các bãi rác, đẩy nhanh suy thoái môi trường.',
+          },
+          exampleVi: 'Ví dụ: Nhiều máy xay hay thiết bị bếp giá rẻ bị bỏ đi chỉ sau một năm sử dụng khi hỏng chi tiết nhỏ.',
+          linkVi: 'Do đó, văn hóa tiêu dùng này tạo gánh nặng sinh thái nghiêm trọng.',
+        },
+        body2: {
+          pointVi: 'Đoạn 2: Kích thích mua sắm bốc đồng và gây áp lực tài chính cá nhân.',
+          explainChain: {
+            causeA: '(A) Chiến dịch quảng cáo và giảm giá trực tuyến tạo cảm giác thiếu thốn tiện nghi.',
+            mechanismB: '(B) Nhiều gia đình chi tiền mua thiết bị ít dùng đến bằng thẻ tín dụng hoặc tiền tiết kiệm.',
+            outcomeC: '(C) Điều này kéo theo căng thẳng tài chính và nợ cá nhân mà không thực sự tăng hạnh phúc bền vững.',
+          },
+          exampleVi: 'Ví dụ: Nhiều hộ gia đình sở hữu hàng loạt máy móc nhà bếp đắt tiền nhưng bỏ xó trong tủ.',
+          linkVi: 'Bởi vậy, lợi ích tiện nghi ngắn hạn không bù đắp được tác hại lâu dài.',
+        },
+        conclusionVi: 'Tóm lại, việc mua sắm tràn lan đồ gia dụng là xu hướng tiêu cực, đòi hỏi người dân chuyển sang tiêu dùng có ý thức.',
+        templateFrames: {
+          intro: 'An increasing number of consumers are purchasing an extensive variety of household goods. Although modern appliances can lighten domestic chores, I believe this trend is predominantly negative because it worsens environmental degradation and household financial strain.',
+          body1: 'First, excessive purchasing accelerates resource depletion and waste. When consumers [Cause A], factories rely on [Mechanism B], which inevitably generates [Outcome C].',
+          body2: 'Second, constant shopping fosters impulse buying rather than lasting well-being. Driven by online promotions, families often [Mechanism B], resulting in [Outcome C].',
+          conclusion: 'In conclusion, despite minor gains in material comfort, overconsumption of household items is a negative development requiring mindful consumption.',
+        },
+        bandTemplates: {
+          '6.0-6.5': {
+            intro: 'An increasing number of consumers are purchasing an extensive variety of household goods. Although modern appliances can lighten domestic chores, I believe this trend is predominantly negative because it worsens environmental degradation and household financial strain.',
+            body1: 'First, excessive purchasing accelerates resource depletion and waste. When consumers [Cause A], factories rely on [Mechanism B], which inevitably generates [Outcome C].',
+            body2: 'Second, constant shopping fosters impulse buying rather than lasting well-being. Driven by online promotions, families often [Mechanism B], resulting in [Outcome C].',
+            conclusion: 'In conclusion, despite minor gains in material comfort, overconsumption of household items is a negative development requiring mindful consumption.',
+          },
+          '7.0-7.5': {
+            intro: 'Consumer appetite for diverse household goods has surged globally. While labor-saving appliances enhance domestic convenience, I contend that this trajectory is largely detrimental owing to ecological strain and personal debt.',
+            body1: 'Primarily, rampant consumption fuels a throwaway culture. Because [Cause A], unchecked [Mechanism B] precipitates [Outcome C].',
+            body2: 'Equally concerning is the psychological trap of impulse buying. As retailers aggressively market upgrades, households [Mechanism B], thereby aggravating [Outcome C].',
+            conclusion: 'In conclusion, prioritizing transient material comfort over durability represents a harmful trend in the long run.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Ngày càng nhiều người tiêu dùng mua sắm đa dạng các mặt hàng gia dụng. Dù thiết bị hiện đại giúp giảm nhẹ việc nhà, tôi tin xu hướng này chủ yếu tiêu cực vì làm trầm trọng suy thoái môi trường và căng thẳng tài chính.',
+          '02': 'Thứ nhất, mua sắm quá mức thúc đẩy cạn kiệt tài nguyên và rác thải. Khi người tiêu dùng liên tục thay đồ mới giá rẻ, sản xuất hàng loạt tiêu tốn nhiều nguyên liệu và tạo ra rác thải điện tử làm quá tải bãi rác. Ví dụ, nhiều thiết bị bếp bị vứt bỏ chỉ sau một năm sử dụng.',
+          '03': 'Thứ hai, mua sắm liên tục nuôi dưỡng thói quen mua bốc đồng thay vì hạnh phúc bền vững. Bị thu hút bởi khuyến mãi trực tuyến, nhiều gia đình chi tiền vào đồ dùng không thiết yếu, dẫn tới nợ cá nhân và áp lực tài chính. Ví dụ, nhiều máy móc đắt tiền bị bỏ không trong tủ bếp.',
+          '04': 'Tóm lại, bất chấp tiện nghi vật chất trước mắt, tiêu dùng quá mức đồ gia dụng là xu hướng tiêu cực đòi hỏi tiêu dùng có ý thức.',
+          '05': 'Hãy dịch hoàn chỉnh cả bài 4 đoạn sang tiếng Anh chuẩn Band 6.5 với lập luận nhân–quả chặt chẽ.',
+        },
+      },
+    ],
+    independentPromptEn:
+      'In many countries, fast fashion encourages people to buy cheap clothes and throw them away quickly. Is this a positive or negative development?',
+    independentPromptVi:
+      'Ở nhiều nước, thời trang nhanh khiến người dân mua quần áo rẻ và vứt bỏ nhanh chóng. Đây là xu hướng tích cực hay tiêu cực?',
+  },
+  {
+    id: 't2-agree-disagree',
+    bandTier: '6.0-6.5',
+    essayTypeKey: 'agree_disagree',
+    examSourceVi: 'Đề thi thật IELTS tại Anh (IELTS-Blog · 2024–2025)',
+    categoryVi: 'Công nghệ & Cân bằng cuộc sống',
+    questionTypeVi: 'Agree or Disagree (Opinion)',
+    titleVi: 'Công nghệ thế kỷ 21 có giúp con người có thêm thời gian rảnh?',
+    promptEn:
+      'Some people believe that advancements in technology in the 21st century have allowed people to have more free time. To what extent do you agree or disagree with this statement?',
+    promptVi:
+      'Một số người tin rằng những tiến bộ công nghệ trong thế kỷ 21 đã giúp con người có nhiều thời gian rảnh hơn. Bạn đồng ý hay không đồng ý ở mức độ nào?',
+    keywords: ['advancements in technology', '21st century', 'more free time', 'agree or disagree'],
+    pitfallsVi: [
+      'Chỉ khen công nghệ tiết kiệm thời gian mà quên thực tế điện thoại khiến ranh giới công việc–nghỉ ngơi bị xóa nhòa.',
+      'Chưa trả lời rõ "To what extent" (đồng ý một phần hay không đồng ý).',
+    ],
+    backgroundKnowledgeVi: {
+      title: 'Kiến thức nền: Nghịch lý thời gian trong kỷ nguyên số',
+      summary:
+        'Công nghệ rút ngắn thời gian giặt giũ, di chuyển và gửi tài liệu chỉ còn vài giây. Tuy nhiên, kết nối 24/7 qua email công việc và mạng xã hội lại lấn chiếm buổi tối, khiến nhiều người cảm thấy bận rộn hơn trước.',
+      keyFacts: [
+        'Mặt tiết kiệm thời gian: mua sắm online, ngân hàng số, tự động hóa việc nhà.',
+        'Mặt đánh mất thời gian rảnh: áp lực trả lời tin nhắn công việc ngoài giờ và nghiện lướt mạng xã hội.',
+      ],
+    },
+    vocabList: [
+      { id: 't2ad-1', stt: 1, term: 'technological advancements', ipa: '/ˌtek.nəˈlɒdʒ.ɪ.kəl ədˈvɑːns.mənts/', pos: 'n', meaningVi: 'tiến bộ công nghệ', exampleEn: 'Technological advancements have reshaped how we work and rest.', exampleVi: 'Tiến bộ công nghệ đã định hình lại cách chúng ta làm việc và nghỉ ngơi.' },
+      { id: 't2ad-2', stt: 2, term: 'blur the boundary between', ipa: '/blɜː ðə ˈbaʊn.dər.i bɪˈtwiːn/', pos: 'phr', meaningVi: 'làm mờ ranh giới giữa', exampleEn: 'Smartphones blur the boundary between office hours and family time.', exampleVi: 'Điện thoại thông minh làm mờ ranh giới giữa giờ làm và thời gian gia đình.' },
+      { id: 't2ad-3', stt: 3, term: 'constant connectivity', ipa: '/ˈkɒn.stənt ˌkɒn.ekˈtɪv.ə.ti/', pos: 'n', meaningVi: 'sự kết nối liên tục', exampleEn: 'Constant connectivity leaves employees unable to switch off.', exampleVi: 'Kết nối liên tục khiến nhân viên không thể ngắt khỏi công việc.' },
+      { id: 't2ad-4', stt: 4, term: 'time-saving tools', ipa: '/ˈtaɪm ˌseɪ.vɪŋ tuːlz/', pos: 'n', meaningVi: 'công cụ tiết kiệm thời gian', exampleEn: 'Online banking apps act as reliable time-saving tools.', exampleVi: 'Ứng dụng ngân hàng trực tuyến là công cụ tiết kiệm thời gian đáng tin cậy.' },
+      { id: 't2ad-5', stt: 5, term: 'work-life balance', ipa: '/ˌwɜːk laɪf ˈbæl.əns/', pos: 'n', meaningVi: 'cân bằng công việc – cuộc sống', exampleEn: 'Late-night work messages undermine healthy work-life balance.', exampleVi: 'Tin nhắn công việc ban đêm làm suy yếu cân bằng cuộc sống.' },
+      { id: 't2ad-6', stt: 6, term: 'digital distractions', ipa: '/ˈdɪdʒ.ɪ.təl dɪˈstræk.ʃənz/', pos: 'n', meaningVi: 'những phiền nhiễu kỹ thuật số', exampleEn: 'Social notifications create frequent digital distractions.', exampleVi: 'Thông báo mạng xã hội tạo ra nhiều phiền nhiễu số.' },
+      { id: 't2ad-7', stt: 7, term: 'leisure hours', ipa: '/ˈleʒ.ər aʊəz/', pos: 'n', meaningVi: 'giờ nghỉ ngơi giải trí', exampleEn: 'Many workers fail to protect genuine leisure hours.', exampleVi: 'Nhiều người lao động không bảo vệ được giờ nghỉ ngơi thực thụ.' },
+      { id: 't2ad-8', stt: 8, term: 'automate routine tasks', ipa: '/ˈɔː.tə.meɪt ruːˈtiːn tɑːsks/', pos: 'phr', meaningVi: 'tự động hóa việc thường ngày', exampleEn: 'Software helps accountants automate routine tasks quickly.', exampleVi: 'Phần mềm giúp kế toán tự động hóa các tác vụ thường ngày nhanh chóng.' },
+      { id: 't2ad-9', stt: 9, term: 'respond immediately', ipa: '/rɪˈspɒnd ɪˈmiː.di.ət.li/', pos: 'phr', meaningVi: 'phản hồi ngay lập tức', exampleEn: 'Managers often expect staff to respond immediately to emails.', exampleVi: 'Quản lý thường kỳ vọng nhân viên phản hồi email ngay lập tức.' },
+      { id: 't2ad-10', stt: 10, term: 'mental fatigue', ipa: '/ˈmen.təl fəˈtiːɡ/', pos: 'n', meaningVi: 'sự mệt mỏi tinh thần', exampleEn: 'Endless screen exposure triggers severe mental fatigue.', exampleVi: 'Tiếp xúc màn hình liên tục gây mệt mỏi tinh thần nặng.' },
+      { id: 't2ad-11', stt: 11, term: 'online transactions', ipa: '/ˈɒn.laɪn trænˈzæk.ʃənz/', pos: 'n', meaningVi: 'giao dịch trực tuyến', exampleEn: 'Online transactions eliminate waiting in long bank queues.', exampleVi: 'Giao dịch trực tuyến loại bỏ cảnh xếp hàng dài ở ngân hàng.' },
+      { id: 't2ad-12', stt: 12, term: 'rising expectations', ipa: '/ˈraɪ.zɪŋ ˌek.spekˈteɪ.ʃənz/', pos: 'n', meaningVi: 'kỳ vọng ngày càng tăng', exampleEn: 'Faster tools bring rising expectations for higher output.', exampleVi: 'Công cụ nhanh hơn kéo theo kỳ vọng sản lượng cao hơn.' },
+      { id: 't2ad-13', stt: 13, term: 'extend working hours', ipa: '/ɪkˈstend ˈwɜː.kɪŋ aʊəz/', pos: 'phr', meaningVi: 'kéo dài giờ làm việc', exampleEn: 'Laptops allow employees to extend working hours into weekends.', exampleVi: 'Laptop khiến nhân viên kéo dài giờ làm sang cả cuối tuần.' },
+      { id: 't2ad-14', stt: 14, term: 'quality time', ipa: '/ˈkwɒl.ə.ti taɪm/', pos: 'n', meaningVi: 'thời gian chất lượng', exampleEn: 'Families struggle to enjoy uninterrupted quality time together.', exampleVi: 'Các gia đình chật vật để có thời gian chất lượng trọn vẹn bên nhau.' },
+      { id: 't2ad-15', stt: 15, term: 'paradoxically', ipa: '/ˌpær.əˈdɒk.sɪ.kəl.i/', pos: 'adv', meaningVi: 'một cách nghịch lý', exampleEn: 'Paradoxically, faster communication makes people feel busier.', exampleVi: 'Nghịch lý là giao tiếp nhanh hơn lại khiến con người thấy bận hơn.' },
+      { id: 't2ad-16', stt: 16, term: 'personal discipline', ipa: '/ˈpɜː.sən.əl ˈdɪs.ə.plɪn/', pos: 'n', meaningVi: 'kỷ luật cá nhân', exampleEn: 'Restoring free time requires strong personal discipline.', exampleVi: 'Giành lại thời gian rảnh đòi hỏi kỷ luật cá nhân vững vàng.' },
+      { id: 't2ad-17', stt: 17, term: 'handle errands', ipa: '/ˈhæn.dəl ˈer.əndz/', pos: 'phr', meaningVi: 'xử lý việc vặt hằng ngày', exampleEn: 'Delivery apps help busy professionals handle errands swiftly.', exampleVi: 'Ứng dụng giao hàng giúp người bận rộn xử lý việc vặt nhanh chóng.' },
+      { id: 't2ad-18', stt: 18, term: 'consume spare moments', ipa: '/kənˈsjuːm speər ˈməʊ.mənts/', pos: 'phr', meaningVi: 'ngốn hết phút rảnh rỗi', exampleEn: 'Video feeds silently consume spare moments every night.', exampleVi: 'Luồng video âm thầm ngốn hết các khoảng rảnh mỗi tối.' },
+      { id: 't2ad-19', stt: 19, term: 'genuine relaxation', ipa: '/ˈdʒen.ju.ɪn ˌriː.lækˈseɪ.ʃən/', pos: 'n', meaningVi: 'sự thư giãn đích thực', exampleEn: 'Walking outdoors brings genuine relaxation away from screens.', exampleVi: 'Đi bộ ngoài trời mang lại thư giãn đích thực xa rời màn hình.' },
+      { id: 't2ad-20', stt: 20, term: 'only partly true', ipa: '/ˈəʊn.li ˈpɑːt.li truː/', pos: 'phr', meaningVi: 'chỉ đúng một phần', exampleEn: 'The claim that tech guarantees leisure is only partly true.', exampleVi: 'Nhận định công nghệ đảm bảo thời gian rảnh chỉ đúng một phần.' },
+    ],
+    approaches: [
+      {
+        id: 't2ad-partly',
+        titleVi: 'Hướng chuẩn: Đồng ý một phần (Partly Agree — Tiện hơn nhưng bận hơn)',
+        stanceEn: 'While modern technology undeniably saves time on routine errands, I only partly agree because constant connectivity blurs work boundaries and reduces genuine leisure.',
+        stanceVi: 'Dù công nghệ giúp tiết kiệm thời gian việc vặt, tôi chỉ đồng ý một phần vì kết nối 24/7 làm mờ ranh giới công việc và giảm thư giãn thực thụ.',
+        introVi: 'Paraphrase nhận định công nghệ thế kỷ 21 mang lại thêm thời gian rảnh. Nêu lập trường Partly Agree.',
+        body1: {
+          pointVi: 'Đoạn 1 (Mặt đồng ý): Công nghệ giúp tự động hóa việc nhà và giao dịch nhanh chóng.',
+          explainChain: {
+            causeA: '(A) Ngân hàng trực tuyến, ứng dụng giao hàng và thiết bị gia dụng thông minh thay thế công việc thủ công.',
+            mechanismB: '(B) Người dân không phải xếp hàng hay tốn nhiều giờ đi chợ, dọn dẹp.',
+            outcomeC: '(C) Về lý thuyết, họ giải phóng được đáng kể thời gian trống trong ngày.',
+          },
+          exampleVi: 'Ví dụ: Thanh toán hóa đơn điện nước qua điện thoại chỉ mất vài giây thay vì nửa buổi.',
+          linkVi: 'Do đó, công nghệ thực sự tạo ra tiềm năng tiết kiệm thời gian rõ rệt.',
+        },
+        body2: {
+          pointVi: 'Đoạn 2 (Mặt phản biện): Kết nối liên tục kéo dài giờ làm và lấn chiếm giờ nghỉ.',
+          explainChain: {
+            causeA: '(A) Điện thoại và email cho phép cấp trên và khách hàng liên lạc mọi lúc.',
+            mechanismB: '(B) Nhân viên chịu áp lực phản hồi ngay ngoài giờ hành chính, đồng thời dễ bị mạng xã hội ngốn hết thời gian rảnh.',
+            outcomeC: '(C) Nghịch lý là con người mất đi sự thư giãn đích thực và cảm thấy mệt mỏi tinh thần hơn.',
+          },
+          exampleVi: 'Ví dụ: Nhiều nhân viên văn phòng vẫn phải kiểm tra tin nhắn nhóm công việc lúc 10 giờ đêm.',
+          linkVi: 'Vì vậy, thời gian tiết kiệm được thường bị chính công nghệ lấy lại.',
+        },
+        conclusionVi: 'Tóm lại, công nghệ chỉ giúp tạo thêm thời gian rảnh một phần nếu người dùng kiểm soát được ranh giới làm việc và giải trí.',
+        templateFrames: {
+          intro: 'It is often argued that 21st-century technology has given people greater leisure time. While digital tools streamline daily errands, I only partly agree because constant connectivity frequently encroaches on personal rest.',
+          body1: 'Admittedly, technological advancements offer impressive time-saving benefits. When [Cause A], citizens avoid [Mechanism B], which frees up [Outcome C].',
+          body2: 'However, these gains are often offset by blurred work-life boundaries. Because [Cause A], employees feel compelled to [Mechanism B], paradoxically resulting in [Outcome C].',
+          conclusion: 'In conclusion, modern technology creates potential free time, yet genuine relaxation still depends on setting clear limits on digital connectivity.',
+        },
+        bandTemplates: {
+          '6.0-6.5': {
+            intro: 'It is often argued that 21st-century technology has given people greater leisure time. While digital tools streamline daily errands, I only partly agree because constant connectivity frequently encroaches on personal rest.',
+            body1: 'Admittedly, technological advancements offer impressive time-saving benefits. When [Cause A], citizens avoid [Mechanism B], which frees up [Outcome C].',
+            body2: 'However, these gains are often offset by blurred work-life boundaries. Because [Cause A], employees feel compelled to [Mechanism B], paradoxically resulting in [Outcome C].',
+            conclusion: 'In conclusion, modern technology creates potential free time, yet genuine relaxation still depends on setting clear limits on digital connectivity.',
+          },
+          '7.0-7.5': {
+            intro: 'Proponents of innovation contend that 21st-century breakthroughs have expanded human leisure. Although automation accelerates routine tasks, I only partially agree since ubiquitous connectivity blurs professional boundaries and erodes restorative rest.',
+            body1: 'On the one hand, digital infrastructure serves as a powerful time-saving instrument. By enabling [Cause A], software eliminates [Mechanism B], thereby liberating [Outcome C].',
+            body2: 'On the other hand, constant connectivity breeds rising productivity expectations. When [Cause A], staff routinely [Mechanism B], culminating in [Outcome C].',
+            conclusion: 'In conclusion, technology grants spare minutes only when individuals exercise personal discipline to disconnect after hours.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Nhiều người cho rằng công nghệ thế kỷ 21 đã giúp con người có thêm thời gian rảnh. Dù các công cụ số tối ưu hóa việc vặt hằng ngày, tôi chỉ đồng ý một phần vì sự kết nối liên tục thường xâm lấn giờ nghỉ ngơi cá nhân.',
+          '02': 'Phải thừa nhận rằng tiến bộ công nghệ mang lại lợi ích tiết kiệm thời gian ấn tượng. Khi giao dịch trực tuyến và thiết bị thông minh xử lý việc nhà nhanh chóng, người dân không phải xếp hàng dài, qua đó giải phóng đáng kể thời gian trống. Ví dụ, đóng tiền điện qua ứng dụng chỉ tốn vài giây.',
+          '03': 'Tuy nhiên, lợi ích này thường bị triệt tiêu bởi ranh giới công việc – cuộc sống bị xóa nhòa. Vì smartphone giữ kết nối liên tục, nhân viên thấy áp lực phải phản hồi email ngay buổi tối và dễ bị mạng xã hội ngốn hết phút rảnh, dẫn tới mệt mỏi tinh thần. Ví dụ, nhiều người vẫn đọc tin nhắn công việc lúc tối muộn.',
+          '04': 'Tóm lại, công nghệ hiện đại tạo ra tiềm năng thời gian rảnh, nhưng thư giãn đích thực vẫn phụ thuộc vào việc đặt giới hạn kết nối số.',
+          '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh chuẩn Band 6.5, làm rõ hai chiều đồng ý và phản biện.',
+        },
+      },
+    ],
+    independentPromptEn:
+      'Some people believe that modern technology makes people less social and increases loneliness. To what extent do you agree or disagree?',
+    independentPromptVi:
+      'Một số người tin rằng công nghệ hiện đại khiến con người ít giao tiếp xã hội và cô đơn hơn. Bạn đồng ý hay không đồng ý ở mức độ nào?',
+  },
+  {
+    id: 't2-discuss-both',
+    bandTier: '6.0-6.5',
+    essayTypeKey: 'discuss_both',
+    examSourceVi: 'Đề thi thật IELTS · Cuối 2025 (OnThiIELTS)',
+    categoryVi: 'Giáo dục & Phương pháp xếp lớp',
+    questionTypeVi: 'Discuss Both Views and Give Your Opinion',
+    titleVi: 'Xếp lớp học sinh theo năng lực học thuật hay học chung đa trình độ',
+    promptEn:
+      'Some people think that schools should choose students according to their academic abilities, while others think it is better to have students of different abilities studying together. Discuss both views and state your own opinion.',
+    promptVi:
+      'Một số người cho rằng trường học nên phân lớp học sinh theo năng lực học thuật, trong khi người khác nghĩ học sinh có trình độ khác nhau nên học chung. Thảo luận cả hai quan điểm và nêu ý kiến của bạn.',
+    keywords: ['academic abilities', 'different abilities', 'studying together', 'discuss both views'],
+    pitfallsVi: [
+      'Thiên vị quá mức một bên trong khi đề yêu cầu thảo luận cả 2 quan điểm.',
+      'Quên phân tích tác động tâm lý (tự ti / gắn nhãn) của việc tách lớp theo điểm số.',
+    ],
+    backgroundKnowledgeVi: {
+      title: 'Kiến thức nền: Phân lớp chọn (Ability Streaming) vs Lớp học hòa nhập',
+      summary:
+        'Phân lớp theo năng lực giúp giáo viên điều chỉnh tốc độ giảng phù hợp cho nhóm học giỏi và nhóm cần hỗ trợ thêm. Ngược lại, lớp học đa trình độ khuyến khích học sinh hỗ trợ nhau, giảm tâm lý kỳ thị và phản ánh đúng xã hội thực tế.',
+      keyFacts: [
+        'Tách lớp theo năng lực: dễ cá nhân hóa tốc độ giảng nhưng dễ gây tự ti cho lớp yếu.',
+        'Học chung: nuôi dưỡng tinh thần hợp tác và bình đẳng nhưng đòi hỏi giáo viên khéo léo phân hóa bài tập.',
+      ],
+    },
+    vocabList: [
+      { id: 't2db-1', stt: 1, term: 'academic abilities', ipa: '/ˌæk.əˈdem.ɪk əˈbɪl.ə.tiz/', pos: 'n', meaningVi: 'năng lực học thuật', exampleEn: 'Students naturally possess different academic abilities.', exampleVi: 'Học sinh tự nhiên có những năng lực học thuật khác nhau.' },
+      { id: 't2db-2', stt: 2, term: 'mixed-ability classes', ipa: '/mɪkst əˈbɪl.ə.ti ˈklɑː.sɪz/', pos: 'n', meaningVi: 'lớp học đa trình độ', exampleEn: 'Mixed-ability classes promote empathy and cooperation.', exampleVi: 'Lớp học đa trình độ thúc đẩy sự đồng cảm và hợp tác.' },
+      { id: 't2db-3', stt: 3, term: 'teaching pace', ipa: '/ˈtiː.tʃɪŋ peɪs/', pos: 'n', meaningVi: 'tốc độ giảng dạy', exampleEn: 'Separating classes lets teachers adjust their teaching pace.', exampleVi: 'Tách lớp giúp giáo viên điều chỉnh tốc độ giảng dạy.' },
+      { id: 't2db-4', stt: 4, term: 'gifted students', ipa: '/ˈɡɪf.tɪd ˈstjuː.dənts/', pos: 'n', meaningVi: 'học sinh năng khiếu / giỏi', exampleEn: 'Gifted students thrive when given challenging tasks.', exampleVi: 'Học sinh giỏi phát triển mạnh khi được giao bài thử thách.' },
+      { id: 't2db-5', stt: 5, term: 'struggling learners', ipa: '/ˈstrʌɡ.lɪŋ ˈlɜː.nəz/', pos: 'n', meaningVi: 'học sinh tiếp thu chậm', exampleEn: 'Struggling learners need patient step-by-step guidance.', exampleVi: 'Học sinh tiếp thu chậm cần hướng dẫn từng bước kiên nhẫn.' },
+      { id: 't2db-6', stt: 6, term: 'peer learning', ipa: '/pɪər ˈlɜː.nɪŋ/', pos: 'n', meaningVi: 'học hỏi lẫn nhau giữa bạn bè', exampleEn: 'Group projects encourage valuable peer learning.', exampleVi: 'Dự án nhóm khuyến khích việc học hỏi lẫn nhau hiệu quả.' },
+      { id: 't2db-7', stt: 7, term: 'feel inferior', ipa: '/fiːl ɪnˈfɪə.ri.ər/', pos: 'phr', meaningVi: 'cảm thấy tự ti kém cỏi', exampleEn: 'Being placed in a lower group makes children feel inferior.', exampleVi: 'Bị xếp vào nhóm thấp khiến trẻ cảm thấy tự ti.' },
+      { id: 't2db-8', stt: 8, term: 'social cohesion', ipa: '/ˈsəʊ.ʃəl kəʊˈhiː.ʒən/', pos: 'n', meaningVi: 'sự gắn kết xã hội', exampleEn: 'Inclusive classrooms strengthen school social cohesion.', exampleVi: 'Lớp học hòa nhập củng cố sự gắn kết xã hội trong trường.' },
+      { id: 't2db-9', stt: 9, term: 'tailored instruction', ipa: '/ˈteɪ.ləd ɪnˈstrʌk.ʃən/', pos: 'n', meaningVi: 'hướng dẫn thiết kế riêng', exampleEn: 'Ability grouping enables tailored instruction for each tier.', exampleVi: 'Phân nhóm năng lực cho phép giảng dạy phù hợp từng bậc.' },
+      { id: 't2db-10', stt: 10, term: 'lose motivation', ipa: '/luːz ˌməʊ.tɪˈveɪ.ʃən/', pos: 'phr', meaningVi: 'mất động lực học tập', exampleEn: 'Negative labels can cause teenagers to lose motivation.', exampleVi: 'Nhãn mác tiêu cực khiến thanh thiếu niên mất động lực.' },
+      { id: 't2db-11', stt: 11, term: 'reach full potential', ipa: '/riːtʃ fʊl pəˈten.ʃəl/', pos: 'phr', meaningVi: 'phát huy hết tiềm năng', exampleEn: 'Advanced workshops help top learners reach full potential.', exampleVi: 'Lớp nâng cao giúp học sinh giỏi phát huy hết tiềm năng.' },
+      { id: 't2db-12', stt: 12, term: 'diverse backgrounds', ipa: '/daɪˈvɜːs ˈbæk.ɡraʊndz/', pos: 'n', meaningVi: 'nền tảng đa dạng', exampleEn: 'Working with peers from diverse backgrounds builds tolerance.', exampleVi: 'Học cùng bạn có nền tảng đa dạng rèn sự bao dung.' },
+      { id: 't2db-13', stt: 13, term: 'hold back', ipa: '/həʊld bæk/', pos: 'phrasal v', meaningVi: 'kìm hãm lại', exampleEn: 'Slow progress may hold back high-achieving pupils.', exampleVi: 'Tiến độ chậm có thể kìm hãm học sinh xuất sắc.' },
+      { id: 't2db-14', stt: 14, term: 'boost self-esteem', ipa: '/buːst ˌself.ɪˈstiːm/', pos: 'phr', meaningVi: 'nâng cao sự tự tin', exampleEn: 'Supportive classmates help boost self-esteem in shy kids.', exampleVi: 'Bạn học thân thiện giúp tăng tự tin cho trẻ rụt rè.' },
+      { id: 't2db-15', stt: 15, term: 'inclusive environment', ipa: '/ɪnˈkluː.sɪv ɪnˈvaɪ.rən.mənt/', pos: 'n', meaningVi: 'môi trường hòa nhập', exampleEn: 'Every child deserves an encouraging, inclusive environment.', exampleVi: 'Mọi đứa trẻ xứng đáng có môi trường hòa nhập tích cực.' },
+      { id: 't2db-16', stt: 16, term: 'fair opportunity', ipa: '/feər ˌɒp.əˈtjuː.nə.ti/', pos: 'n', meaningVi: 'cơ hội công bằng', exampleEn: 'Shared classrooms guarantee a fair opportunity for growth.', exampleVi: 'Lớp học chung đảm bảo cơ hội công bằng để tiến bộ.' },
+      { id: 't2db-17', stt: 17, term: 'mutual respect', ipa: '/ˈmjuː.tʃu.əl rɪˈspekt/', pos: 'n', meaningVi: 'sự tôn trọng lẫn nhau', exampleEn: 'Mixed classrooms cultivate mutual respect early in life.', exampleVi: 'Lớp học đa trình độ nuôi dưỡng sự tôn trọng lẫn nhau.' },
+      { id: 't2db-18', stt: 18, term: 'academic pressure', ipa: '/ˌæk.əˈdem.ɪk ˈpreʃ.ər/', pos: 'n', meaningVi: 'áp lực học tập', exampleEn: 'Intense competition creates unhealthy academic pressure.', exampleVi: 'Cạnh tranh gay gắt tạo áp lực học tập không lành mạnh.' },
+      { id: 't2db-19', stt: 19, term: 'selective schools', ipa: '/sɪˈlek.tɪv skuːlz/', pos: 'n', meaningVi: 'trường chuyên / lớp chọn', exampleEn: 'Selective schools focus heavily on exam scores.', exampleVi: 'Trường chọn tập trung rất mạnh vào điểm thi.' },
+      { id: 't2db-20', stt: 20, term: 'cooperative spirit', ipa: '/kəʊˈɒp.ər.ə.tɪv ˈspɪr.ɪt/', pos: 'n', meaningVi: 'tinh thần hợp tác', exampleEn: 'Mixed groups nurture a lifelong cooperative spirit.', exampleVi: 'Nhóm học chung nuôi dưỡng tinh thần hợp tác suốt đời.' },
+    ],
+    approaches: [
+      {
+        id: 't2db-mixed',
+        titleVi: 'Hướng chuẩn: Thảo luận 2 chiều & Ủng hộ lớp học chung đa trình độ',
+        stanceEn: 'Although ability grouping allows tailored instruction, I believe mixed-ability classes are preferable because they avoid stigma and foster peer learning.',
+        stanceVi: 'Dù tách lớp giúp giảng đúng tốc độ, tôi tin lớp học chung tốt hơn vì tránh tâm lý tự ti và thúc đẩy bạn bè hỗ trợ nhau.',
+        introVi: 'Nêu tranh luận về phân lớp theo năng lực hay học chung. Bày tỏ quan điểm cá nhân nghiêng về học chung kết hợp hỗ trợ linh hoạt.',
+        body1: {
+          pointVi: 'Quan điểm 1: Lợi ích sư phạm của việc xếp lớp theo trình độ.',
+          explainChain: {
+            causeA: '(A) Học sinh có năng lực tương đồng tiếp thu cùng tốc độ.',
+            mechanismB: '(B) Giáo viên dễ thiết kế bài giảng nâng cao cho nhóm giỏi hoặc giảng chậm chắc cho nhóm yếu mà không bên nào bị kìm hãm.',
+            outcomeC: '(C) Hiệu quả truyền đạt kiến thức và điểm số thi cử có thể tăng nhanh hơn.',
+          },
+          exampleVi: 'Ví dụ: Trong lớp toán nâng cao, học sinh giải quyết bài khó nhanh mà không phải chờ cả lớp.',
+          linkVi: 'Vì vậy, phân lớp theo năng lực có điểm hợp lý về mặt tốc độ dạy.',
+        },
+        body2: {
+          pointVi: 'Quan điểm 2 & Ý kiến cá nhân: Lớp học đa trình độ bảo vệ tâm lý và rèn kỹ năng xã hội.',
+          explainChain: {
+            causeA: '(A) Việc bị gắn nhãn vào lớp yếu khiến trẻ cảm thấy tự ti và mất động lực.',
+            mechanismB: '(B) Ngược lại, trong lớp học chung, học sinh khá giúp đỡ bạn qua hoạt động nhóm và rèn sự tôn trọng lẫn nhau.',
+            outcomeC: '(C) Tạo môi trường hòa nhập, củng cố tự tin và tinh thần hợp tác thực tế.',
+          },
+          exampleVi: 'Ví dụ: Khi làm dự án nhóm chung, học sinh yếu tiến bộ nhờ bạn giải thích lại bài bằng ngôn ngữ gần gũi.',
+          linkVi: 'Bởi thế, tôi tin học chung đa trình độ mang lại giá trị giáo dục toàn diện hơn.',
+        },
+        conclusionVi: 'Tóm lại, dù tách lớp thuận tiện cho tốc độ giảng, lớp học chung vẫn vượt trội nhờ bảo vệ tâm lý tự tin và tinh thần hợp tác.',
+        templateFrames: {
+          intro: 'Whether schools should group students by academic ability or teach mixed-ability classes remains widely debated. Although ability streaming simplifies lesson pacing, I believe studying together is far better for students’ confidence and social growth.',
+          body1: 'Supporters of grouping by ability highlight instructional efficiency. When pupils share similar speeds, teachers can [Mechanism B], helping gifted learners [Outcome C].',
+          body2: 'Nevertheless, mixed-ability classes protect emotional well-being and promote peer learning. Separating weaker students often makes them [Cause A], whereas collaborative classes allow peers to [Mechanism B], fostering [Outcome C].',
+          conclusion: 'In conclusion, while ability grouping aids exam pacing, inclusive classrooms nurture fairer opportunities and stronger social skills.',
+        },
+        bandTemplates: {
+          '6.0-6.5': {
+            intro: 'Whether schools should group students by academic ability or teach mixed-ability classes remains widely debated. Although ability streaming simplifies lesson pacing, I believe studying together is far better for students’ confidence and social growth.',
+            body1: 'Supporters of grouping by ability highlight instructional efficiency. When pupils share similar speeds, teachers can [Mechanism B], helping gifted learners [Outcome C].',
+            body2: 'Nevertheless, mixed-ability classes protect emotional well-being and promote peer learning. Separating weaker students often makes them [Cause A], whereas collaborative classes allow peers to [Mechanism B], fostering [Outcome C].',
+            conclusion: 'In conclusion, while ability grouping aids exam pacing, inclusive classrooms nurture fairer opportunities and stronger social skills.',
+          },
+          '7.0-7.5': {
+            intro: 'Educators hold diverging views on whether pupils ought to be streamed by academic aptitude or educated in mixed-ability cohorts. While selective grouping facilitates tailored instruction, I maintain that inclusive classrooms yield superior holistic outcomes.',
+            body1: 'Advocates of streaming rightly emphasize pedagogical pace. By clustering comparable learners, instructors [Mechanism B], thereby preventing [Outcome C].',
+            body2: 'Even so, segregating students risks entrenching stigma. Because lower-tier pupils frequently [Cause A], inclusive settings instead cultivate [Mechanism B], strengthening [Outcome C].',
+            conclusion: 'In conclusion, mixed-ability education remains preferable because it prioritizes mutual respect and psychological confidence over narrow test efficiency.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Việc trường học nên phân lớp theo năng lực học thuật hay cho học sinh học chung vẫn gây nhiều tranh luận. Dù tách lớp giúp dễ điều chỉnh tốc độ dạy, tôi tin học chung đa trình độ tốt hơn cho sự tự tin và phát triển xã hội.',
+          '02': 'Những người ủng hộ xếp lớp theo trình độ nhấn mạnh hiệu quả giảng dạy. Khi học sinh có tốc độ tương đồng, giáo viên có thể thiết kế bài học phù hợp từng nhóm mà không kìm hãm học sinh giỏi, giúp phát huy tiềm năng và nâng cao kết quả thi.',
+          '03': 'Tuy nhiên, lớp học đa trình độ bảo vệ tâm lý và thúc đẩy học hỏi lẫn nhau. Việc tách nhóm yếu dễ khiến trẻ cảm thấy tự ti và mất động lực, trong khi học chung giúp bạn bè hỗ trợ nhau qua thảo luận nhóm, nuôi dưỡng sự tôn trọng và tinh thần hợp tác.',
+          '04': 'Tóm lại, dù phân nhóm giúp thuận tiện tốc độ giảng, lớp học hòa nhập vẫn mang lại cơ hội công bằng và kỹ năng xã hội vững vàng hơn.',
+          '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh chuẩn Band 6.5, trình bày rõ hai luồng quan điểm và lập trường cá nhân.',
+        },
+      },
+    ],
+    independentPromptEn:
+      'Some people think schools should focus only on academic subjects, while others believe practical life skills are equally important. Discuss both views and give your opinion.',
+    independentPromptVi:
+      'Một số người cho rằng trường học chỉ nên tập trung vào môn học thuật, trong khi người khác tin kỹ năng sống cũng quan trọng tương đương. Thảo luận cả hai quan điểm và nêu ý kiến của bạn.',
+  },
+  {
+    id: 't2-adv-disadv',
+    bandTier: '6.0-6.5',
+    essayTypeKey: 'adv_disadv',
+    examSourceVi: 'Đề thi thật IELTS tại châu Âu / Canada (IELTS-Blog · 2024–2025)',
+    categoryVi: 'Du học & Hội nhập quốc tế',
+    questionTypeVi: 'Advantages Outweigh Disadvantages',
+    titleVi: 'Sinh viên quyết định ra nước ngoài học bậc đại học',
+    promptEn:
+      'Today, more and more students are deciding to move to a different country for higher studies. Do you think that the benefits of this outweigh the problems?',
+    promptVi:
+      'Ngày nay, ngày càng có nhiều sinh viên quyết định chuyển sang quốc gia khác để học đại học. Bạn nghĩ lợi ích của việc này có vượt trội hơn các vấn đề phát sinh không?',
+    keywords: ['students', 'different country', 'higher studies', 'benefits outweigh problems'],
+    pitfallsVi: [
+      'Chỉ liệt kê chung "học tiếng Anh tốt" mà không giải thích giá trị bằng cấp và tư duy toàn cầu.',
+      'Quên phân tích vấn đề sốc văn hóa và chi phí học phí đắt đỏ.',
+    ],
+    backgroundKnowledgeVi: {
+      title: 'Kiến thức nền: Du học đại học & Kinh nghiệm đa văn hóa',
+      summary:
+        'Sinh viên quốc tế tiếp cận chương trình đào tạo tiên tiến, mạng lưới bạn bè đa quốc gia và khả năng ngoại ngữ thành thạo. Dù phải đối mặt rào cản ngôn ngữ, sốc văn hóa và học phí cao, giá trị sự nghiệp lâu dài thường vượt trội.',
+      keyFacts: [
+        'Vấn đề (Problems): chi phí sinh hoạt – học phí cao, sốc văn hóa và nỗi cô đơn xa gia đình.',
+        'Lợi ích vượt trội: bằng cấp chuẩn quốc tế, thành thạo ngoại ngữ và khả năng thích ứng toàn cầu.',
+      ],
+    },
+    vocabList: [
+      { id: 't2av-1', stt: 1, term: 'higher education', ipa: '/ˌhaɪ.ər edʒ.ʊˈkeɪ.ʃən/', pos: 'n', meaningVi: 'giáo dục bậc đại học', exampleEn: 'Many young people pursue higher education abroad.', exampleVi: 'Nhiều bạn trẻ theo đuổi giáo dục đại học ở nước ngoài.' },
+      { id: 't2av-2', stt: 2, term: 'culture shock', ipa: '/ˈkʌl.tʃər ʃɒk/', pos: 'n', meaningVi: 'sốc văn hóa', exampleEn: 'Overseas students may experience mild culture shock initially.', exampleVi: 'Du học sinh ban đầu có thể trải qua sốc văn hóa nhẹ.' },
+      { id: 't2av-3', stt: 3, term: 'language barrier', ipa: '/ˈlæŋ.ɡwɪdʒ ˈbær.i.ər/', pos: 'n', meaningVi: 'rào cản ngôn ngữ', exampleEn: 'A language barrier makes early lectures harder to follow.', exampleVi: 'Rào cản ngôn ngữ khiến các bài giảng đầu khó theo dõi hơn.' },
+      { id: 't2av-4', stt: 4, term: 'tuition fees', ipa: '/tjuːˈɪʃ.ən fiːz/', pos: 'n', meaningVi: 'học phí', exampleEn: 'International tuition fees often burden middle-income parents.', exampleVi: 'Học phí quốc tế thường gây gánh nặng cho phụ huynh trung lưu.' },
+      { id: 't2av-5', stt: 5, term: 'global perspective', ipa: '/ˈɡləʊ.bəl pəˈspek.tɪv/', pos: 'n', meaningVi: 'góc nhìn toàn cầu', exampleEn: 'Living abroad builds a broader global perspective.', exampleVi: 'Sống ở nước ngoài giúp xây dựng góc nhìn toàn cầu rộng mở.' },
+      { id: 't2av-6', stt: 6, term: 'career prospects', ipa: '/kəˈrɪər ˈprɒs.pekts/', pos: 'n', meaningVi: 'triển vọng nghề nghiệp', exampleEn: 'Foreign degrees strongly boost graduates’ career prospects.', exampleVi: 'Bằng cấp quốc tế nâng cao mạnh mẽ triển vọng nghề nghiệp.' },
+      { id: 't2av-7', stt: 7, term: 'language proficiency', ipa: '/ˈlæŋ.ɡwɪdʒ prəˈfɪʃ.ən.si/', pos: 'n', meaningVi: 'sự thành thạo ngoại ngữ', exampleEn: 'Daily immersion accelerates real language proficiency.', exampleVi: 'Môi trường bản xứ đẩy nhanh sự thành thạo ngôn ngữ thực tế.' },
+      { id: 't2av-8', stt: 8, term: 'academic standards', ipa: '/ˌæk.əˈdem.ɪk ˈstæn.dədz/', pos: 'n', meaningVi: 'chuẩn mực học thuật', exampleEn: 'Leading universities maintain rigorous academic standards.', exampleVi: 'Các đại học hàng đầu duy trì chuẩn mực học thuật nghiêm ngặt.' },
+      { id: 't2av-9', stt: 9, term: 'adaptability', ipa: '/əˌdæp.təˈbɪl.ə.ti/', pos: 'n', meaningVi: 'khả năng thích ứng', exampleEn: 'Employers value graduates with proven cultural adaptability.', exampleVi: 'Nhà tuyển dụng đánh giá cao ứng viên có khả năng thích ứng.' },
+      { id: 't2av-10', stt: 10, term: 'financial sacrifice', ipa: '/faɪˈnæn.ʃəl ˈsæk.rɪ.faɪs/', pos: 'n', meaningVi: 'sự hy sinh tài chính', exampleEn: 'Studying overseas requires major financial sacrifice.', exampleVi: 'Du học đòi hỏi sự hy sinh tài chính đáng kể.' },
+      { id: 't2av-11', stt: 11, term: 'cultural immersion', ipa: '/ˈkʌl.tʃər.əl ɪˈmɜː.ʃən/', pos: 'n', meaningVi: 'hòa mình vào văn hóa', exampleEn: 'Cultural immersion fosters open-mindedness and empathy.', exampleVi: 'Hòa mình văn hóa nuôi dưỡng tư duy cởi mở và đồng cảm.' },
+      { id: 't2av-12', stt: 12, term: 'research facilities', ipa: '/rɪˈsɜːtʃ fəˈsɪl.ə.tiz/', pos: 'n', meaningVi: 'cơ sở vật chất nghiên cứu', exampleEn: 'Top campuses provide modern labs and research facilities.', exampleVi: 'Các trường lớn trang bị phòng thí nghiệm và cơ sở nghiên cứu hiện đại.' },
+      { id: 't2av-13', stt: 13, term: 'social isolation', ipa: '/ˈsəʊ.ʃəl ˌaɪ.səˈleɪ.ʃən/', pos: 'n', meaningVi: 'sự cô lập xã hội', exampleEn: 'Newcomers may face social isolation without local friends.', exampleVi: 'Người mới sang có thể gặp cô lập xã hội khi chưa có bạn bản xứ.' },
+      { id: 't2av-14', stt: 14, term: 'competitive edge', ipa: '/kəmˈpet.ɪ.tɪv edʒ/', pos: 'n', meaningVi: 'lợi thế cạnh tranh', exampleEn: 'Multilingualism gives job seekers a competitive edge.', exampleVi: 'Khả năng đa ngôn ngữ mang lại lợi thế cạnh tranh khi xin việc.' },
+      { id: 't2av-15', stt: 15, term: 'cross-cultural communication', ipa: '/krɒs ˈkʌl.tʃər.əl kəˌmjuː.nɪˈkeɪ.ʃən/', pos: 'n', meaningVi: 'giao tiếp liên văn hóa', exampleEn: 'Teamwork abroad strengthens cross-cultural communication.', exampleVi: 'Làm nhóm ở nước ngoài tăng cường giao tiếp liên văn hóa.' },
+      { id: 't2av-16', stt: 16, term: 'scholarship opportunities', ipa: '/ˈskɒl.ə.ʃɪp ˌɒp.əˈtjuː.nə.tiz/', pos: 'n', meaningVi: 'cơ hội học bổng', exampleEn: 'Scholarship opportunities help lower overseas study costs.', exampleVi: 'Các suất học bổng giúp giảm chi phí du học.' },
+      { id: 't2av-17', stt: 17, term: 'self-reliance', ipa: '/ˌself.rɪˈlaɪ.əns/', pos: 'n', meaningVi: 'tính tự chủ, tự lực', exampleEn: 'Overcoming foreign challenges builds deep self-reliance.', exampleVi: 'Vượt qua thử thách nơi xứ người rèn tính tự lực sâu sắc.' },
+      { id: 't2av-18', stt: 18, term: 'long-term investment', ipa: '/lɒŋ tɜːm ɪnˈvest.mənt/', pos: 'n', meaningVi: 'khoản đầu tư dài hạn', exampleEn: 'Overseas education acts as a valuable long-term investment.', exampleVi: 'Du học đóng vai trò khoản đầu tư dài hạn giá trị.' },
+      { id: 't2av-19', stt: 19, term: 'multinational companies', ipa: '/ˌmʌl.tiˈnæʃ.ən.əl ˈkʌm.pə.niz/', pos: 'n', meaningVi: 'các tập đoàn đa quốc gia', exampleEn: 'Multinational companies actively recruit international alumni.', exampleVi: 'Các tập đoàn đa quốc gia tích cực tuyển cựu du học sinh.' },
+      { id: 't2av-20', stt: 20, term: 'far outweigh', ipa: '/fɑːr ˌaʊtˈweɪ/', pos: 'phr', meaningVi: 'vượt trội hơn hẳn', exampleEn: 'Career and personal gains far outweigh initial difficulties.', exampleVi: 'Lợi ích sự nghiệp và bản thân vượt trội hơn hẳn khó khăn ban đầu.' },
+    ],
+    approaches: [
+      {
+        id: 't2av-benefits',
+        titleVi: 'Hướng chuẩn: Lợi ích vượt trội hơn vấn đề (Benefits Outweigh)',
+        stanceEn: 'Although studying abroad entails high tuition costs and culture shock, I believe the long-term career and personal benefits far outweigh these problems.',
+        stanceVi: 'Dù du học đòi hỏi học phí cao và có sốc văn hóa, tôi tin lợi ích sự nghiệp và trưởng thành dài hạn vượt trội hơn hẳn.',
+        introVi: 'Giới thiệu xu hướng sinh viên đi du học ngày càng phổ biến. Khẳng định rõ lợi ích vượt trội hơn vấn đề phát sinh.',
+        body1: {
+          pointVi: 'Đoạn 1 (Problems): Áp lực học phí cao, rào cản ngôn ngữ và sốc văn hóa.',
+          explainChain: {
+            causeA: '(A) Sinh viên quốc tế phải chi trả học phí và sinh hoạt phí đắt đỏ bằng ngoại tệ.',
+            mechanismB: '(B) Đồng thời, rào cản ngôn ngữ và khác biệt phong tục dễ gây sốc văn hóa hoặc cô đơn trong học kỳ đầu.',
+            outcomeC: '(C) Gây áp lực tài chính cho gia đình và căng thẳng tâm lý cho người học.',
+          },
+          exampleVi: 'Ví dụ: Nhiều sinh viên châu Á mất vài tháng đầu mới quen nhịp thảo luận nhanh trên lớp ở phương Tây.',
+          linkVi: 'Tuy nhiên, những trở ngại này thường giảm dần khi học sinh hòa nhập và săn học bổng.',
+        },
+        body2: {
+          pointVi: 'Đoạn 2 (Benefits): Chuẩn học thuật cao, ngoại ngữ thành thạo và lợi thế nghề nghiệp.',
+          explainChain: {
+            causeA: '(A) Du học sinh học tập trong phòng thí nghiệm hiện đại và sử dụng ngoại ngữ hằng ngày.',
+            mechanismB: '(B) Họ phát triển giao tiếp liên văn hóa, tính tự lập và bằng cấp được quốc tế công nhận.',
+            outcomeC: '(C) Tạo lợi thế cạnh tranh mạnh mẽ và triển vọng nghề nghiệp rộng mở tại các công ty đa quốc gia.',
+          },
+          exampleVi: 'Ví dụ: Sinh viên tốt nghiệp từ môi trường đa văn hóa thường thích nghi nhanh khi làm việc trong dự án toàn cầu.',
+          linkVi: 'Do đó, giá trị đầu tư dài hạn vượt xa khó khăn ngắn hạn.',
+        },
+        conclusionVi: 'Tóm lại, dù chi phí cao và rào cản ngôn ngữ đáng cân nhắc, lợi ích phát triển toàn diện từ việc du học vẫn vượt trội hơn.',
+        templateFrames: {
+          intro: 'An increasing number of students choose to pursue higher education in another country. While studying overseas involves high costs and cultural hurdles, I believe the long-term benefits far outweigh these problems.',
+          body1: 'On the one hand, moving abroad creates financial and emotional difficulties. Because [Cause A], students often face [Mechanism B], resulting in [Outcome C].',
+          body2: 'On the other hand, international study offers transformative academic and career advantages. Through [Cause A], learners gain [Mechanism B], which significantly improves [Outcome C].',
+          conclusion: 'In conclusion, although tuition fees and culture shock pose initial challenges, the global perspective and career edge gained abroad are far more valuable.',
+        },
+        bandTemplates: {
+          '6.0-6.5': {
+            intro: 'An increasing number of students choose to pursue higher education in another country. While studying overseas involves high costs and cultural hurdles, I believe the long-term benefits far outweigh these problems.',
+            body1: 'On the one hand, moving abroad creates financial and emotional difficulties. Because [Cause A], students often face [Mechanism B], resulting in [Outcome C].',
+            body2: 'On the other hand, international study offers transformative academic and career advantages. Through [Cause A], learners gain [Mechanism B], which significantly improves [Outcome C].',
+            conclusion: 'In conclusion, although tuition fees and culture shock pose initial challenges, the global perspective and career edge gained abroad are far more valuable.',
+          },
+          '7.0-7.5': {
+            intro: 'Cross-border higher education has grown steadily as young adults seek degrees overseas. Even though international tuition and cultural adjustment impose tangible burdens, I contend that the long-term dividends far outweigh these drawbacks.',
+            body1: 'Admittedly, studying in a foreign jurisdiction entails notable obstacles. Given that [Cause A], newcomers frequently endure [Mechanism B], culminating in [Outcome C].',
+            body2: 'Nevertheless, living abroad functions as a potent long-term investment. Immersed in [Cause A], undergraduates cultivate [Mechanism B], thereby securing [Outcome C].',
+            conclusion: 'In conclusion, temporary discomforts such as homesickness or language barriers are overshadowed by enhanced employability and cross-cultural resilience.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Ngày càng có nhiều sinh viên chọn theo đuổi giáo dục đại học ở nước ngoài. Dù việc du học đòi hỏi chi phí cao và gặp trở ngại văn hóa, tôi tin rằng lợi ích dài hạn vượt trội hơn hẳn những vấn đề này.',
+          '02': 'Một mặt, ra nước ngoài học tập tạo ra khó khăn tài chính và cảm xúc. Vì học phí quốc tế đắt đỏ và khác biệt phong tục, du học sinh thường đối mặt rào cản ngôn ngữ cùng sốc văn hóa, gây áp lực tâm lý ban đầu. Ví dụ, nhiều sinh viên cần vài tháng để bắt kịp thảo luận trên lớp.',
+          '03': 'Mặt khác, học tập quốc tế mang lại lợi thế lớn về học thuật và sự nghiệp. Nhờ cơ sở nghiên cứu hiện đại và giao tiếp liên văn hóa hằng ngày, sinh viên rèn tính tự lập và nâng cao triển vọng nghề nghiệp tại các tập đoàn đa quốc gia.',
+          '04': 'Tóm lại, dù học phí và sốc văn hóa là thử thách lúc đầu, góc nhìn toàn cầu và lợi thế cạnh tranh khi du học giá trị hơn rất nhiều.',
+          '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh chuẩn Band 6.5, làm rõ bên lợi ích nặng hơn bên bất lợi.',
+        },
+      },
+    ],
+    independentPromptEn:
+      'Nowadays, many professionals choose to work abroad for several years before returning home. Do the advantages outweigh the disadvantages?',
+    independentPromptVi:
+      'Ngày nay, nhiều người đi làm chọn sang nước ngoài làm việc vài năm rồi mới về nước. Lợi ích có vượt trội hơn bất lợi không?',
+  },
+  {
+    id: 't2-cause-sol',
+    bandTier: '6.0-6.5',
+    essayTypeKey: 'cause_solution',
+    examSourceVi: 'Đề thi thật IELTS · 15/11/2025 (OnThiIELTS)',
+    categoryVi: 'Môi trường & Quản lý rác thải',
+    questionTypeVi: 'Causes / Reasons & Solutions',
+    titleVi: 'Thiếu hoạt động tái chế rác thải (giấy, thủy tinh, lon kim loại)',
+    promptEn:
+      'In some countries, there is not enough recycling of waste materials (e.g. paper, glass, and cans). What are the reasons and solutions?',
+    promptVi:
+      'Ở một số quốc gia, việc tái chế các vật liệu phế thải (như giấy, thủy tinh và lon) chưa đủ hiệu quả. Nguyên nhân và giải pháp cho vấn đề này là gì?',
+    keywords: ['not enough recycling', 'waste materials', 'paper glass cans', 'reasons and solutions'],
+    pitfallsVi: [
+      'Chỉ đổ lỗi cho "ý thức người dân kém" mà bỏ qua nguyên nhân hạ tầng thu gom (thiếu thùng phân loại).',
+      'Đưa giải pháp chung chung không ăn khớp với nguyên nhân đã nêu.',
+    ],
+    backgroundKnowledgeVi: {
+      title: 'Kiến thức nền: Kinh tế tuần hoàn & Hệ thống phân loại rác tại nguồn',
+      summary:
+        'Tỷ lệ tái chế thấp thường bắt nguồn từ hai phía: thiếu thùng phân loại thuận tiện và quy định khuyến khích tài chính, cộng với thói quen vứt chung rác sinh hoạt. Giải pháp hiệu quả như mô hình hoàn tiền vỏ chai (deposit-return) ở Đức đã nâng tỷ lệ tái chế lên trên 90%.',
+      keyFacts: [
+        'Nguyên nhân 1: Thiếu hạ tầng thùng rác phân loại rõ ràng và xe thu gom riêng.',
+        'Nguyên nhân 2: Người dân thấy bất tiện khi rửa/phân loại và không có động lực kinh tế hoặc chế tài.',
+        'Giải pháp khớp: Lắp đặt trạm phân loại tiện lợi + áp dụng hoàn tiền vỏ lon/chai (deposit-refund) + phạt xả rác lẫn.',
+      ],
+    },
+    vocabList: [
+      { id: 't2cs-1', stt: 1, term: 'waste sorting', ipa: '/weɪst ˈsɔː.tɪŋ/', pos: 'n', meaningVi: 'việc phân loại rác thải', exampleEn: 'Proper waste sorting at home makes recycling factories efficient.', exampleVi: 'Phân loại rác đúng tại nhà giúp nhà máy tái chế hoạt động hiệu quả.' },
+      { id: 't2cs-2', stt: 2, term: 'recycling infrastructure', ipa: '/ˌriːˈsaɪ.klɪŋ ˈɪn.frəˌstrʌk.tʃər/', pos: 'n', meaningVi: 'hạ tầng tái chế', exampleEn: 'Many towns still lack convenient recycling infrastructure.', exampleVi: 'Nhiều thị trấn vẫn thiếu hạ tầng tái chế thuận tiện.' },
+      { id: 't2cs-3', stt: 3, term: 'financial incentives', ipa: '/faɪˈnæn.ʃəl ɪnˈsen.tɪvz/', pos: 'n', meaningVi: 'động lực / ưu đãi tài chính', exampleEn: 'Cash refunds act as effective financial incentives for consumers.', exampleVi: 'Tiền hoàn trả vỏ chai là động lực tài chính hiệu quả.' },
+      { id: 't2cs-4', stt: 4, term: 'collection bins', ipa: '/kəˈlek.ʃən bɪnz/', pos: 'n', meaningVi: 'thùng thu gom phân loại', exampleEn: 'Color-coded collection bins should be placed on every street.', exampleVi: 'Thùng phân loại theo màu nên được đặt ở mọi tuyến phố.' },
+      { id: 't2cs-5', stt: 5, term: 'recyclable materials', ipa: '/ˌriːˈsaɪ.klə.bəl məˈtɪə.ri.əlz/', pos: 'n', meaningVi: 'vật liệu có thể tái chế', exampleEn: 'Clean glass and aluminum cans are valuable recyclable materials.', exampleVi: 'Thủy tinh sạch và lon nhôm là vật liệu tái chế giá trị.' },
+      { id: 't2cs-6', stt: 6, term: 'public awareness', ipa: '/ˈpʌb.lɪk əˈweə.nəs/', pos: 'n', meaningVi: 'nhận thức cộng đồng', exampleEn: 'School campaigns help raise public awareness about sustainability.', exampleVi: 'Chiến dịch trường học giúp nâng cao nhận thức cộng đồng.' },
+      { id: 't2cs-7', stt: 7, term: 'household waste', ipa: '/ˈhaʊs.həʊld weɪst/', pos: 'n', meaningVi: 'rác thải sinh hoạt', exampleEn: 'Households throw recyclable paper into general household waste.', exampleVi: 'Các hộ gia đình vứt giấy tái chế lẫn vào rác sinh hoạt chung.' },
+      { id: 't2cs-8', stt: 8, term: 'strict penalties', ipa: '/strɪkt ˈpen.əl.tiz/', pos: 'n', meaningVi: 'hình phạt nghiêm khắc', exampleEn: 'Strict penalties discourage companies from dumping unsorted trash.', exampleVi: 'Chế tài nghiêm răn đe doanh nghiệp đổ rác chưa phân loại.' },
+      { id: 't2cs-9', stt: 9, term: 'processing plants', ipa: '/ˈprəʊ.ses.ɪŋ plɑːnts/', pos: 'n', meaningVi: 'nhà máy xử lý / tái chế', exampleEn: 'Local governments must fund modern recycling processing plants.', exampleVi: 'Chính quyền địa phương cần cấp vốn xây nhà máy xử lý hiện đại.' },
+      { id: 't2cs-10', stt: 10, term: 'inconvenience', ipa: '/ˌɪn.kənˈviː.ni.əns/', pos: 'n', meaningVi: 'sự bất tiện', exampleEn: 'Long walks to recycling drops create inconvenience for residents.', exampleVi: 'Đi bộ xa tới điểm thu gom gây bất tiện cho cư dân.' },
+      { id: 't2cs-11', stt: 11, term: 'contaminate', ipa: '/kənˈtæm.ɪ.neɪt/', pos: 'v', meaningVi: 'làm nhiễm bẩn / hỏng lô rác', exampleEn: 'Food leftovers contaminate cardboard and ruin recycling batches.', exampleVi: 'Thức ăn thừa làm bẩn bìa carton và hỏng cả lô tái chế.' },
+      { id: 't2cs-12', stt: 12, term: 'deposit-return scheme', ipa: '/dɪˈpɒz.ɪt rɪˈtɜːn skiːm/', pos: 'n', meaningVi: 'mô hình đặt cọc hoàn tiền vỏ chai', exampleEn: 'A deposit-return scheme dramatically raises bottle recovery rates.', exampleVi: 'Mô hình hoàn tiền vỏ chai tăng vọt tỷ lệ thu hồi.' },
+      { id: 't2cs-13', stt: 13, term: 'raw materials', ipa: '/rɔː məˈtɪə.ri.əlz/', pos: 'n', meaningVi: 'nguyên liệu thô', exampleEn: 'Recycling paper saves forests and costly raw materials.', exampleVi: 'Tái chế giấy bảo vệ rừng và tiết kiệm nguyên liệu thô.' },
+      { id: 't2cs-14', stt: 14, term: 'shortage of facilities', ipa: '/ˈʃɔː.tɪdʒ əv fəˈsɪl.ə.tiz/', pos: 'n', meaningVi: 'sự thiếu hụt cơ sở vật chất', exampleEn: 'Low participation stems from a shortage of facilities.', exampleVi: 'Tỷ lệ tham gia thấp bắt nguồn từ thiếu cơ sở vật chất.' },
+      { id: 't2cs-15', stt: 15, term: 'municipal authorities', ipa: '/mjuːˈnɪs.ɪ.pəl ɔːˈθɒr.ə.tiz/', pos: 'n', meaningVi: 'chính quyền thành phố / đô thị', exampleEn: 'Municipal authorities play a vital role in waste collection.', exampleVi: 'Chính quyền đô thị giữ vai trò thiết yếu trong thu gom rác.' },
+      { id: 't2cs-16', stt: 16, term: 'circular economy', ipa: '/ˈsɜː.kjə.lər ɪˈkɒn.ə.mi/', pos: 'n', meaningVi: 'kinh tế tuần hoàn', exampleEn: 'High recycling rates form the backbone of a circular economy.', exampleVi: 'Tỷ lệ tái chế cao là trụ cột của kinh tế tuần hoàn.' },
+      { id: 't2cs-17', stt: 17, term: 'outdated habits', ipa: '/ˌaʊtˈdeɪ.tɪd ˈhæb.ɪts/', pos: 'n', meaningVi: 'thói quen lạc hậu', exampleEn: 'Education helps communities change outdated waste habits.', exampleVi: 'Giáo dục giúp cộng đồng thay đổi thói quen xả rác lạc hậu.' },
+      { id: 't2cs-18', stt: 18, term: 'curbside pickup', ipa: '/ˈkɜːb.saɪd ˈpɪk.ʌp/', pos: 'n', meaningVi: 'thu gom rác tận cửa', exampleEn: 'Weekly curbside pickup makes sorting effortless for families.', exampleVi: 'Thu gom tận cửa hằng tuần giúp hộ gia đình phân loại dễ dàng.' },
+      { id: 't2cs-19', stt: 19, term: 'preserve resources', ipa: '/prɪˈzɜːv rɪˈzɔː.sɪz/', pos: 'phr', meaningVi: 'bảo tồn tài nguyên', exampleEn: 'Reusing aluminum helps preserve finite mineral resources.', exampleVi: 'Tái sử dụng nhôm giúp bảo tồn tài nguyên khoáng sản hữu hạn.' },
+      { id: 't2cs-20', stt: 20, term: 'tackle the shortfall', ipa: '/ˈtæk.əl ðə ˈʃɔːt.fɔːl/', pos: 'phr', meaningVi: 'giải quyết sự thiếu hụt', exampleEn: 'Combining convenience with rewards can tackle the shortfall.', exampleVi: 'Kết hợp sự tiện lợi và phần thưởng giúp giải quyết sự thiếu hụt.' },
+    ],
+    approaches: [
+      {
+        id: 't2cs-dual',
+        titleVi: 'Hướng chuẩn: 2 Nguyên nhân (Thiếu hạ tầng + Thiếu động lực) & 2 Giải pháp khớp trực tiếp',
+        stanceEn: 'Insufficient recycling stems mainly from inadequate collection infrastructure and weak public incentives, which governments can tackle via accessible bins and deposit-return schemes.',
+        stanceVi: 'Tái chế thấp chủ yếu do thiếu hạ tầng thu gom và thiếu động lực người dân; giải pháp là đặt thùng phân loại tiện lợi và áp dụng hoàn tiền vỏ chai.',
+        introVi: 'Paraphrase thực trạng nhiều nước tái chế giấy, thủy tinh và lon chưa đủ. Nêu rõ sẽ phân tích nguyên nhân và giải pháp tương ứng.',
+        body1: {
+          pointVi: 'Đoạn 1 (Reasons): Thiếu thùng phân loại tiện lợi và người dân thiếu thói quen/động lực tách rác.',
+          explainChain: {
+            causeA: '(A) Nhiều khu dân cư thiếu thùng phân loại riêng và lịch thu gom rác tái chế tận cửa.',
+            mechanismB: '(B) Người dân cảm thấy bất tiện khi phải tự rửa sạch và mang vỏ lon đi xa, trong khi không có thưởng hay phạt rõ ràng.',
+            outcomeC: '(C) Giấy và thủy tinh bị vứt chung vào rác sinh hoạt, làm nhiễm bẩn và chôn lấp lãng phí.',
+          },
+          exampleVi: 'Ví dụ: Khi chung cư chỉ có một ống xả rác chung, cư dân gần như không tách riêng chai thủy tinh.',
+          linkVi: 'Hai yếu tố hạ tầng và thói quen này trực tiếp kéo tụt tỷ lệ tái chế.',
+        },
+        body2: {
+          pointVi: 'Đoạn 2 (Solutions): Đầu tư thùng thu gom theo màu và triển khai hoàn tiền vỏ chai/lon.',
+          explainChain: {
+            causeA: '(A) Chính quyền đô thị lắp đặt thùng phân loại theo màu tại khu dân cư kèm xe thu gom riêng.',
+            mechanismB: '(B) Đồng thời áp dụng mô hình đặt cọc hoàn tiền (deposit-return) cho chai nhựa, thủy tinh và lon nhôm.',
+            outcomeC: '(C) Tạo cả sự thuận tiện lẫn động lực tài chính trực tiếp, giúp nâng cao tỷ lệ thu hồi vật liệu sạch.',
+          },
+          exampleVi: 'Ví dụ: Hệ thống máy nhận vỏ chai hoàn tiền tại siêu thị ở Đức giúp thu hồi phần lớn lon và chai bán ra.',
+          linkVi: 'Nhờ vậy, vấn đề thiếu hụt tái chế sẽ được cải thiện bền vững.',
+        },
+        conclusionVi: 'Tóm lại, đầu tư hạ tầng thu gom thuận tiện kết hợp ưu đãi hoàn tiền sẽ khắc phục triệt để tỷ lệ tái chế thấp.',
+        templateFrames: {
+          intro: 'Despite growing environmental awareness, many countries still fail to recycle sufficient quantities of paper, glass, and cans. This shortfall mainly stems from inadequate facilities and low citizen motivation, yet practical government interventions can resolve it.',
+          body1: 'Two primary reasons explain low recycling rates. First, a shortage of recycling infrastructure means residents [Mechanism B]. Furthermore, without clear rewards or guidance, households toss [Outcome C].',
+          body2: 'To tackle this problem, authorities must pair convenience with incentives. Municipal governments should [Cause A] to make sorting effortless, while introducing [Mechanism B] to encourage [Outcome C].',
+          conclusion: 'In conclusion, expanding collection bins and rewarding returns offer the clearest path toward sustainable recycling.',
+        },
+        bandTemplates: {
+          '6.0-6.5': {
+            intro: 'Despite growing environmental awareness, many countries still fail to recycle sufficient quantities of paper, glass, and cans. This shortfall mainly stems from inadequate facilities and low citizen motivation, yet practical government interventions can resolve it.',
+            body1: 'Two primary reasons explain low recycling rates. First, a shortage of recycling infrastructure means residents [Mechanism B]. Furthermore, without clear rewards or guidance, households toss [Outcome C].',
+            body2: 'To tackle this problem, authorities must pair convenience with incentives. Municipal governments should [Cause A] to make sorting effortless, while introducing [Mechanism B] to encourage [Outcome C].',
+            conclusion: 'In conclusion, expanding collection bins and rewarding returns offer the clearest path toward sustainable recycling.',
+          },
+          '7.0-7.5': {
+            intro: 'Although recycling is vital for resource conservation, recovery rates for paper, glass, and metal remain disappointingly low in numerous nations. This deficiency arises largely from fragmented infrastructure and behavioral inertia, both of which can be remedied through targeted municipal policies.',
+            body1: 'The root causes lie in practical friction and weak accountability. Because [Cause A], residents experience [Mechanism B], causing valuable materials to [Outcome C].',
+            body2: 'Resolving this deficit requires synchronized structural and financial measures. By deploying [Cause A] alongside a nationwide [Mechanism B], cities can steadily [Outcome C].',
+            conclusion: 'In conclusion, removing physical inconvenience and aligning economic incentives are indispensable to advancing a circular economy.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Dù nhận thức môi trường tăng lên, nhiều quốc gia vẫn chưa tái chế đủ lượng giấy, thủy tinh và lon kim loại. Sự thiếu hụt này chủ yếu do hạ tầng chưa đáp ứng và động lực người dân thấp, nhưng chính phủ có thể giải quyết bằng các biện pháp thiết thực.',
+          '02': 'Có hai nguyên nhân chính giải thích tỷ lệ tái chế thấp. Thứ nhất, thiếu hạ tầng thùng phân loại khiến cư dân thấy bất tiện và lúng túng. Thêm vào đó, khi thiếu hướng dẫn hay phần thưởng rõ ràng, hộ gia đình vứt vật liệu tái chế chung vào rác sinh hoạt làm nhiễm bẩn lô rác. Ví dụ, chung cư chỉ có một điểm bỏ rác khiến người dân ngại tách riêng chai thủy tinh.',
+          '03': 'Để khắc phục, chính quyền đô thị cần kết hợp sự thuận tiện với ưu đãi tài chính. Nhà nước nên đặt thùng phân loại theo màu kèm thu gom tận cửa, đồng thời áp dụng mô hình đặt cọc hoàn tiền vỏ chai để khuyến khích thu hồi vật liệu sạch. Ví dụ, máy hoàn tiền tại siêu thị giúp tăng mạnh tỷ lệ trả vỏ lon.',
+          '04': 'Tóm lại, mở rộng thùng thu gom và tạo động lực hoàn tiền là con đường hiệu quả nhất để thúc đẩy tái chế bền vững.',
+          '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh chuẩn Band 6.5, trình bày rõ nguyên nhân và giải pháp tương ứng.',
+        },
+      },
+    ],
+    independentPromptEn:
+      'Plastic packaging is used for most supermarket products, creating serious waste problems. Why is plastic packaging overused, and what solutions can be implemented?',
+    independentPromptVi:
+      'Bao bì nhựa được dùng cho hầu hết sản phẩm siêu thị, gây rác thải nghiêm trọng. Vì sao bao bì nhựa bị lạm dụng và giải pháp là gì?',
+  },
+];

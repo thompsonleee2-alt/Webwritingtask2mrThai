@@ -5,6 +5,7 @@ import fs from 'fs';
 import path from 'path';
 import { GoogleGenAI, Type } from '@google/genai';
 import type {
+  BandLevelRecord,
   IELTSTopic,
   LearnerProfile,
   QuickLearnerSummary,
@@ -14,10 +15,15 @@ import type {
   WritingStageId,
 } from './src/types.ts';
 import {
+  doesScoresMeetTargetPass,
+  evaluateAllTopicsBandMastery,
   getBandTierProfile,
   getMaxAllowedTargetBand,
+  getMinCriterionScoreForTarget,
+  getRequiredTopicsForLevel,
   normalizeIeltsBand,
 } from './src/utils/bandRules.ts';
+import { BUILTIN_TOPICS } from './src/data/topics.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
 const DATA_DIR = path.resolve(process.cwd(), 'data');
@@ -300,12 +306,58 @@ function buildFilledDemoLearner(createdAtOverride?: string): LearnerProfile {
     fullName: 'Nguyễn Minh Anh',
     email: 'minhanh.ielts@gmail.com',
     dob: '2004-05-14',
-    currentBand: 6.0,
+    currentBand: 6.5,
     targetBand: 7.5,
     isDemo: true,
     createdAt,
     lastActiveAt: now,
     activeTopicId: 'topic-ai-automation',
+    levelHistory: [
+      {
+        fromBand: 5.0,
+        toBand: 6.5,
+        tierKey: '6.0-6.5',
+        completedAt: new Date(Date.now() - 86400000 * 2).toISOString(),
+        stage08ScorePercent: 93,
+        completedTopics: [
+          {
+            topicId: 't2-pos-neg',
+            questionTypeVi: 'Positive or Negative Development (Opinion)',
+            titleVi: 'Thiết bị tiện lợi & Đồ ăn chế biến sẵn thay đổi thói quen',
+            examSourceVi: 'Đề thi thật IDP / British Council · 01/2025 (IELTS-Blog)',
+            achievedBand: 6.5,
+          },
+          {
+            topicId: 't2-agree-disagree',
+            questionTypeVi: 'Agree or Disagree (Opinion)',
+            titleVi: 'Tuần làm việc 4 ngày & Kỳ nghỉ cuối tuần 3 ngày',
+            examSourceVi: 'Đề thi thật IDP / British Council · 22/03/2025 (IELTS-Blog)',
+            achievedBand: 6.5,
+          },
+          {
+            topicId: 't2-discuss-both',
+            questionTypeVi: 'Discuss Both Views and Give Your Opinion',
+            titleVi: 'Phân lớp theo học lực hay Dạy chung mọi trình độ?',
+            examSourceVi: 'Đề thi thật IELTS · 08/2025 (HowToDoIELTS)',
+            achievedBand: 6.5,
+          },
+          {
+            topicId: 't2-adv-disadv',
+            questionTypeVi: 'Advantages Outweigh Disadvantages',
+            titleVi: 'Du học đại học ở nước ngoài thay vì học trong nước',
+            examSourceVi: 'Đề thi thật IDP / British Council · 15/11/2025 (IELTS-Blog)',
+            achievedBand: 6.5,
+          },
+          {
+            topicId: 't2-cause-sol',
+            questionTypeVi: 'Causes & Solutions',
+            titleVi: 'Tỷ lệ tái chế rác thải hộ gia đình còn thấp',
+            examSourceVi: 'Đề thi thật IELTS · 28/12/2024 (IELTS-Blog)',
+            achievedBand: 6.5,
+          },
+        ],
+      },
+    ],
     topicProgress: {
       'topic-ai-automation': {
         topicId: 'topic-ai-automation',
@@ -451,12 +503,535 @@ function buildFilledDemoLearner(createdAtOverride?: string): LearnerProfile {
           attempts: 1,
         },
       },
+      'topic-env-tax': (() => {
+        const envFlashcards: Record<string, 'mastered'> = {};
+        for (let i = 1; i <= 25; i++) {
+          envFlashcards[`env-v${i}`] = 'mastered';
+        }
+        const env01 =
+          'It is often argued that escalating fuel prices is the most effective remedy for environmental degradation. Although higher petrol costs discourage unnecessary private vehicle use, I disagree that this measure alone constitutes the optimal solution, as ecological threats demand a multifaceted strategy.';
+        const env02 =
+          'On the one hand, fuel surcharges act as an immediate financial deterrent that encourages drivers to curb carbon emissions. However, where viable public transit is absent, suburban workers still rely on personal cars for daily commuting. As a result, steep fuel taxes disproportionately burden low-income households without eliminating urban air pollution. For instance, factory employees outside metro networks must absorb rising petrol expenses every month.';
+        const env03 =
+          'On the other hand, lasting environmental recovery requires a multifaceted strategy targeting the root causes of ecological degradation. Instead of taxing motorists alone, governments should invest in reliable bus networks while providing subsidies to incentivize green innovation across power and manufacturing sectors. When clean alternatives become affordable, societies can transition away from fossil fuel dependency smoothly. For example, Nordic nations reduced transport emissions rapidly by pairing metro expansion with electric vehicle incentives.';
+        const env04 =
+          'In conclusion, while raising fuel taxes helps moderate discretionary driving, it cannot serve as a single policy measure; combining public transit upgrades with renewable energy investment offers far stronger long-term protection.';
+        const env05 = `${env01}\n\n${env02}\n\n${env03}\n\n${env04}`;
+        const env06 =
+          'Whether public funds should prioritize mass transit systems over constructing additional roads remains a central urban planning debate. I strongly agree that governments ought to invest heavily in public transportation rather than expanding highway networks.\n\n' +
+          'Admittedly, building wider roads may ease bottlenecks in sparsely populated regions in the short term. However, new highway capacity consistently induces additional private vehicle use, which eventually recreates severe congestion and elevates urban air pollution levels. Moreover, sprawling road construction consumes valuable green land and increases long-term maintenance expenses for municipalities. For instance, several car-centric metropolitan areas saw traffic delays return within five years of opening new ring roads.\n\n' +
+          'Conversely, funding viable public transit delivers sustainable mobility and environmental dividends. Modern metro lines and electric bus corridors move thousands of commuters per hour while consuming far less energy per passenger than individual automobiles. When reliable schedules and affordable fares make transit convenient, citizens willingly switch from private cars, thereby curbing carbon emissions and lowering household commuting costs. A clear illustration is Tokyo, where dense rail networks enable millions of residents to commute efficiently with minimal traffic gridlock.\n\n' +
+          'In conclusion, expanding road networks merely postpones congestion, whereas sustained investment in public transportation provides an equitable, low-emission foundation for growing cities.';
+
+        const makeEnvEval = (
+          stageId: WritingStageId,
+          text: string,
+          scores: { tr: number; cc: number; lr: number; gra: number; overallBand: number },
+          summaryVi: string,
+          hoursAgo: number
+        ): StageEvaluation => ({
+          stageId,
+          submittedAt: t(hoursAgo),
+          learnerText: text,
+          wordCount: text.split(/\s+/).filter(Boolean).length,
+          scores,
+          passed: true,
+          peelLogicScore: {
+            pointClear: true,
+            abcChainScore: stageId === '06' ? 9 : 8,
+            exampleRelevant: true,
+            linkStrong: true,
+            logicCommentVi: 'Lập luận chặt chẽ theo chuỗi A → B → C, phản biện rõ từ khóa tuyệt đối "the best way".',
+          },
+          summaryVi,
+          criteriaFeedback: {
+            trVi: 'Giải quyết trọn vẹn yêu cầu đề bài Agree/Disagree với lập trường nhất quán.',
+            ccVi: 'Liên kết mượt mà giữa các câu và đoạn văn nhờ cấu trúc tương phản rõ nét.',
+            lrVi: 'Dùng tự nhiên các collocations chủ đề môi trường: viable public transit, disproportionately burden, multifaceted strategy.',
+            graVi: 'Câu phức kiểm soát tốt, đa dạng mệnh đề điều kiện và phân từ.',
+          },
+          errors: [
+            {
+              errorGroup: 'LR',
+              wrongQuote: 'must absorb rising petrol expenses every month',
+              explanationVi: 'Có thể nâng cấp thành "face a regressive fiscal burden" ở mức Band 8.0+.',
+              correctedBand75: 'are forced to absorb an escalating cost-of-living burden each month',
+              improvementPrincipleVi: 'Dùng danh từ học thuật chính xác hơn cho ngữ cảnh kinh tế hộ gia đình.',
+            },
+          ],
+          modelUpgradeEn: text,
+        });
+
+        const e1 = makeEnvEval('01', env01, { tr: 6.5, cc: 7.0, lr: 7.0, gra: 6.5, overallBand: 7.0 }, 'Mở bài phản biện trực diện cụm "the best way" và mở ra hướng chiến lược đa chiều.', 16);
+        const e2 = makeEnvEval('02', env02, { tr: 7.0, cc: 7.0, lr: 7.0, gra: 7.0, overallBand: 7.0 }, 'Thân bài 1 chỉ rõ giới hạn công bằng xã hội khi thiếu giao thông công cộng.', 13);
+        const e3 = makeEnvEval('03', env03, { tr: 7.0, cc: 7.0, lr: 7.5, gra: 7.0, overallBand: 7.0 }, 'Thân bài 2 phát triển giải pháp đa chiều với ví dụ Bắc Âu thuyết phục.', 9);
+        const e4 = makeEnvEval('04', env04, { tr: 7.0, cc: 7.0, lr: 7.5, gra: 7.0, overallBand: 7.0 }, 'Kết luận súc tích, khẳng định lại lập trường Partly Disagree.', 6);
+        const e5 = makeEnvEval('05', env05, { tr: 7.5, cc: 7.5, lr: 7.5, gra: 7.0, overallBand: 7.5 }, 'Bài ghép 4 đoạn hoàn chỉnh, mạch lập luận PEEL xuyên suốt.', 3.5);
+        const e6 = makeEnvEval('06', env06, { tr: 7.5, cc: 7.5, lr: 7.5, gra: 7.5, overallBand: 7.5 }, 'Bài tự viết độc lập về đầu tư giao thông công cộng đạt chuẩn Band 7.5 trên cả 4 tiêu chí.', 1.5);
+
+        return {
+          topicId: 'topic-env-tax',
+          selectedApproachId: 'env-partly-disagree',
+          stage00ACompleted: true,
+          stage00B: {
+            copiedToNotebook: true,
+            flashcardStatus: envFlashcards,
+            flashcardsCompleted: true,
+            quizPassed100: true,
+            unmasteredIds: [],
+            quizAttempts: 1,
+          },
+          unlockedStage: '08',
+          drafts: { '01': env01, '02': env02, '03': env03, '04': env04, '05': env05, '06': env06 },
+          stage06Brainstorm: {
+            intro: 'Bối cảnh: Tranh luận ưu tiên ngân sách cho giao thông công cộng hay đường bộ mới. Lập trường: Ủng hộ mạnh mẽ đầu tư giao thông công cộng.',
+            body1: '(P) Mở rộng đường không giải quyết tận gốc tắc đường. (A) Xây thêm làn đường → (B) Kích thích nhu cầu mua thêm xe cá nhân (induced demand) → (C) Tắc đường tái diễn & tăng khí thải. Ví dụ: Các đô thị xây đường vành đai vẫn kẹt xe sau 5 năm.',
+            body2: '(P) Giao thông công cộng tối ưu năng lực chở khách & giảm phát thải. (A) Tàu điện & xe buýt đúng giờ, giá hợp lý → (B) Người dân chuyển từ xe cá nhân sang tàu → (C) Giảm ùn tắc & chi phí đi lại. Ví dụ: Mạng lưới đường sắt Tokyo.',
+            conclusion: 'Tóm lại: Mở đường mới chỉ trì hoãn ùn tắc; đầu tư giao thông công cộng mới tạo nền tảng đô thị bền vững.',
+          },
+          evaluations: { '01': e1, '02': e2, '03': e3, '04': e4, '05': e5, '06': e6 },
+          evaluationHistory: [e1, e2, e3, e4, e5, e6],
+          stage07Report: {
+            generatedAt: t(1),
+            overallSummaryVi: 'Hoàn thành xuất sắc dạng bài Agree / Disagree đạt mục tiêu Band 7.5.',
+            strengthsVi: [
+              'Phản biện chính xác từ khóa "the best way" ngay từ Mở bài.',
+              'Vận dụng tốt các cụm học thuật chủ đề môi trường và giao thông đô thị.',
+            ],
+            nextPrioritiesVi: [
+              'Tăng cường cấu trúc danh hóa (nominalization) và câu điều kiện đảo ngữ cho mục tiêu Band 8.0+.',
+            ],
+            table1Errors: [
+              {
+                stt: 1,
+                stageLabel: 'Giai đoạn 02',
+                errorCategory: 'LR',
+                studentQuote: 'must absorb rising petrol expenses every month',
+                rootCauseVi: 'Diễn đạt rõ nghĩa nhưng có thể cô đọng hơn theo văn phong kinh tế học thuật.',
+              },
+            ],
+            table2Upgrades: [
+              {
+                stt: 1,
+                originalSentence: 'must absorb rising petrol expenses every month',
+                band75Sentence: 'face a regressive cost-of-living burden every month',
+                improvementPrincipleVi: 'Dùng thuật ngữ tài chính chính xác để tăng điểm Lexical Resource.',
+              },
+            ],
+          },
+          stage08Review: {
+            completedAt: t(0.4),
+            lastScorePercent: 95,
+            passed90: true,
+            attempts: 1,
+          },
+        };
+      })(),
+      'topic-edu-practical': (() => {
+        const eduFlashcards: Record<string, 'mastered'> = {};
+        for (let i = 1; i <= 25; i++) {
+          eduFlashcards[`edu-v${i}`] = 'mastered';
+        }
+        const edu01 =
+          'The primary mission of tertiary education remains a subject of debate, with some prioritizing theoretical knowledge and others advocating career-specific training. This essay examines both perspectives before arguing that universities should strike a delicate balance between the two missions.';
+        const edu02 =
+          'Advocates of pure academic rigor rightly emphasize the enduring value of foundational inquiry. Through theoretical study and independent research, undergraduates cultivate critical thinking faculties rather than relying on rote memorization. Because rapid technological change can render narrow technical skills obsolete within years, strong conceptual grounding fosters long-term intellectual adaptability. For example, computer science students who master core mathematics can easily learn emerging programming frameworks throughout their careers.';
+        const edu03 =
+          'Nevertheless, preparing students for concrete professions is equally indispensable in modern economies. Employers expect vocational readiness alongside academic degrees when hiring recent graduates. By integrating work-integrated learning and structured internships to bridge the gap between lecture halls and workplaces, universities equip graduates with transferable soft skills and enable a smooth transition into competitive job markets. For instance, engineering faculties that partner with technology firms achieve consistently higher graduate employment rates.';
+        const edu04 =
+          'In conclusion, while foundational scholarship builds lifelong intellectual resilience, embedding practical career preparation remains essential for graduate employability and societal progress.';
+        const edu05 = `${edu01}\n\n${edu02}\n\n${edu03}\n\n${edu04}`;
+        const edu06 =
+          'An increasing number of secondary school leavers take a gap year to gain work experience or travel prior to entering university. While delaying formal study carries minor financial and academic risks, I believe the maturity and clarity gained far outweigh these disadvantages.\n\n' +
+          'On the one hand, pausing education for twelve months can disrupt study momentum for some students. After earning regular wages or enjoying unstructured travel, young adults may find it difficult to readjust to strict reading schedules and examination pressures. Additionally, without careful budgeting, overseas travel can strain family finances or postpone entry into graduate professions by a year. For example, students who work solely in casual retail roles without saving often return to campus feeling fatigued rather than focused.\n\n' +
+          'On the other hand, purposeful gap-year experiences foster independence and sharper career direction. Managing living expenses or working alongside older colleagues builds self-reliance and practical communication skills that classrooms rarely replicate. Consequently, students enter degree programs with clearer academic motivation, reducing costly major changes and dropout rates. A clear illustration is that university admissions surveys frequently report stronger classroom engagement among entrants who completed structured volunteering or internships before matriculation.\n\n' +
+          'In conclusion, although a poorly planned break risks temporary study inertia, a structured gap year equips young people with resilience and clearer purpose that yield lasting academic benefits.';
+
+        const makeEduEval = (
+          stageId: WritingStageId,
+          text: string,
+          scores: { tr: number; cc: number; lr: number; gra: number; overallBand: number },
+          summaryVi: string,
+          hoursAgo: number
+        ): StageEvaluation => ({
+          stageId,
+          submittedAt: t(hoursAgo),
+          learnerText: text,
+          wordCount: text.split(/\s+/).filter(Boolean).length,
+          scores,
+          passed: true,
+          peelLogicScore: {
+            pointClear: true,
+            abcChainScore: 9,
+            exampleRelevant: true,
+            linkStrong: true,
+            logicCommentVi: 'Phân tích cân xứng cả 2 vế và đưa quan điểm tích hợp hài hòa theo đúng khung PEEL + A → B → C.',
+          },
+          summaryVi,
+          criteriaFeedback: {
+            trVi: 'Thảo luận sâu cả 2 quan điểm và thể hiện lập trường cân bằng xuyên suốt.',
+            ccVi: 'Phân đoạn rõ ràng, chuyển ý mượt giữa học thuật và thực tiễn.',
+            lrVi: 'Sử dụng nhuần nhuyễn các collocation C1: academic rigor, render narrow technical skills obsolete, work-integrated learning.',
+            graVi: 'Đa dạng cấu trúc câu phức và cụm phân từ chính xác.',
+          },
+          errors: [
+            {
+              errorGroup: 'GRA',
+              wrongQuote: 'students who work solely in casual retail roles without saving often return to campus feeling fatigued',
+              explanationVi: 'Câu đúng ngữ pháp và tự nhiên; có thể tinh gọn thêm bằng cụm phân từ hoặc đảo ngữ nhẹ để chạm Band 8.0.',
+              correctedBand75: 'those engaged solely in casual retail roles without clear savings goals frequently return to campus mentally fatigued',
+              improvementPrincipleVi: 'Dùng đại từ thay thế học thuật ("those + past participle") để tăng độ súc tích ở Band 8.0.',
+            },
+          ],
+          modelUpgradeEn: text,
+        });
+
+        const d1 = makeEduEval('01', edu01, { tr: 7.0, cc: 7.0, lr: 7.0, gra: 7.0, overallBand: 7.0 }, 'Mở bài Discuss Both Views giới thiệu tự nhiên hai luồng ý kiến và thesis cân bằng.', 15);
+        const d2 = makeEduEval('02', edu02, { tr: 7.0, cc: 7.0, lr: 7.5, gra: 7.0, overallBand: 7.0 }, 'Thân bài 1 lập luận sâu giá trị tư duy phản biện và khả năng thích ứng dài hạn.', 12);
+        const d3 = makeEduEval('03', edu03, { tr: 7.0, cc: 7.5, lr: 7.5, gra: 7.0, overallBand: 7.0 }, 'Thân bài 2 kết nối nhu cầu nhà tuyển dụng với mô hình thực tập doanh nghiệp.', 8);
+        const d4 = makeEduEval('04', edu04, { tr: 7.5, cc: 7.5, lr: 7.5, gra: 7.0, overallBand: 7.5 }, 'Kết luận cô đọng và nhất quán hoàn toàn với Mở bài.', 5);
+        const d5 = makeEduEval('05', edu05, { tr: 7.5, cc: 7.5, lr: 7.5, gra: 7.5, overallBand: 7.5 }, 'Bài ghép 4 đoạn đạt chuẩn Band 7.5 cân đối giữa hai quan điểm.', 3);
+        const d6 = makeEduEval('06', edu06, { tr: 7.5, cc: 7.5, lr: 7.5, gra: 7.5, overallBand: 7.5 }, 'Bài tự viết độc lập về Gap Year đạt trọn vẹn Band 7.5 trên cả 4 tiêu chí.', 1);
+
+        return {
+          topicId: 'topic-edu-practical',
+          selectedApproachId: 'edu-synthesis',
+          stage00ACompleted: true,
+          stage00B: {
+            copiedToNotebook: true,
+            flashcardStatus: eduFlashcards,
+            flashcardsCompleted: true,
+            quizPassed100: true,
+            unmasteredIds: [],
+            quizAttempts: 1,
+          },
+          unlockedStage: '08',
+          drafts: { '01': edu01, '02': edu02, '03': edu03, '04': edu04, '05': edu05, '06': edu06 },
+          stage06Brainstorm: {
+            intro: 'Bối cảnh: Học sinh nghỉ một năm (gap year) đi làm hoặc du lịch trước đại học. Lập trường: Lợi ích vượt trội nếu có kế hoạch rõ ràng.',
+            body1: '(P) Bất lợi về nhịp học & tài chính. (A) Tạm dừng học 12 tháng → (B) Khó bắt nhịp lại áp lực thi cử & tốn chi phí nếu không tiết kiệm → (C) Chậm tiến độ tốt nghiệp. Ví dụ: Làm việc thời vụ không định hướng dễ mệt mỏi.',
+            body2: '(P) Lợi ích về trưởng thành & định hướng ngành học. (A) Tự quản lý tài chính và giao tiếp môi trường thực tế → (B) Rèn tính tự lập & hiểu rõ đam mê → (C) Giảm tỷ lệ đổi ngành và bỏ học. Ví dụ: Khảo sát tuyển sinh đại học cho thấy nhóm từng tình nguyện học tập chủ động hơn.',
+            conclusion: 'Tóm lại: Dù có rủi ro chững nhịp ngắn hạn, một năm gap year có định hướng giúp sinh viên chín chắn và học đại học hiệu quả hơn.',
+          },
+          evaluations: { '01': d1, '02': d2, '03': d3, '04': d4, '05': d5, '06': d6 },
+          evaluationHistory: [d1, d2, d3, d4, d5, d6],
+          stage07Report: {
+            generatedAt: t(0.8),
+            overallSummaryVi: 'Hoàn thành xuất sắc dạng bài Discuss Both Views & Give Your Opinion đạt Band 7.5.',
+            strengthsVi: [
+              'Phân tích cân xứng cả 2 quan điểm và giữ vững lập trường tổng hợp.',
+              'Vận dụng chuẩn xác chuỗi nhân–quả A → B → C ở bài tự viết độc lập.',
+            ],
+            nextPrioritiesVi: [
+              'Bổ sung cấu trúc đại từ phân từ và liên kết liên ngành để hướng tới Band 8.0.',
+            ],
+            table1Errors: [
+              {
+                stt: 1,
+                stageLabel: 'Giai đoạn 06',
+                errorCategory: 'GRA',
+                studentQuote: 'students who work solely in casual retail roles without saving',
+                rootCauseVi: 'Cấu trúc đúng nhưng có thể tinh gọn thành cụm rút gọn học thuật.',
+              },
+            ],
+            table2Upgrades: [
+              {
+                stt: 1,
+                originalSentence: 'students who work solely in casual retail roles without saving',
+                band75Sentence: 'those engaged solely in casual retail roles without clear savings goals',
+                improvementPrincipleVi: 'Dùng "those + V-ed/V-ing" để tránh lặp danh từ và nâng điểm GRA.',
+              },
+            ],
+          },
+        stage08Review: {
+          completedAt: t(0.3),
+          lastScorePercent: 92,
+          passed90: true,
+          attempts: 1,
+        },
+      };
+    })(),
+    ...(() => {
+      const makeCompleteProgress = (cfg: {
+        topicId: string;
+        approachId: string;
+        vocabPrefix: string;
+        vocabCount: number;
+        band: number;
+        stage08Score: number;
+        promotedToBand?: number;
+        drafts: Record<'01' | '02' | '03' | '04' | '06', string>;
+        brainstorm: { intro: string; body1: string; body2: string; conclusion: string };
+        summaryNote: string;
+        hoursOffset: number;
+      }): TopicProgress => {
+        const fc: Record<string, 'mastered'> = {};
+        for (let i = 1; i <= cfg.vocabCount; i++) {
+          fc[`${cfg.vocabPrefix}-${i}`] = 'mastered';
+        }
+        const d05 = `${cfg.drafts['01']}\n\n${cfg.drafts['02']}\n\n${cfg.drafts['03']}\n\n${cfg.drafts['04']}`;
+        const mkEval = (st: WritingStageId, txt: string, b: number, h: number): StageEvaluation => ({
+          stageId: st,
+          submittedAt: t(h),
+          learnerText: txt,
+          wordCount: txt.split(/\s+/).filter(Boolean).length,
+          scores: { tr: b, cc: b, lr: b, gra: b, overallBand: b },
+          passed: true,
+          peelLogicScore: {
+            pointClear: true,
+            abcChainScore: b >= 7.5 ? 9 : 8,
+            exampleRelevant: true,
+            linkStrong: true,
+            logicCommentVi: `${cfg.summaryNote} — Chuỗi PEEL + A → B → C rõ ràng, bám sát yêu cầu đề.`,
+          },
+          summaryVi: `${cfg.summaryNote} (Giai đoạn ${st} đạt Band ${b.toFixed(1)}).`,
+          criteriaFeedback: {
+            trVi: 'Giải quyết trọn vẹn yêu cầu đề bài, giữ lập trường nhất quán.',
+            ccVi: 'Liên kết câu và phân đoạn mạch lạc theo logic nguyên nhân – hệ quả.',
+            lrVi: 'Vận dụng tự nhiên các collocation mục tiêu đúng bậc Band.',
+            graVi: 'Kiểm soát tốt ngữ pháp và đa dạng cấu trúc câu phù hợp Band mục tiêu.',
+          },
+          errors: [],
+          modelUpgradeEn: txt,
+        });
+        const earlyBand = Math.max(5.5, normalizeIeltsBand(cfg.band - 0.5));
+        const e1 = mkEval('01', cfg.drafts['01'], earlyBand, cfg.hoursOffset + 6);
+        const e2 = mkEval('02', cfg.drafts['02'], earlyBand, cfg.hoursOffset + 5);
+        const e3 = mkEval('03', cfg.drafts['03'], cfg.band, cfg.hoursOffset + 4);
+        const e4 = mkEval('04', cfg.drafts['04'], cfg.band, cfg.hoursOffset + 3);
+        const e5 = mkEval('05', d05, cfg.band, cfg.hoursOffset + 2);
+        const e6 = mkEval('06', cfg.drafts['06'], cfg.band, cfg.hoursOffset + 1);
+
+        return {
+          topicId: cfg.topicId,
+          selectedApproachId: cfg.approachId,
+          stage00ACompleted: true,
+          stage00B: {
+            copiedToNotebook: true,
+            flashcardStatus: fc,
+            flashcardsCompleted: true,
+            quizPassed100: true,
+            unmasteredIds: [],
+            quizAttempts: 1,
+          },
+          unlockedStage: '08',
+          drafts: {
+            '01': cfg.drafts['01'],
+            '02': cfg.drafts['02'],
+            '03': cfg.drafts['03'],
+            '04': cfg.drafts['04'],
+            '05': d05,
+            '06': cfg.drafts['06'],
+          },
+          stage06Brainstorm: cfg.brainstorm,
+          evaluations: { '01': e1, '02': e2, '03': e3, '04': e4, '05': e5, '06': e6 },
+          evaluationHistory: [e1, e2, e3, e4, e5, e6],
+          stage07Report: {
+            generatedAt: t(cfg.hoursOffset + 0.5),
+            overallSummaryVi: `${cfg.summaryNote} — Đã hoàn thành toàn bộ lộ trình 01 → 06 đạt Band ${cfg.band.toFixed(1)}.`,
+            strengthsVi: [
+              `Vận dụng tốt ${cfg.vocabCount} từ vựng & collocations trọng tâm theo Band ${cfg.band.toFixed(1)}.`,
+              'Giữ chắc khung PEEL và chuỗi nhân–quả A → B → C khi chuyển sang bài tự viết độc lập Giai đoạn 06.',
+            ],
+            nextPrioritiesVi: [
+              'Tiếp tục đa dạng hóa cấu trúc câu phức và collocation đặc thù ở bậc Band tiếp theo.',
+            ],
+            table1Errors: [],
+            table2Upgrades: [],
+          },
+          stage08Review: {
+            completedAt: t(cfg.hoursOffset),
+            lastScorePercent: cfg.stage08Score,
+            passed90: true,
+            attempts: 1,
+            decision: cfg.promotedToBand ? 'level_up' : undefined,
+            promotedToBand: cfg.promotedToBand,
+          },
+        };
+      };
+
+      const lvl2Hours = 48;
+      const lvl3ExtraHours = 4;
+
+      return {
+        // 5 Dạng Đề Đã Hoàn Thành Ở Level Trước (Band 5.0 → 6.5)
+        't2-pos-neg': makeCompleteProgress({
+          topicId: 't2-pos-neg',
+          approachId: 't2pn-negative',
+          vocabPrefix: 't2pn',
+          vocabCount: 20,
+          band: 6.5,
+          stage08Score: 93,
+          promotedToBand: 7.5,
+          hoursOffset: lvl2Hours + 10,
+          summaryNote: 'Hoàn thành dạng Positive/Negative (Level 5.0 → 6.5)',
+          drafts: {
+            '01': 'Modern labor-saving devices and processed foods have made daily tasks far more convenient than before. Although these tools free up personal time, I believe this shift is largely negative because it promotes physical inactivity and weakens culinary habits.',
+            '02': 'First, heavy reliance on automated appliances dramatically reduces everyday physical movement. When washing machines and food delivery replace manual chores, people burn fewer calories and sit for longer periods, increasing obesity and heart disease risks. For example, office employees who commute by car and order dinner online rarely reach daily activity goals.',
+            '03': 'Second, ready-made convenience foods erode traditional family cooking and balanced nutrition. Processed meals typically contain excessive sodium and sugar while containing few fresh vegetables, which harms long-term metabolic health and weakens family bonds around shared cooking. For instance, many urban households now heat packaged dinners separately instead of cooking together.',
+            '04': 'In conclusion, despite saving valuable time, overdependence on convenient devices and prepared foods brings negative health and social consequences overall.',
+            '06': 'Many shoppers today purchase new electronic devices as soon as minor upgrades appear rather than repairing older models. I believe this habit is predominantly negative because it accelerates electronic waste and places needless financial strain on households.\n\nFirst, frequent replacement creates mounting toxic waste that harms the environment. When functioning phones are discarded prematurely, landfills fill with heavy metals and plastics that leak into soil and groundwater. For instance, millions of smartphones are thrown away yearly simply because battery life declines slightly.\n\nSecond, chasing every new release encourages wasteful spending and weakens saving habits. Aggressive advertising persuades consumers to take installment loans for features they rarely use, leaving families with less money for education or emergencies. A common example is young workers upgrading laptops annually despite only using basic office software.\n\nIn conclusion, replacing functional electronics frequently is a harmful consumer trend that damages ecosystems and personal finances alike.',
+          },
+          brainstorm: {
+            intro: 'Bối cảnh: Người tiêu dùng thay thiết bị điện tử mới liên tục thay vì sửa chữa. Lập trường: Xu hướng tiêu cực vì tăng rác thải điện tử và áp lực tài chính.',
+            body1: '(P) Tăng rác thải độc hại. (A) Vứt thiết bị còn dùng được → (B) Kim loại nặng rò rỉ đất & nước → (C) Ô nhiễm môi trường lâu dài.',
+            body2: '(P) Lãng phí tài chính cá nhân. (A) Chạy theo quảng cáo nâng cấp nhỏ → (B) Mua trả góp không cần thiết → (C) Giảm tích lũy cho giáo dục & dự phòng.',
+            conclusion: 'Tóm lại: Thay mới quá nhanh gây hại cả môi trường lẫn ngân sách gia đình.',
+          },
+        }),
+        't2-agree-disagree': makeCompleteProgress({
+          topicId: 't2-agree-disagree',
+          approachId: 't2ad-partly',
+          vocabPrefix: 't2ad',
+          vocabCount: 20,
+          band: 6.5,
+          stage08Score: 93,
+          promotedToBand: 7.5,
+          hoursOffset: lvl2Hours + 8,
+          summaryNote: 'Hoàn thành dạng Agree/Disagree (Level 5.0 → 6.5)',
+          drafts: {
+            '01': 'Rapid technological progress has transformed modern workplaces and shortened standard working hours in many industries. While I agree that longer weekends can reduce stress and stimulate leisure spending, I believe a rigid two-day weekend may not suit every sector.',
+            '02': 'On the one hand, an extra day of rest clearly improves mental wellbeing and local economies. Employees who enjoy three days off recover from weekly exhaustion more effectively, return to work with sharper focus, and spend more time visiting restaurants or domestic attractions. For example, several trial programs in European offices reported lower burnout alongside steady output.',
+            '03': 'On the other hand, compressing full workloads into four days can raise pressure in essential services. Hospitals, logistics networks, and customer support teams operate continuously, so cutting individual shifts without hiring extra staff creates understaffing or heavier daily fatigue. For instance, retail stores often need weekend shifts to serve busy working families.',
+            '04': 'In conclusion, although a longer weekend boosts recovery and leisure industries, flexible scheduling works far better than applying one strict rule across all jobs.',
+            '06': 'Some employers argue that working from home should become a permanent option for all office staff. While remote arrangements improve personal flexibility, I partly disagree that every office role can stay completely remote without hurting collaboration.\n\nOn the one hand, permanent home-based work lowers commuting stress and saves operational costs. Eliminating daily travel gives staff extra hours for family life and focused work while companies spend less on large office buildings. For example, many software teams maintain strong coding speed while working remotely.\n\nOn the other hand, full-time remote schedules can weaken teamwork and slow training for new employees. Without face-to-face discussions, junior workers find it harder to ask quick questions and build trust with mentors, which can delay career growth. For instance, recent graduates often feel isolated during purely online onboarding.\n\nIn conclusion, although remote work offers clear lifestyle and cost gains, hybrid attendance remains more balanced than making every job fully remote.',
+          },
+          brainstorm: {
+            intro: 'Bối cảnh: Có ý kiến nên cho nhân viên văn phòng làm việc tại nhà vĩnh viễn. Lập trường: Đồng ý một phần — linh hoạt tốt nhưng không nên 100% ở nhà.',
+            body1: '(P) Giảm căng thẳng đi lại & chi phí. (A) Bỏ giờ kẹt xe → (B) Tập trung công việc sâu & tiết kiệm mặt bằng → (C) Nâng chất lượng sống.',
+            body2: '(P) Hạn chế đào tạo & gắn kết. (A) Thiếu tương tác trực tiếp → (B) Nhân sự mới khó hỏi nhanh cố vấn → (C) Chậm phát triển kỹ năng.',
+            conclusion: 'Tóm lại: Mô hình kết hợp (hybrid) cân bằng tốt hơn làm việc từ xa hoàn toàn.',
+          },
+        }),
+        't2-discuss-both': makeCompleteProgress({
+          topicId: 't2-discuss-both',
+          approachId: 't2db-mixed',
+          vocabPrefix: 't2db',
+          vocabCount: 20,
+          band: 6.5,
+          stage08Score: 93,
+          promotedToBand: 7.5,
+          hoursOffset: lvl2Hours + 6,
+          summaryNote: 'Hoàn thành dạng Discuss Both Views (Level 5.0 → 6.5)',
+          drafts: {
+            '01': 'Educators debate whether students should be grouped by academic ability or taught in mixed-ability classrooms. This essay discusses both viewpoints and argues that mixed classrooms paired with targeted extra support offer the fairest approach.',
+            '02': 'Supporters of ability streaming emphasize tailored teaching efficiency. When students with comparable learning speeds study together, teachers can adjust lesson pace appropriately so high achievers explore advanced tasks while struggling learners receive patient explanation without feeling rushed. For example, streamed mathematics classes often help top students prepare smoothly for competitions.',
+            '03': 'However, separating children by ability carries serious social and motivational drawbacks. Placing students in lower groups can damage self-confidence and lower expectations, whereas mixed classrooms allow peers to exchange ideas and develop empathy across diverse backgrounds. For instance, collaborative science projects often inspire quieter students when they work beside confident classmates.',
+            '04': 'In conclusion, while grouping by ability simplifies lesson pacing, keeping mixed-ability classes with flexible small-group tutoring supports both academic growth and social fairness.',
+            '06': 'Some people believe schools should teach practical life skills such as cooking and budgeting, while others contend class time belongs strictly to traditional academic subjects. Both approaches offer clear benefits, yet I believe schools should integrate core life skills alongside academic study.\n\nOn the one hand, prioritizing academic subjects builds analytical foundations required for higher education. Mastering mathematics, science, and literacy trains logical reasoning and opens pathways to university degrees and specialized careers. For example, strong reading comprehension helps students understand complex manuals and legal contracts later in life.\n\nOn the other hand, practical subjects equip teenagers for independent adulthood. Learning how to prepare nutritious meals and manage monthly budgets prevents avoidable debt and unhealthy eating habits after graduation. A clear example is high schools offering basic personal finance workshops that teach students how to avoid high-interest credit debt.\n\nIn conclusion, although academic study remains essential for intellectual growth, dedicating modest time to life skills prepares young people far better for real life.',
+          },
+          brainstorm: {
+            intro: 'Bối cảnh: Tranh luận trường học nên dạy kỹ năng sống hay chỉ dạy môn học thuật. Lập trường: Kết hợp cả hai hài hòa.',
+            body1: '(P) Môn học thuật tạo nền tảng đại học & tư duy logic. Ví dụ: Đọc hiểu tốt giúp xử lý tài liệu chuyên môn sau này.',
+            body2: '(P) Kỹ năng sống giúp tự lập sớm. (A) Biết nấu ăn & lập ngân sách → (B) Tránh nợ xấu & ăn uống thiếu lành mạnh → (C) Trưởng thành vững vàng.',
+            conclusion: 'Tóm lại: Học thuật là trụ cột nhưng cần lồng ghép kỹ năng sống thiết yếu.',
+          },
+        }),
+        't2-adv-disadv': makeCompleteProgress({
+          topicId: 't2-adv-disadv',
+          approachId: 't2av-benefits',
+          vocabPrefix: 't2av',
+          vocabCount: 20,
+          band: 6.5,
+          stage08Score: 93,
+          promotedToBand: 7.5,
+          hoursOffset: lvl2Hours + 4,
+          summaryNote: 'Hoàn thành dạng Advantages/Disadvantages (Level 5.0 → 6.5)',
+          drafts: {
+            '01': 'An increasing number of students choose to pursue university degrees abroad rather than studying at home. Although overseas study involves substantial tuition expenses and homesickness, I believe the long-term career and personal advantages clearly outweigh these drawbacks.',
+            '02': 'Admittedly, relocating to a foreign campus brings financial and emotional challenges. High living costs and international tuition fees can strain family savings, while language barriers may leave first-year students feeling isolated from familiar support networks. For instance, many newcomers initially hesitate to participate in class discussions until their academic English improves.',
+            '03': 'Nevertheless, studying overseas fosters independence and boosts global career prospects. Managing rent, part-time jobs, and multicultural teamwork teaches adaptability, while internationally recognized degrees attract competitive employers back home or abroad. For example, graduates fluent in a second language frequently secure faster promotions in multinational companies.',
+            '04': 'In conclusion, even though international education demands careful financial planning and emotional resilience, its lifelong personal and professional rewards are far greater.',
+            '06': 'Many young adults today move from rural hometowns to major cities in search of university places and employment. Although urban relocation increases living expenses and reduces family closeness, I think the economic and educational advantages outweigh these disadvantages.\n\nOn the one hand, living in big cities brings high rent and social pressure. Young workers often spend a large share of their salary on small apartments and long commutes while missing daily support from relatives during difficult periods.\n\nOn the other hand, metropolitan centers offer wider career networks and specialized training. Concentration of corporations, hospitals, and universities lets ambitious individuals gain faster work experience and higher salaries that help them support family members financially. For example, young engineers in major hubs gain hands-on exposure to modern projects within months of graduating.\n\nIn conclusion, despite higher living costs, moving to large cities provides superior career growth that outweighs temporary personal sacrifices.',
+          },
+          brainstorm: {
+            intro: 'Bối cảnh: Người trẻ rời quê lên thành phố lớn học và làm việc. Lập trường: Lợi ích nghề nghiệp vượt trội bất lợi chi phí.',
+            body1: '(P) Áp lực chi phí & xa gia đình. (A) Giá thuê nhà cao & kẹt xe → (B) Tiêu tốn thu nhập & thiếu chỗ dựa tinh thần hằng ngày.',
+            body2: '(P) Cơ hội thăng tiến & đào tạo. (A) Tập trung doanh nghiệp & đại học → (B) Học hỏi dự án lớn & thu nhập cao → (C) Tự chủ & phụ giúp gia đình.',
+            conclusion: 'Tóm lại: Cơ hội phát triển sự nghiệp ở đô thị lớn hơn rào cản ngắn hạn.',
+          },
+        }),
+        't2-cause-sol': makeCompleteProgress({
+          topicId: 't2-cause-sol',
+          approachId: 't2cs-dual',
+          vocabPrefix: 't2cs',
+          vocabCount: 20,
+          band: 6.5,
+          stage08Score: 93,
+          promotedToBand: 7.5,
+          hoursOffset: lvl2Hours + 2,
+          summaryNote: 'Hoàn thành dạng Causes & Solutions (Level 5.0 → 6.5)',
+          drafts: {
+            '01': 'Despite growing awareness of waste pollution, household recycling rates remain disappointingly low in many nations. This issue stems mainly from inconvenient collection facilities and weak public incentives, yet both barriers can be solved through better infrastructure and financial rewards.',
+            '02': 'Two key factors explain why few citizens recycle consistently. First, insufficient color-coded bins make waste sorting inconvenient in dense apartment blocks. In addition, without clear labeling or financial incentives, households toss recyclables into general trash, contaminating entire loads. For example, residents in buildings with only one shared chute rarely separate glass bottles from food waste.',
+            '03': 'To resolve this problem, municipal authorities should combine convenient collection with deposit-refund schemes. Providing color-coded bins with weekly curbside pickup simplifies sorting, while refunding small deposits when shoppers return clean bottles motivates consistent participation. For instance, reverse vending machines in European supermarkets significantly boosted plastic bottle recovery.',
+            '04': 'In conclusion, expanding neighborhood sorting bins alongside bottle-deposit rewards provides the clearest path toward higher household recycling rates.',
+            '06': 'Supermarkets rely heavily on plastic packaging for most everyday products, generating severe waste. This overuse occurs due to low packaging costs and consumer demand for convenience, and it can be addressed through material taxes and refill stations.\n\nPlastic dominates retail shelves mainly because it is cheap and extends shelf life. Manufacturers wrap single fruits and snacks in thin plastic to lower transport spoilage and attract busy shoppers seeking quick grab-and-go items.\n\nTo curb this trend, governments should tax single-use wrapping and require supermarkets to offer refill aisles. Raising fees on virgin plastic pushes brands toward biodegradable paper, while discounted refill containers encourage shoppers to reuse sturdy jars. For example, several grocery chains saw plastic bag use plunge after charging a small checkout fee.\n\nIn conclusion, plastic overuse stems from low costs and convenience, so taxing disposable films and promoting reusable containers offers practical relief.',
+          },
+          brainstorm: {
+            intro: 'Bối cảnh: Siêu thị dùng quá nhiều bao bì nhựa gây rác thải. Nguyên nhân: Rẻ & tiện lợi. Giải pháp: Đánh thuế bao bì & trạm chiết rót lại.',
+            body1: '(P) Chi phí thấp & tâm lý mua nhanh. (A) Nhựa nhẹ giúp giảm hư hỏng khi vận chuyển → (B) Doanh nghiệp đóng gói cả rau quả lẻ → (C) Rác thải tăng vọt.',
+            body2: '(P) Đánh thuế & khuyến khích dùng lại. (A) Thu phí nhựa dùng một lần + quầy refill giảm giá → (B) Người mua mang hộp tái sử dụng → (C) Giảm rác bao bì.',
+            conclusion: 'Tóm lại: Kết hợp chế tài thuế và thói quen mang hộp đựng sẽ giảm mạnh rác nhựa.',
+          },
+        }),
+
+        // 2 Dạng Bổ Sung Để Đủ 5/5 Dạng Ở Level Hiện Tại (Band 6.5 → 7.5)
+        't3-adv-disadv': makeCompleteProgress({
+          topicId: 't3-adv-disadv',
+          approachId: 't3av-disadvantages',
+          vocabPrefix: 't3av',
+          vocabCount: 25,
+          band: 7.5,
+          stage08Score: 94,
+          hoursOffset: lvl3ExtraHours + 2,
+          summaryNote: 'Hoàn thành dạng Advantages/Disadvantages (Level 6.5 → 7.5)',
+          drafts: {
+            '01': 'In many countries, private corporations increasingly operate hospitals and clinics for financial profit. Although private healthcare can shorten waiting lists for affluent patients, I contend that its drawbacks regarding unequal access and distorted medical priorities clearly outweigh these advantages.',
+            '02': 'Admittedly, private investment can upgrade medical equipment and reduce public hospital congestion. Profit-driven operators compete by renovating wards and scheduling rapid diagnostic scans, thereby relieving pressure on overloaded state clinics for patients who hold private insurance. For example, urban private clinics often offer same-day specialist consultations that public hospitals struggle to match.',
+            '03': 'Nevertheless, commercializing healthcare undermines universal equity and encourages overtreatment. Because maximizing shareholder returns requires prioritizing high-margin procedures over low-profit preventive care, low-income families face catastrophic medical bills or delayed emergency treatment. Furthermore, fee-for-service incentives can tempt providers to recommend unnecessary diagnostic tests. For instance, public health studies indicate higher rates of elective procedures in predominantly for-profit hospital networks.',
+            '04': 'In conclusion, while profit-oriented hospitals deliver faster convenience for wealthier citizens, the risks of two-tier inequality and profit-driven clinical decisions make this trend largely disadvantageous.',
+            '06': 'Governments across many nations are shifting greater responsibility for financing university education onto students through tuition fees rather than public grants. While cost-sharing can expand university capacity, I believe the long-term disadvantages of student debt and restricted social mobility outweigh these benefits.\n\nOn the one hand, charging tuition provides universities with independent revenue to upgrade laboratories and recruit skilled researchers without straining public budgets. Moreover, students who pay directly for courses may approach academic deadlines with greater seriousness.\n\nOn the other hand, heavy student debt deters talented youths from lower-income families from pursuing demanding degrees. Graduates burdened with decades of loan repayments often delay buying homes, starting families, or choosing essential yet modestly paid careers such as teaching and community medicine. For instance, shortages of rural primary teachers have worsened in countries where university tuition rose sharply.\n\nIn conclusion, although tuition fees relieve short-term state budgets, pricing young people out of higher education creates lasting social and workforce drawbacks.',
+          },
+          brainstorm: {
+            intro: 'Bối cảnh: Chính phủ chuyển gánh nặng học phí đại học sang sinh viên thay vì tài trợ công. Lập trường: Bất lợi về nợ sinh viên & bất bình đẳng vượt trội lợi ích ngân sách.',
+            body1: '(P) Lợi ích ngân sách & động lực học tập. (A) Thu học phí tăng nguồn thu độc lập → (B) Đại học nâng cấp phòng thí nghiệm giảm gánh nặng thuế.',
+            body2: '(P) Rào cản tiếp cận & lệch phân bổ nghề nghiệp. (A) Nợ học phí kéo dài nhiều năm → (B) Sinh viên nghèo e ngại ngành dài hạn hoặc tránh nghề thu nhập vừa như giáo viên/y tế cộng đồng → (C) Thiếu hụt nhân lực thiết yếu & giảm công bằng xã hội.',
+            conclusion: 'Tóm lại: Tiết kiệm ngân sách ngắn hạn không bù đắp được tổn thất cơ hội học tập lâu dài.',
+          },
+        }),
+        't3-cause-sol': makeCompleteProgress({
+          topicId: 't3-cause-sol',
+          approachId: 't3cs-enforcement-tech',
+          vocabPrefix: 't3cs',
+          vocabCount: 25,
+          band: 7.5,
+          stage08Score: 94,
+          hoursOffset: lvl3ExtraHours,
+          summaryNote: 'Hoàn thành dạng Causes & Solutions (Level 6.5 → 7.5)',
+          drafts: {
+            '01': 'Despite repeated public safety campaigns, reckless driving and traffic violations remain widespread on modern roads. This persistence stems from perceived impunity and aggressive time pressure, yet authorities can curb dangerous behavior through automated surveillance and graduated penalties.',
+            '02': 'Two interrelated factors explain why educational advertisements alone fail to reform unsafe motorists. First, drivers routinely gamble on low detection rates when police patrols are sparse, treating minor speeding as harmless unless immediate sanctions follow. Second, urban rush-hour congestion and rigid delivery quotas encourage impatient overtaking and distracted phone use. For example, couriers facing strict punctuality penalties frequently accelerate through amber lights.',
+            '03': 'Reversing this trend requires pairing certainty of punishment with better road design. Deploying AI-enabled speed and red-light cameras eliminates blind spots and issues automatic fines, while license demerit points and mandatory driver retraining deter repeat offenders before fatal collisions occur. For instance, metropolitan districts that installed average-speed cameras recorded steep drops in serious highway crashes within two years.',
+            '04': 'In conclusion, motorists ignore warnings when enforcement feels optional; combining automated camera monitoring with strict license-point sanctions offers the most reliable solution.',
+            '06': 'Overcrowding and rising housing costs in major metropolitan centers have become acute policy challenges worldwide. This trend arises mainly from uneven regional employment opportunities and speculative real estate demand, and can be mitigated through regional business incentives and expanded social housing.\n\nUrban overcrowding persists because high-paying industries, universities, and hospitals cluster heavily inside a few capital cities. Ambitious graduates migrate toward these hubs for career progression, driving intense competition for limited apartments while investors purchase spare units as speculative assets.\n\nTo ease this pressure, governments should pair regional decentralization with targeted housing supply. Offering tax incentives to firms relocating to secondary cities connected by high-speed rail distributes jobs more evenly, while zoning reforms and public affordable housing curb speculative price spikes. For example, European nations linking satellite towns with rapid commuter rail successfully eased downtown housing shortages.\n\nIn conclusion, urban congestion stems from job concentration and speculation, making regional investment and affordable housing expansion essential remedies.',
+          },
+          brainstorm: {
+            intro: 'Bối cảnh: Đô thị lớn quá tải dân số & giá nhà leo thang. Nguyên nhân: Tập trung việc làm & đầu cơ bất động sản. Giải pháp: Phân bổ việc làm về đô thị vệ tinh + nhà ở xã hội.',
+            body1: '(P) Tập trung cơ hội & đầu cơ. (A) Tập đoàn & trường lớn dồn vào vài đô thị → (B) Di dân ồ ạt + nhà đầu tư găm căn hộ → (C) Quá tải hạ tầng & đẩy giá thuê vượt thu nhập.',
+            body2: '(P) Giải pháp giãn dân & kiểm soát nguồn cung. (A) Ưu đãi thuế cho công ty đặt tại thành phố vệ tinh kết nối tàu nhanh + xây nhà ở xã hội → (B) Giảm áp lực cầu tại lõi đô thị → (C) Ổn định giá nhà & chất lượng sống.',
+            conclusion: 'Tóm lại: Kết hợp phát triển vùng vệ tinh với mở rộng nhà ở vừa túi tiền giúp giải tỏa áp lực đô thị bền vững.',
+          },
+        }),
+      };
+    })(),
     },
   };
 }
 
 function buildFreshLoginableLearner(): LearnerProfile {
   const now = new Date(Date.now() - 3600000 * 12).toISOString();
+  const initialTopic = getRequiredTopicsForLevel(BUILTIN_TOPICS, 6.5)[0] || BUILTIN_TOPICS[0];
   return {
     id: 'learner-sample-thao-vy',
     fullName: 'Lê Thảo Vy',
@@ -467,9 +1042,12 @@ function buildFreshLoginableLearner(): LearnerProfile {
     isDemo: false,
     createdAt: now,
     lastActiveAt: now,
-    activeTopicId: 'topic-ai-automation',
+    activeTopicId: initialTopic.id,
     topicProgress: {
-      'topic-ai-automation': createInitialTopicProgress('topic-ai-automation', 'approach-balanced'),
+      [initialTopic.id]: createInitialTopicProgress(
+        initialTopic.id,
+        initialTopic.approaches[0]?.id || ''
+      ),
     },
   };
 }
@@ -563,9 +1141,34 @@ function ensureDatabase(): StudioDatabase {
 
     let learners = rawLearners.map((l) => {
       if (l.id === 'learner-demo-minh-anh' || l.isDemo) {
-        const prog = l.topicProgress?.['topic-ai-automation'];
-        const evalCount = Object.keys(prog?.evaluations || {}).length;
-        if (evalCount < 6 || !prog?.stage07Report || !prog?.stage06Brainstorm) {
+        const progAi = l.topicProgress?.['topic-ai-automation'];
+        const progEnv = l.topicProgress?.['topic-env-tax'];
+        const progEdu = l.topicProgress?.['topic-edu-practical'];
+        const progT3Adv = l.topicProgress?.['t3-adv-disadv'];
+        const progT3Cs = l.topicProgress?.['t3-cause-sol'];
+        const progT2Pn = l.topicProgress?.['t2-pos-neg'];
+        const progT2Cs = l.topicProgress?.['t2-cause-sol'];
+        const isUnpromotedLegacyDemo =
+          normalizeIeltsBand(l.targetBand || 7.5) === 7.5 &&
+          normalizeIeltsBand(l.currentBand || 6.0) === 6.0 &&
+          (!l.levelHistory || l.levelHistory.length === 0);
+        const isBaseDemoBand =
+          normalizeIeltsBand(l.targetBand || 7.5) === 7.5 &&
+          normalizeIeltsBand(l.currentBand || 6.5) === 6.5;
+        if (
+          isUnpromotedLegacyDemo ||
+          (isBaseDemoBand &&
+            (Object.keys(progAi?.evaluations || {}).length < 6 ||
+              !progAi?.stage07Report ||
+              !progAi?.stage06Brainstorm ||
+              !progEnv?.evaluations?.['06'] ||
+              !progEdu?.evaluations?.['06'] ||
+              !progT3Adv?.evaluations?.['06'] ||
+              !progT3Cs?.evaluations?.['06'] ||
+              !progT2Pn?.evaluations?.['06'] ||
+              !progT2Cs?.evaluations?.['06'] ||
+              !l.levelHistory?.length))
+        ) {
           mutated = true;
           return buildFilledDemoLearner(l.createdAt);
         }
@@ -813,10 +1416,29 @@ async function startServer() {
 
     const existing = db.learners.find((l) => l.email.toLowerCase() === cleanEmail);
     if (existing) {
+      const existingCurrent = normalizeIeltsBand(existing.currentBand);
+      const existingTarget = normalizeIeltsBand(existing.targetBand);
+      const wantsHigherOrDifferentLevel =
+        cleanCurrentBand > existingCurrent ||
+        parsedTarget > existingTarget ||
+        getBandTierProfile(parsedTarget).tierKey !== getBandTierProfile(existingTarget).tierKey;
+
+      if (wantsHigherOrDifferentLevel) {
+        const requiredTopics = getRequiredTopicsForLevel(BUILTIN_TOPICS, existingTarget);
+        const mastery = evaluateAllTopicsBandMastery(existing, requiredTopics);
+        const hasPassedStage08 = Object.values(existing.topicProgress || {}).some(
+          (p) => Boolean(p?.stage08Review?.passed90)
+        );
+        if (!mastery.allTypesMetBand || !hasPassedStage08) {
+          res.status(400).json({
+            error: `Không thể chuyển level cho hồ sơ ${existing.email}: bạn mới đạt ${mastery.completedCount}/${mastery.totalCount} dạng bài ở mốc Band ${existingCurrent.toFixed(1)} → ${existingTarget.toFixed(1)}. Phải làm đủ các dạng và đạt yêu cầu mới được chuyển level (hãy chọn thẻ đăng nhập nhanh bên phải để học tiếp).`,
+          });
+          return;
+        }
+      }
+
       existing.fullName = cleanName;
       existing.dob = cleanDob;
-      existing.currentBand = cleanCurrentBand;
-      existing.targetBand = parsedTarget;
       existing.lastActiveAt = new Date().toISOString();
       saveDatabase(db);
       res.json({ learner: existing });
@@ -824,6 +1446,7 @@ async function startServer() {
     }
 
     const now = new Date().toISOString();
+    const firstTopic = getRequiredTopicsForLevel(BUILTIN_TOPICS, parsedTarget)[0] || BUILTIN_TOPICS[0];
     const newLearner: LearnerProfile = {
       id: `learner-${crypto.randomUUID().slice(0, 8)}`,
       fullName: cleanName,
@@ -834,9 +1457,12 @@ async function startServer() {
       isDemo: false,
       createdAt: now,
       lastActiveAt: now,
-      activeTopicId: 'topic-ai-automation',
+      activeTopicId: firstTopic.id,
       topicProgress: {
-        'topic-ai-automation': createInitialTopicProgress('topic-ai-automation', 'approach-balanced'),
+        [firstTopic.id]: createInitialTopicProgress(
+          firstTopic.id,
+          firstTopic.approaches[0]?.id || ''
+        ),
       },
     };
     db.learners.push(newLearner);
@@ -844,9 +1470,10 @@ async function startServer() {
     res.json({ learner: newLearner });
   });
 
-  // Demo profile loader (always returns the fully populated realistic Demo learner)
-  app.post('/api/learners/demo', (_req, res) => {
+  // Demo profile loader (always returns the fully populated realistic 2-level Demo learner)
+  app.post('/api/learners/demo', (req, res) => {
     const db = ensureDatabase();
+    const forceReset = Boolean((req.body as { reset?: boolean } | undefined)?.reset);
     let idx = db.learners.findIndex((l) => l.isDemo || l.id === 'learner-demo-minh-anh');
     if (idx < 0) {
       const seeded = buildFilledDemoLearner();
@@ -854,8 +1481,30 @@ async function startServer() {
       idx = 0;
     } else {
       const existing = db.learners[idx];
-      const prog = existing.topicProgress?.['topic-ai-automation'];
-      if (Object.keys(prog?.evaluations || {}).length < 6 || !prog?.stage07Report || !prog?.stage06Brainstorm) {
+      const progAi = existing.topicProgress?.['topic-ai-automation'];
+      const progEnv = existing.topicProgress?.['topic-env-tax'];
+      const progEdu = existing.topicProgress?.['topic-edu-practical'];
+      const progT3Adv = existing.topicProgress?.['t3-adv-disadv'];
+      const progT3Cs = existing.topicProgress?.['t3-cause-sol'];
+      const progT2Pn = existing.topicProgress?.['t2-pos-neg'];
+      const progT2Cs = existing.topicProgress?.['t2-cause-sol'];
+      const isBaseDemoBand =
+        normalizeIeltsBand(existing.targetBand || 7.5) === 7.5 &&
+        normalizeIeltsBand(existing.currentBand || 6.5) === 6.5;
+      if (
+        forceReset ||
+        (isBaseDemoBand &&
+          (Object.keys(progAi?.evaluations || {}).length < 6 ||
+            !progAi?.stage07Report ||
+            !progAi?.stage06Brainstorm ||
+            !progEnv?.evaluations?.['06'] ||
+            !progEdu?.evaluations?.['06'] ||
+            !progT3Adv?.evaluations?.['06'] ||
+            !progT3Cs?.evaluations?.['06'] ||
+            !progT2Pn?.evaluations?.['06'] ||
+            !progT2Cs?.evaluations?.['06'] ||
+            !existing.levelHistory?.length))
+      ) {
         db.learners[idx] = buildFilledDemoLearner(existing.createdAt);
       }
     }
@@ -925,6 +1574,30 @@ async function startServer() {
     }
 
     if (decision === 'level_up') {
+      const requiredTopics = getRequiredTopicsForLevel(BUILTIN_TOPICS, learner.targetBand);
+      const mastery = evaluateAllTopicsBandMastery(learner, requiredTopics);
+      if (!mastery.allTypesMetBand) {
+        const pendingDetails = mastery.items
+          .filter((item) => !item.metTargetBand)
+          .map(
+            (item) =>
+              `${item.questionTypeVi} (${item.missingRequirementsVi[0] || 'chưa đạt yêu cầu'})`
+          )
+          .join('; ');
+        res.status(400).json({
+          error: `Chưa thể chuyển level: Phải làm đủ ${mastery.totalCount}/${mastery.totalCount} dạng bài và đạt tối thiểu Band ${mastery.targetBand.toFixed(1)} (hiện đạt ${mastery.completedCount}/${mastery.totalCount}). Còn thiếu: ${pendingDetails}.`,
+        });
+        return;
+      }
+
+      const passedStage08 = Boolean(activeProg?.stage08Review?.passed90) || Number(scorePercent) > 90;
+      if (!passedStage08) {
+        res.status(400).json({
+          error: 'Cần đạt trên 90% ở bài kiểm tra tổng hợp Giai đoạn 08 trước khi mở khóa nâng Band.',
+        });
+        return;
+      }
+
       const achievedBand = Math.min(8.5, normalizeIeltsBand(learner.targetBand));
       const maxAllowed = getMaxAllowedTargetBand(achievedBand);
       const requestedTarget = normalizeIeltsBand(Number(newTargetBand) || Math.min(9.0, achievedBand + 0.5));
@@ -936,28 +1609,64 @@ async function startServer() {
         return;
       }
 
-      learner.currentBand = achievedBand;
-      learner.targetBand = requestedTarget;
+      const prevTierKey = getBandTierProfile(achievedBand).tierKey;
+      const nextTierKey = getBandTierProfile(requestedTarget).tierKey;
+      const nextLevelTopics = getRequiredTopicsForLevel(BUILTIN_TOPICS, requestedTarget);
+
+      const levelRecord: BandLevelRecord = {
+        fromBand: normalizeIeltsBand(learner.currentBand),
+        toBand: achievedBand,
+        tierKey: prevTierKey,
+        completedAt: new Date().toISOString(),
+        stage08ScorePercent:
+          Number(scorePercent) || activeProg?.stage08Review?.lastScorePercent || 94,
+        completedTopics: mastery.items.map((item) => ({
+          topicId: item.topicId,
+          questionTypeVi: item.questionTypeVi,
+          titleVi: item.titleVi,
+          examSourceVi: item.examSourceVi,
+          achievedBand: item.achievedBand ?? achievedBand,
+        })),
+      };
+      learner.levelHistory = [...(learner.levelHistory || []), levelRecord];
 
       if (activeProg) {
         activeProg.stage08Review = {
           completedAt: new Date().toISOString(),
-          lastScorePercent: Number(scorePercent) || activeProg.stage08Review?.lastScorePercent || 100,
+          lastScorePercent:
+            Number(scorePercent) || activeProg.stage08Review?.lastScorePercent || 94,
           passed90: true,
-          attempts: (activeProg.stage08Review?.attempts || 0) + 1,
+          attempts: Math.max(1, activeProg.stage08Review?.attempts || 1),
           decision: 'level_up',
           promotedToBand: requestedTarget,
         };
-        activeProg.unlockedStage = '00A';
-        activeProg.stage00ACompleted = false;
-        activeProg.stage00B = {
-          copiedToNotebook: false,
-          flashcardStatus: {},
-          flashcardsCompleted: false,
-          quizPassed100: false,
-          unmasteredIds: [],
-          quizAttempts: 0,
-        };
+      }
+
+      learner.currentBand = achievedBand;
+      learner.targetBand = requestedTarget;
+
+      if (prevTierKey === nextTierKey) {
+        // Same Band tier (e.g. 8.0 -> 8.5): reset this tier's 5 topics so learner practices to higher target
+        nextLevelTopics.forEach((tTopic) => {
+          learner.topicProgress[tTopic.id] = createInitialTopicProgress(
+            tTopic.id,
+            tTopic.approaches[0]?.id || ''
+          );
+        });
+      } else {
+        // Advanced to a higher Band tier with 5 fresh topics: preserve completed history & initialize new tier
+        nextLevelTopics.forEach((tTopic) => {
+          if (!learner.topicProgress[tTopic.id]) {
+            learner.topicProgress[tTopic.id] = createInitialTopicProgress(
+              tTopic.id,
+              tTopic.approaches[0]?.id || ''
+            );
+          }
+        });
+      }
+
+      if (nextLevelTopics[0]) {
+        learner.activeTopicId = nextLevelTopics[0].id;
       }
 
       learner.lastActiveAt = new Date().toISOString();
@@ -1093,6 +1802,7 @@ async function startServer() {
       const wordCount = cleanText.split(/\s+/).filter(Boolean).length;
       const normalizedTargetBand = normalizeIeltsBand(targetBand || 7.0);
       const tierProfile = getBandTierProfile(normalizedTargetBand);
+      const minCriterionPass = getMinCriterionScoreForTarget(normalizedTargetBand);
 
       const stageExpectation =
         stageId === '05'
@@ -1104,14 +1814,14 @@ async function startServer() {
       const systemInstruction = `You are a veteran IELTS Writing Task 2 Examiner and PEEL + Logical Thinking (A -> B -> C causal chain) Coach working in Lê Quốc Thái's Guided Studio.
 Evaluate the learner's English writing strictly against official IELTS Writing Task 2 band descriptors (TR, CC, LR, GRA) strictly on the official 0.5-band IELTS scale (4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5, 9.0 — NEVER return 6.9, 7.1, etc.).
 CRITICAL GRADING RULES:
-1. A learner ONLY passes if ALL FOUR criteria (TR, CC, LR, GRA) are strictly > 6.0 (meaning at least 6.5 on every single criterion).
+1. A learner ONLY passes this stage if ALL FOUR criteria (TR, CC, LR, GRA) reach at least ${minCriterionPass.toFixed(1)} (and Overall Band reaches at least ${normalizedTargetBand <= 6.0 ? normalizedTargetBand.toFixed(1) : '6.5'}).
 2. Calibrate Lexical Resource & Grammatical Range feedback to the learner's Target Band ${normalizedTargetBand.toFixed(1)} (${tierProfile.titleVi}):
    - Expected Lexis: ${tierProfile.lexicalNoteVi}
    - Expected Grammar: ${tierProfile.grammarNoteVi}
 3. Be fair, realistic, and encouraging, never rubber-stamping weak work:
-   - If there is Vietnamese text left untranslated, severe grammar breakdowns, off-topic claims, or missing PEEL A->B->C causal logic (jumping from A straight to C without explaining mechanism B), score the affected criterion <= 6.0.
-   - For Stage 05 or 06, if total length is far under 220 words, TR and CC must be <= 6.0.
-   - If the paragraph/essay is written in clear, natural academic English, follows the PEEL + A->B->C causal steps, uses target collocations appropriately, and has only minor slips, award 6.5 to 8.5 appropriately.
+   - If there is Vietnamese text left untranslated, severe grammar breakdowns, off-topic claims, or missing PEEL A->B->C causal logic (jumping from A straight to C without explaining mechanism B), score the affected criterion below ${minCriterionPass.toFixed(1)}.
+   - For Stage 05 or 06, if total length is far under 220 words, TR and CC must be below ${minCriterionPass.toFixed(1)}.
+   - If the paragraph/essay is written in clear, natural academic English, follows the PEEL + A->B->C causal steps, uses target collocations appropriately, and has only minor slips, award 5.0 to 8.5 appropriately calibrated to Target Band ${normalizedTargetBand.toFixed(1)}.
 4. Provide all coaching explanations, summary, error analyses, and improvement principles in natural, clear Vietnamese (keeping English examples/quotes in English).
 5. Extract 1 to 5 concrete errors or upgrade opportunities into the "errors" array with exact quotes from the learner's text, errorGroup ('TR' | 'CC' | 'LR' | 'GRA' | 'Logic A→B→C'), Band ${Math.max(7.5, normalizedTargetBand).toFixed(1)} corrected versions, and memorable improvement principles.`;
 
@@ -1217,7 +1927,7 @@ ${cleanText}
       const lr = roundToHalfBand(parsed.scores.lr);
       const gra = roundToHalfBand(parsed.scores.gra);
       const overallBand = roundToHalfBand((tr + cc + lr + gra) / 4);
-      const passed = tr > 6.0 && cc > 6.0 && lr > 6.0 && gra > 6.0;
+      const passed = doesScoresMeetTargetPass({ tr, cc, lr, gra, overallBand }, normalizedTargetBand);
 
       const normalizedErrors = (parsed.errors || []).map((err) => {
         const allowed = ['TR', 'CC', 'LR', 'GRA', 'Logic A→B→C'];

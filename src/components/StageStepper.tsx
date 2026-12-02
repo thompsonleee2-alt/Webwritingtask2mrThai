@@ -2,7 +2,8 @@ import React, { useMemo } from 'react';
 import { ArrowUturnLeftIcon } from './StageStepperIcons';
 import { Check, Lock, LogOut } from 'lucide-react';
 import type { LearnerProfile, StageEvaluation, StageId, TopicProgress } from '../types';
-import { normalizeIeltsBand } from '../utils/bandRules';
+import { BUILTIN_TOPICS } from '../data/topics';
+import { evaluateAllTopicsBandMastery, normalizeIeltsBand } from '../utils/bandRules';
 
 export const STAGE_SEQUENCE: { id: StageId; shortTitle: string; fullTitle: string }[] = [
   {
@@ -64,11 +65,14 @@ export const StageStepper: React.FC<StageStepperProps> = ({
             allEvals.reduce((acc, ev) => acc + ev.scores.overallBand, 0) / allEvals.length
           ).toFixed(1)
         : '—';
+    const mastery = evaluateAllTopicsBandMastery(learner, BUILTIN_TOPICS);
     return {
       completedStages,
       avgBand,
+      masteredTypes: mastery.completedCount,
+      totalTypes: mastery.totalCount,
     };
-  }, [learner.topicProgress, activeProgress.evaluations]);
+  }, [learner, activeProgress.evaluations]);
 
   const isViewingOlderStage = currentStage !== unlockedStage;
 
@@ -105,6 +109,19 @@ export const StageStepper: React.FC<StageStepperProps> = ({
               {stats.avgBand}
             </strong>{' '}
             <span className="ml-1 text-[11px] font-semibold text-slate-500">(Tham khảo)</span>
+          </span>
+
+          <span
+            className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-bold ${
+              stats.masteredTypes === stats.totalTypes
+                ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                : 'border-amber-200 bg-amber-50 text-amber-900'
+            }`}
+          >
+            Đạt Band:{' '}
+            <strong className="ml-1 font-mono tabular-nums">
+              {stats.masteredTypes}/{stats.totalTypes} dạng
+            </strong>
           </span>
         </div>
 

@@ -5,6 +5,7 @@ import {
   BookOpen,
   CheckCircle2,
   Loader2,
+  Lock,
   RotateCcw,
   ShieldAlert,
   Sparkles,
@@ -15,6 +16,7 @@ import type { IELTSTopic, LearnerProfile, Stage08ReviewResult, TopicApproach, Vo
 import { playCelebrateFanfare, playErrorTone, playSuccessChime, speakEnglish } from '../utils/audio';
 import { useActiveSpeech } from '../hooks/useActiveSpeech';
 import {
+  evaluateAllTopicsBandMastery,
   getAllowedTargetBands,
   getBandStepRuleDescription,
   getBandTierProfile,
@@ -23,6 +25,7 @@ import {
 interface Stage08ReviewChallengeProps {
   learner: LearnerProfile;
   topic: IELTSTopic;
+  allRequiredTopics: IELTSTopic[];
   approach: TopicApproach;
   reviewState?: Stage08ReviewResult;
   onSaveAttempt: (scorePercent: number, passed90: boolean) => void;
@@ -31,6 +34,7 @@ interface Stage08ReviewChallengeProps {
     newTargetBand?: number,
     scorePercent?: number
   ) => Promise<void>;
+  onSelectTopic: (topicId: string) => void;
   onGoBackPractice: () => void;
 }
 
@@ -128,10 +132,12 @@ function buildMixedChallenge(topic: IELTSTopic, approach: TopicApproach): Challe
 export const Stage08ReviewChallenge: React.FC<Stage08ReviewChallengeProps> = ({
   learner,
   topic,
+  allRequiredTopics,
   approach,
   reviewState,
   onSaveAttempt,
   onBandDecision,
+  onSelectTopic,
   onGoBackPractice,
 }) => {
   const [activeTab, setActiveTab] = useState<'review' | 'challenge'>('challenge');
@@ -151,10 +157,15 @@ export const Stage08ReviewChallenge: React.FC<Stage08ReviewChallengeProps> = ({
     messageVi: string;
     modelAnswerEn?: string;
   } | null>(null);
-  const [finished, setFinished] = useState(false);
+  const [finished, setFinished] = useState<boolean>(() => Boolean(reviewState?.passed90));
   const [savingDecision, setSavingDecision] = useState(false);
   const [decisionMessage, setDecisionMessage] = useState('');
   const activeSpeech = useActiveSpeech();
+
+  const mastery = useMemo(
+    () => evaluateAllTopicsBandMastery(learner, allRequiredTopics),
+    [learner, allRequiredTopics]
+  );
 
   const allowedNextBands = useMemo(
     () => (learner.targetBand < 9.0 ? getAllowedTargetBands(learner.targetBand) : []),
@@ -351,7 +362,7 @@ export const Stage08ReviewChallenge: React.FC<Stage08ReviewChallengeProps> = ({
               Ôn Tập Từ Vựng &amp; Dịch Ngẫu Nhiên Ý Tưởng Đã Học
             </h2>
             <p className="mt-1 text-sm font-medium text-slate-700">
-              Lộ trình hiện tại: <strong className="font-mono text-teal-800">Band {(learner.currentBand ?? 6.0).toFixed(1)} → {learner.targetBand.toFixed(1)}</strong> · Yêu cầu tổng điểm <strong>trên 90%</strong> để mở khóa quyền chọn lên Band tiếp theo.
+              Lộ trình hiện tại: <strong className="font-mono text-teal-800">Band {(learner.currentBand ?? 6.0).toFixed(1)} → {learner.targetBand.toFixed(1)}</strong> · Yêu cầu tổng điểm <strong>trên 90%</strong> và đạt <strong>Band {learner.targetBand.toFixed(1)} ở tất cả các dạng bài</strong> để mở khóa chọn Band tiếp theo.
             </p>
           </div>
 
@@ -380,6 +391,166 @@ export const Stage08ReviewChallenge: React.FC<Stage08ReviewChallengeProps> = ({
             </button>
           </div>
         </div>
+      </div>
+
+      {/* Multi-Type Band Mastery Gate */}
+      <div
+        className={`rounded-3xl border p-5 sm:p-6 shadow-xs ${
+          mastery.allTypesMetBand
+            ? 'border-emerald-300 bg-emerald-50/75'
+            : 'border-amber-300 bg-amber-50/85'
+        }`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2">
+              {mastery.allTypesMetBand ? (
+                <CheckCircle2 className="h-5 w-5 text-emerald-700 shrink-0" />
+              ) : (
+                <Lock className="h-5 w-5 text-amber-700 shrink-0" />
+              )}
+              <h3 className="text-base sm:text-lg font-extrabold text-slate-900">
+                Điều Kiện Mở Khóa Band Mới: Đạt Band {mastery.targetBand.toFixed(1)} Ở Tất Cả Các Dạng ({mastery.completedCount}/{mastery.totalCount})
+              </h3>
+            </div>
+            <p className="mt-1 text-sm font-medium text-slate-700">
+              {mastery.allTypesMetBand
+                ? `Xuất sắc! Bạn đã hoàn thành bài Tự viết độc lập (Giai đoạn 06) và đạt tối thiểu Band ${mastery.targetBand.toFixed(1)} ở toàn bộ ${mastery.totalCount} dạng bài.`
+                : `Lưu ý: Học viên phải hoàn thành Giai đoạn 06 và đạt tối thiểu Band ${mastery.targetBand.toFixed(1)} ở tất cả ${mastery.totalCount} dạng bài mới có thể lên level chọn Band mới.`}
+            </p>
+          </div>
+          <span
+            className={`rounded-full px-3.5 py-1 font-mono text-xs font-extrabold ${
+              mastery.allTypesMetBand
+                ? 'bg-emerald-100 text-emerald-900 border border-emerald-300'
+                : 'bg-amber-100 text-amber-900 border border-amber-300'
+            }`}
+          >
+            {mastery.completedCount}/{mastery.totalCount} Dạng Đạt Band
+          </span>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {mastery.items.map((item) => {
+            const isCurrent = item.topicId === topic.id;
+            return (
+              <div
+                key={item.topicId}
+                className={`flex flex-col justify-between rounded-2xl border p-4 transition ${
+                  item.metTargetBand
+                    ? 'border-emerald-200 bg-white/95'
+                    : 'border-amber-200 bg-white/95'
+                } ${isCurrent ? 'ring-2 ring-teal-500/40' : ''}`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wide text-violet-800">
+                      {item.questionTypeVi}
+                    </span>
+                    {item.metTargetBand ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 font-mono text-[11px] font-extrabold text-emerald-900">
+                        Band {item.achievedBand?.toFixed(1)} ✓
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 font-mono text-[11px] font-extrabold text-amber-900">
+                        {item.achievedBand !== null
+                          ? `Hiện ${item.achievedBand.toFixed(1)} / ${mastery.targetBand.toFixed(1)}`
+                          : `${item.completedStepsCount}/${item.totalStepsCount} bước`}
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1.5 text-sm font-bold text-slate-900">{item.titleVi}</p>
+                  {item.examSourceVi && (
+                    <p className="mt-1 text-[11px] font-semibold text-indigo-800">
+                      Nguồn đề: {item.examSourceVi}
+                    </p>
+                  )}
+                  {!item.metTargetBand && item.missingRequirementsVi.length > 0 && (
+                    <p className="mt-1.5 rounded-lg border border-amber-200 bg-amber-50/90 px-2.5 py-1 text-[11px] font-bold text-amber-950">
+                      Thiếu: {item.missingRequirementsVi[0]}
+                    </p>
+                  )}
+                </div>
+
+                {!item.metTargetBand ? (
+                  <button
+                    type="button"
+                    onClick={() => onSelectTopic(item.topicId)}
+                    className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-amber-700 cursor-pointer"
+                  >
+                    <span>Luyện dạng bài này</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => onSelectTopic(item.topicId)}
+                    className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-900 transition hover:bg-emerald-100 cursor-pointer"
+                  >
+                    <span>{isCurrent ? 'Đang xem dạng này' : 'Xem lại dạng bài này'}</span>
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {!mastery.allTypesMetBand && (
+          <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50/90 px-4 py-3 text-xs sm:text-sm font-bold text-rose-950">
+            <Lock className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" />
+            <span>
+              Chế độ chuyển level đang bị khóa: Học viên bắt buộc phải hoàn thành đủ {mastery.totalCount}/{mastery.totalCount} dạng bài (đủ cả Nền tảng 01 → 02 và Giai đoạn 01 → 06 đạt tối thiểu Band {mastery.targetBand.toFixed(1)}) mới được phép chuyển sang level cao hơn.
+            </span>
+          </div>
+        )}
+
+        {learner.levelHistory && learner.levelHistory.length > 0 && (
+          <div className="mt-5 rounded-2xl border border-teal-200 bg-white/95 p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-teal-900">
+                <TrendingUp className="h-4 w-4 text-teal-700" />
+                <span>Lịch sử các Level đã hoàn thành trọn vẹn (5/5 dạng) &amp; nâng bậc</span>
+              </div>
+            </div>
+            <div className="space-y-3">
+              {learner.levelHistory.map((rec, idx) => (
+                <div
+                  key={`${rec.tierKey}-${idx}`}
+                  className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5 space-y-2"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-800">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-2.5 py-1 font-mono text-white">
+                      Level Band {rec.fromBand.toFixed(1)} → {rec.toBand.toFixed(1)} ✓
+                    </span>
+                    <span>
+                      Đạt đủ {rec.completedTopics.length}/5 dạng bài · Điểm kiểm tra tổng hợp: {rec.stage08ScorePercent}%
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
+                    {rec.completedTopics.map((ct) => (
+                      <button
+                        key={ct.topicId}
+                        type="button"
+                        onClick={() => onSelectTopic(ct.topicId)}
+                        className="flex flex-col justify-between rounded-xl border border-emerald-200 bg-white p-2.5 text-left transition hover:border-emerald-400 hover:bg-emerald-50/70 cursor-pointer"
+                      >
+                        <span className="text-[10px] font-extrabold uppercase text-violet-800 line-clamp-1">
+                          {ct.questionTypeVi}
+                        </span>
+                        <span className="mt-0.5 text-xs font-bold text-slate-900 line-clamp-2">
+                          {ct.titleVi}
+                        </span>
+                        <span className="mt-1 font-mono text-[11px] font-extrabold text-emerald-800">
+                          Band {ct.achievedBand.toFixed(1)} ✓
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* TAB 1: Quick Vocabulary Review */}
@@ -798,11 +969,25 @@ export const Stage08ReviewChallenge: React.FC<Stage08ReviewChallengeProps> = ({
                   </div>
 
                   {/* Choice B: Level Up to Next Band */}
-                  <div className="flex flex-col justify-between rounded-3xl border border-violet-300 bg-gradient-to-br from-violet-50/80 to-[#FFFDF9] p-6">
+                  <div
+                    className={`flex flex-col justify-between rounded-3xl border p-6 ${
+                      mastery.allTypesMetBand
+                        ? 'border-violet-300 bg-gradient-to-br from-violet-50/80 to-[#FFFDF9]'
+                        : 'border-slate-200 bg-slate-50/90'
+                    }`}
+                  >
                     <div>
                       <span className="inline-flex items-center gap-1 rounded-full border border-violet-200 bg-white px-3 py-0.5 text-[10px] font-extrabold uppercase text-violet-900">
-                        <TrendingUp className="h-3 w-3" />
-                        <span>Lựa chọn 02 · Nâng Band</span>
+                        {mastery.allTypesMetBand ? (
+                          <TrendingUp className="h-3 w-3" />
+                        ) : (
+                          <Lock className="h-3 w-3 text-amber-700" />
+                        )}
+                        <span>
+                          {mastery.allTypesMetBand
+                            ? 'Lựa chọn 02 · Nâng Band'
+                            : `Lựa chọn 02 · Đang khóa (${mastery.completedCount}/${mastery.totalCount} dạng)`}
+                        </span>
                       </span>
                       <h4 className="mt-2.5 text-lg font-extrabold text-slate-900">
                         {learner.targetBand >= 9.0
@@ -810,7 +995,17 @@ export const Stage08ReviewChallenge: React.FC<Stage08ReviewChallengeProps> = ({
                           : 'Nâng cấp lên Band điểm tiếp theo'}
                       </h4>
 
-                      {learner.targetBand < 9.0 ? (
+                      {!mastery.allTypesMetBand ? (
+                        <div className="mt-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm font-medium leading-relaxed text-amber-950">
+                          Bạn cần hoàn thành bài Tự viết độc lập và đạt tối thiểu{' '}
+                          <strong>Band {mastery.targetBand.toFixed(1)}</strong> ở{' '}
+                          <strong>tất cả {mastery.totalCount} dạng bài</strong> (hiện đạt{' '}
+                          <strong>
+                            {mastery.completedCount}/{mastery.totalCount}
+                          </strong>
+                          ) thì mới có thể mở khóa chọn Band mới.
+                        </div>
+                      ) : learner.targetBand < 9.0 ? (
                         <>
                           <p className="mt-1.5 text-xs font-semibold text-slate-700">
                             {getBandStepRuleDescription(learner.targetBand)}
@@ -848,15 +1043,21 @@ export const Stage08ReviewChallenge: React.FC<Stage08ReviewChallengeProps> = ({
                     {learner.targetBand < 9.0 && (
                       <button
                         type="button"
-                        disabled={savingDecision}
+                        disabled={savingDecision || !mastery.allTypesMetBand}
                         onClick={() => handleDecision('level_up')}
-                        className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-violet-800 disabled:opacity-60 cursor-pointer"
+                        className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-violet-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 cursor-pointer"
                       >
-                        <Sparkles className="h-4 w-4" />
+                        {mastery.allTypesMetBand ? (
+                          <Sparkles className="h-4 w-4" />
+                        ) : (
+                          <Lock className="h-4 w-4" />
+                        )}
                         <span>
-                          {savingDecision
-                            ? 'Đang nâng cấp hồ sơ...'
-                            : `Nâng cấp lên Band ${selectedNextBand.toFixed(1)}`}
+                          {!mastery.allTypesMetBand
+                            ? `Hoàn thành đủ ${mastery.totalCount}/${mastery.totalCount} dạng để mở khóa`
+                            : savingDecision
+                              ? 'Đang nâng cấp hồ sơ...'
+                              : `Nâng cấp lên Band ${selectedNextBand.toFixed(1)}`}
                         </span>
                       </button>
                     )}

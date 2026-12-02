@@ -58,7 +58,7 @@ export const OwnerPortalModal: React.FC<OwnerPortalModalProps> = ({
               <span>Cổng Quản Trị Chính Chủ</span>
             </span>
             <h3 className="mt-2 text-xl font-extrabold text-slate-900">
-              Xác thực Giảng viên Lê Quốc Thái
+              Xác thực Giáo viên/người sở hữu Lê Quốc Thái
             </h3>
           </div>
           <button

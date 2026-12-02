@@ -165,6 +165,20 @@ const BAND_STARTERS: Record<
     concl2: string;
   }
 > = {
+  '4.5-5.5': {
+    intro1: 'Nowadays, [Chủ đề chính] is very common in [Bối cảnh].',
+    intro2: 'Although [Ý kiến trái chiều], I think that [Lập trường của bạn] because [Lý do chính].',
+    body1P: 'First, [Luận điểm thân bài 1] can cause problems for [Đối tượng].',
+    body1Explain: 'Because [Nguyên nhân A], [Chủ thể] often [Cơ chế B], and this leads to [Hệ quả C].',
+    body1Ex: 'For example, in [Bối cảnh thực tế], [Bằng chứng cụ thể].',
+    body1L: 'Therefore, [Chốt lại tác động ngắn gọn].',
+    body2P: 'Second, [Chủ đề] also gives clear benefits to [Xã hội / Người dân].',
+    body2Explain: 'When [Nguyên nhân A], [Chủ thể] can [Cơ chế B], so [Đối tượng] can get [Hệ quả C].',
+    body2Ex: 'For example, [Ví dụ thực tế đơn giản].',
+    body2L: 'As a result, [Chốt lại lợi ích chính].',
+    concl1: 'In conclusion, although [Nhượng bộ ngắn], I still think that [Khẳng định lại quan điểm].',
+    concl2: 'We should [Khuyến nghị hành động đơn giản] to make the situation better.',
+  },
   '6.0-6.5': {
     intro1: 'Nowadays, [Chủ đề chính] has become increasingly common in [Bối cảnh].',
     intro2: 'Although [Ý kiến trái chiều], I believe that [Lập trường của bạn] if [Điều kiện].',

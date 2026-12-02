@@ -1,4 +1,4 @@
-import type { BandTierKey, IELTSTopic } from '../types';
+import type { BandTierKey, IELTSTopic, LearnerProfile, WritingStageId } from '../types';
 
 export const IELTS_CURRENT_BANDS = [4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5] as const;
 export const IELTS_ALL_BANDS = [4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5, 9.0] as const;
@@ -61,21 +61,32 @@ export interface BandTierProfile {
 
 export function getBandTierProfile(targetBand: number): BandTierProfile {
   const band = normalizeIeltsBand(targetBand);
+  if (band <= 5.5) {
+    return {
+      tierKey: '4.5-5.5',
+      titleVi: 'Bậc 1 · Xây Nền Vững Chắc (Band 4.5 – 5.5)',
+      vocabCount: 20,
+      lexicalNoteVi:
+        '20 cụm từ & collocations thiết yếu dễ nhớ, diễn đạt đúng trọng tâm không sai ngữ nghĩa cơ bản (Lexical Resource 4.5–5.5).',
+      grammarNoteVi:
+        'Câu đơn chuẩn xác kết hợp câu ghép & câu phức nền tảng (Because / Although / When / If).',
+    };
+  }
   if (band <= 6.5) {
     return {
       tierKey: '6.0-6.5',
-      titleVi: 'Cấp độ Nền tảng Vững chắc (Band 6.0 – 6.5)',
+      titleVi: 'Bậc 2 · Phát Triển Học Thuật (Band 6.0 – 6.5)',
       vocabCount: 20,
       lexicalNoteVi:
-        '20 cụm từ & collocations học thuật rõ nghĩa, ứng dụng an toàn, tránh lặp từ cơ bản (Lexical Resource 6.0–6.5).',
+        '20 cụm từ & collocations học thuật B2–C1 rõ nghĩa, ứng dụng an toàn, tránh lặp từ (Lexical Resource 6.0–6.5).',
       grammarNoteVi:
-        'Khung câu ghép & câu phức cơ bản (Although / Because / If / Relative clauses) dễ kiểm soát lỗi.',
+        'Khung câu ghép & câu phức linh hoạt (Although / Because / Provided that / Relative clauses) kiểm soát lỗi chắc chắn.',
     };
   }
   if (band <= 7.5) {
     return {
       tierKey: '7.0-7.5',
-      titleVi: 'Cấp độ Học thuật Nâng cao (Band 7.0 – 7.5)',
+      titleVi: 'Bậc 3 · Học Thuật Nâng Cao (Band 7.0 – 7.5)',
       vocabCount: 25,
       lexicalNoteVi:
         '25 collocations C1 ít phổ biến, cụm giới từ & phrasal verbs học thuật chuẩn xác theo ngữ cảnh (Lexical Resource 7.0–7.5).',
@@ -85,13 +96,31 @@ export function getBandTierProfile(targetBand: number): BandTierProfile {
   }
   return {
     tierKey: '8.0-9.0',
-    titleVi: 'Cấp độ Chuyên sâu Tinh tế (Band 8.0 – 9.0)',
+    titleVi: 'Bậc 4 · Chuyên Sâu Tinh Tế (Band 8.0 – 9.0)',
     vocabCount: 30,
     lexicalNoteVi:
       '30 từ vựng & collocations C1–C2 tinh tế, danh hóa học thuật (nominalization) và diễn đạt sắc thái chuẩn tự nhiên (Lexical Resource 8.0+).',
     grammarNoteVi:
       'Cấu trúc phức tạp đa dạng: cụm phân từ rút gọn (By V-ing... thereby V-ing), đảo ngữ nhấn mạnh, câu điều kiện trộn & hedging tinh tế.',
   };
+}
+
+export function getRequiredTopicsForLevel(
+  allTopics: IELTSTopic[],
+  targetBand: number
+): IELTSTopic[] {
+  const tierKey = getBandTierProfile(targetBand).tierKey;
+  const matched = allTopics.filter((t) => !t.isCustom && t.bandTier === tierKey);
+  return matched.length > 0 ? matched : allTopics.filter((t) => !t.isCustom);
+}
+
+export function getTopicsVisibleForLearner(
+  allTopics: IELTSTopic[],
+  targetBand: number
+): IELTSTopic[] {
+  const required = getRequiredTopicsForLevel(allTopics, targetBand);
+  const custom = allTopics.filter((t) => Boolean(t.isCustom));
+  return [...required, ...custom];
 }
 
 export function getTopicForTargetBand(topic: IELTSTopic, targetBand: number): IELTSTopic {
@@ -102,7 +131,9 @@ export function getTopicForTargetBand(topic: IELTSTopic, targetBand: number): IE
   }));
 
   const adaptedApproaches = topic.approaches.map((app) => {
-    const tierFrames = app.bandTemplates?.[profile.tierKey];
+    const tierFrames =
+      app.bandTemplates?.[profile.tierKey] ||
+      (profile.tierKey === '4.5-5.5' ? app.bandTemplates?.['6.0-6.5'] : undefined);
     return {
       ...app,
       templateFrames: tierFrames || app.templateFrames,
@@ -113,5 +144,127 @@ export function getTopicForTargetBand(topic: IELTSTopic, targetBand: number): IE
     ...topic,
     vocabList: slicedVocab,
     approaches: adaptedApproaches,
+  };
+}
+
+const REQUIRED_WRITING_STAGES: WritingStageId[] = ['01', '02', '03', '04', '05', '06'];
+
+export function getMinCriterionScoreForTarget(targetBand: number): number {
+  const target = normalizeIeltsBand(targetBand);
+  if (target <= 5.5) {
+    return Math.max(4.5, target - 0.5);
+  }
+  if (target === 6.0) {
+    return 5.5;
+  }
+  return 6.5;
+}
+
+export function doesScoresMeetTargetPass(
+  scores: { tr: number; cc: number; lr: number; gra: number; overallBand: number },
+  targetBand: number
+): boolean {
+  const target = normalizeIeltsBand(targetBand);
+  const minCrit = getMinCriterionScoreForTarget(target);
+  const allCriteriaOk =
+    scores.tr >= minCrit &&
+    scores.cc >= minCrit &&
+    scores.lr >= minCrit &&
+    scores.gra >= minCrit;
+  if (target <= 6.0) {
+    return allCriteriaOk && normalizeIeltsBand(scores.overallBand) >= target;
+  }
+  return allCriteriaOk;
+}
+
+export interface TopicBandCheckItem {
+  topicId: string;
+  questionTypeVi: string;
+  titleVi: string;
+  examSourceVi?: string;
+  achievedBand: number | null;
+  passedStage06: boolean;
+  allStagesCompleted: boolean;
+  completedStepsCount: number;
+  totalStepsCount: number;
+  missingRequirementsVi: string[];
+  metTargetBand: boolean;
+}
+
+export interface AllTypesMasterySummary {
+  targetBand: number;
+  items: TopicBandCheckItem[];
+  completedCount: number;
+  totalCount: number;
+  allTypesMetBand: boolean;
+}
+
+export function evaluateAllTopicsBandMastery(
+  learner: LearnerProfile,
+  requiredTopics: IELTSTopic[]
+): AllTypesMasterySummary {
+  const targetBand = normalizeIeltsBand(learner.targetBand);
+  const levelTopics = getRequiredTopicsForLevel(requiredTopics, targetBand);
+
+  const items: TopicBandCheckItem[] = levelTopics.map((topic) => {
+    const prog = learner.topicProgress?.[topic.id];
+    const missing: string[] = [];
+    let completedSteps = 0;
+
+    const done00A = Boolean(prog?.stage00ACompleted);
+    if (done00A) completedSteps += 1;
+    else missing.push('Chưa hoàn thành Nền tảng 01 (PEEL)');
+
+    const done00B = Boolean(prog?.stage00B?.quizPassed100);
+    if (done00B) completedSteps += 1;
+    else missing.push('Chưa đạt 100% kiểm tra từ vựng (Nền tảng 02)');
+
+    const missingWriting: WritingStageId[] = [];
+    REQUIRED_WRITING_STAGES.forEach((st) => {
+      if (prog?.evaluations?.[st]?.passed) {
+        completedSteps += 1;
+      } else {
+        missingWriting.push(st);
+      }
+    });
+
+    if (missingWriting.length > 0) {
+      missing.push(`Chưa đạt các bước: ${missingWriting.join(', ')}`);
+    }
+
+    const eval06 = prog?.evaluations?.['06'];
+    const achievedBand = eval06 ? normalizeIeltsBand(eval06.scores.overallBand) : null;
+    const passedStage06 = Boolean(eval06?.passed);
+    const bandOk = Boolean(achievedBand !== null && achievedBand >= targetBand);
+
+    if (passedStage06 && achievedBand !== null && !bandOk) {
+      missing.push(`Bài tự viết 06 đạt ${achievedBand.toFixed(1)}, cần tối thiểu ${targetBand.toFixed(1)}`);
+    }
+
+    const allStagesCompleted = done00A && done00B && missingWriting.length === 0;
+    const metTargetBand = Boolean(allStagesCompleted && passedStage06 && bandOk);
+
+    return {
+      topicId: topic.id,
+      questionTypeVi: topic.questionTypeVi,
+      titleVi: topic.titleVi,
+      examSourceVi: topic.examSourceVi,
+      achievedBand,
+      passedStage06,
+      allStagesCompleted,
+      completedStepsCount: completedSteps,
+      totalStepsCount: 8,
+      missingRequirementsVi: missing,
+      metTargetBand,
+    };
+  });
+
+  const completedCount = items.filter((item) => item.metTargetBand).length;
+  return {
+    targetBand,
+    items,
+    completedCount,
+    totalCount: items.length,
+    allTypesMetBand: items.length > 0 && completedCount === items.length,
   };
 }

@@ -27,6 +27,7 @@ import {
   buildStage06StarterReference,
   buildStageIdeaFlow,
 } from '../utils/stageScaffolds';
+import { getMinCriterionScoreForTarget } from '../utils/bandRules';
 
 interface WritingStageProps {
   topic: IELTSTopic;
@@ -210,6 +211,7 @@ export const WritingStage: React.FC<WritingStageProps> = ({
   };
 
   const meta = STAGE_META[stageId];
+  const minCriterionScore = getMinCriterionScoreForTarget(targetBand);
   const activePromptEn = stageId === '06' ? topic.independentPromptEn : topic.promptEn;
   const activePromptVi = stageId === '06' ? topic.independentPromptVi : topic.promptVi;
 
@@ -812,19 +814,19 @@ export const WritingStage: React.FC<WritingStageProps> = ({
                 {evaluation.passed ? (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-100 px-3.5 py-1 text-xs font-extrabold uppercase text-emerald-900">
                     <CheckCircle2 className="h-4 w-4" />
-                    <span>Đạt chuẩn mở khóa (&gt; 6.0)</span>
+                    <span>Đạt chuẩn mở khóa (&ge; {minCriterionScore.toFixed(1)})</span>
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-300 bg-rose-100 px-3.5 py-1 text-xs font-extrabold uppercase text-rose-900">
                     <AlertCircle className="h-4 w-4" />
-                    <span>Cần chỉnh sửa (&le; 6.0)</span>
+                    <span>Cần chỉnh sửa (&lt; {minCriterionScore.toFixed(1)})</span>
                   </span>
                 )}
               </div>
               <h3 className="mt-2 text-xl font-extrabold text-slate-900">
                 {evaluation.passed
-                  ? 'Chúc mừng! Tất cả 4 tiêu chí đều vượt ngưỡng 6.0'
-                  : 'Chưa đạt điều kiện qua bước (Cần tất cả 4 tiêu chí > 6.0)'}
+                  ? `Chúc mừng! Tất cả 4 tiêu chí đều đạt chuẩn (>= ${minCriterionScore.toFixed(1)})`
+                  : `Chưa đạt điều kiện qua bước (Cần tất cả 4 tiêu chí >= ${minCriterionScore.toFixed(1)})`}
               </h3>
               <p className="mt-1 text-sm font-medium text-slate-600">
                 Điểm số trên chỉ mang tính tham khảo · {evaluation.wordCount} từ · Chấm theo chuẩn PEEL + A → B → C
@@ -861,7 +863,7 @@ export const WritingStage: React.FC<WritingStageProps> = ({
                 ['GRA · Grammatical Range', evaluation.scores.gra, evaluation.criteriaFeedback.graVi],
               ] as const
             ).map(([label, score, feedback]) => {
-              const ok = score > 6.0;
+              const ok = score >= minCriterionScore;
               return (
                 <div
                   key={label}
@@ -876,7 +878,7 @@ export const WritingStage: React.FC<WritingStageProps> = ({
                         ok ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'
                       }`}
                     >
-                      {score.toFixed(1)} {ok ? '✓' : '≤ 6.0'}
+                      {score.toFixed(1)} {ok ? '✓' : `< ${minCriterionScore.toFixed(1)}`}
                     </span>
                   </div>
                   <p className="mt-2.5 text-sm font-medium leading-relaxed text-slate-800">

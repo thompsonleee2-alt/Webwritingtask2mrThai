@@ -2,17 +2,19 @@ import React, { useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
+  Award,
   BookOpen,
+  Calendar,
   CheckCircle2,
   Plus,
   ShieldAlert,
   Sparkles,
   Volume2,
 } from 'lucide-react';
-import type { IELTSTopic, TopicApproach } from '../types';
+import type { BandLevelRecord, IELTSTopic, TopicApproach, TopicProgress } from '../types';
 import { speakEnglish } from '../utils/audio';
 import { useActiveSpeech } from '../hooks/useActiveSpeech';
-import { getBandTierProfile } from '../utils/bandRules';
+import { getBandTierProfile, normalizeIeltsBand } from '../utils/bandRules';
 
 const TEMPLATE_PANEL_META: {
   key: 'intro' | 'body1' | 'body2' | 'conclusion';
@@ -82,6 +84,8 @@ interface Stage00AProps {
   activeTopic: IELTSTopic;
   selectedApproach: TopicApproach;
   targetBand: number;
+  topicProgress?: Record<string, TopicProgress>;
+  levelHistory?: BandLevelRecord[];
   isCompleted: boolean;
   onSelectTopic: (topicId: string) => void;
   onSelectApproach: (approachId: string) => void;
@@ -94,6 +98,8 @@ export const Stage00A: React.FC<Stage00AProps> = ({
   activeTopic,
   selectedApproach,
   targetBand,
+  topicProgress,
+  levelHistory,
   isCompleted,
   onSelectTopic,
   onSelectApproach,
@@ -101,6 +107,9 @@ export const Stage00A: React.FC<Stage00AProps> = ({
   onGenerateCustomTopic,
 }) => {
   const tierProfile = getBandTierProfile(targetBand);
+  const normalizedTarget = normalizeIeltsBand(targetBand);
+  const isViewingArchivedTopic =
+    Boolean(activeTopic.bandTier) && activeTopic.bandTier !== tierProfile.tierKey;
   const [showCustomForm, setShowCustomForm] = useState(false);
   const [customPrompt, setCustomPrompt] = useState('');
   const [generating, setGenerating] = useState(false);
@@ -148,6 +157,11 @@ export const Stage00A: React.FC<Stage00AProps> = ({
               onChange={(e) => onSelectTopic(e.target.value)}
               className="max-w-[310px] rounded-2xl border border-teal-300 bg-teal-50/70 px-3.5 py-2.5 text-sm font-bold text-teal-950 outline-none focus:border-teal-600 cursor-pointer"
             >
+              {isViewingArchivedTopic && (
+                <option value={activeTopic.id}>
+                  [Đã hoàn thành] {activeTopic.titleVi} ({activeTopic.questionTypeVi})
+                </option>
+              )}
               {topics.map((topic) => (
                 <option key={topic.id} value={topic.id}>
                   {topic.titleVi} ({topic.questionTypeVi})
@@ -163,6 +177,128 @@ export const Stage00A: React.FC<Stage00AProps> = ({
               <Plus className="h-4 w-4" />
               <span>Nhập đề bài mới</span>
             </button>
+          </div>
+        </div>
+
+        {/* Level History Showcase (if learner has completed previous Band level) */}
+        {levelHistory && levelHistory.length > 0 && (
+          <div className="rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50/85 via-white to-teal-50/75 p-4 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-emerald-900">
+                <Award className="h-4 w-4 text-emerald-700" />
+                <span>Lịch sử Level đã hoàn thành đủ 5/5 dạng &amp; nâng cấp</span>
+              </div>
+              {isViewingArchivedTopic && topics[0] && (
+                <button
+                  type="button"
+                  onClick={() => onSelectTopic(topics[0].id)}
+                  className="inline-flex items-center gap-1 rounded-xl bg-teal-700 px-3 py-1 text-xs font-bold text-white hover:bg-teal-800 cursor-pointer"
+                >
+                  <span>Quay về Level hiện tại (Band {normalizedTarget.toFixed(1)})</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+            {levelHistory.map((rec, idx) => (
+              <div key={`${rec.tierKey}-${idx}`} className="space-y-2">
+                <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-800">
+                  <span className="rounded-lg bg-emerald-700 px-2.5 py-0.5 font-mono text-white">
+                    Band {rec.fromBand.toFixed(1)} → {rec.toBand.toFixed(1)} ✓
+                  </span>
+                  <span>
+                    Hoàn thành {rec.completedTopics.length}/5 dạng · Kiểm tra tổng hợp: {rec.stage08ScorePercent}%
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {rec.completedTopics.map((ct) => (
+                    <button
+                      key={ct.topicId}
+                      type="button"
+                      onClick={() => onSelectTopic(ct.topicId)}
+                      className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                        activeTopic.id === ct.topicId
+                          ? 'border-emerald-700 bg-emerald-700 text-white shadow-xs'
+                          : 'border-emerald-200 bg-white text-emerald-950 hover:bg-emerald-50'
+                      }`}
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                      <span>{ct.titleVi}</span>
+                      <span className="font-mono opacity-85">({ct.achievedBand.toFixed(1)})</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* 5 Essay-Type Grid for Current Band Level */}
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold uppercase tracking-wider text-teal-900">
+            <span>
+              Kho Đề {tierProfile.titleVi} · Chọn 1 trong {topics.length} dạng bài
+            </span>
+            <span className="text-[11px] font-bold normal-case text-slate-600">
+              Cần đạt Band {normalizedTarget.toFixed(1)} ở cả 5 dạng bài để mở khóa lên bậc cao hơn
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
+            {topics.map((topic, idx) => {
+              const prog = topicProgress?.[topic.id];
+              const eval06 = prog?.evaluations?.['06'];
+              const achieved = eval06 ? normalizeIeltsBand(eval06.scores.overallBand) : null;
+              const allStepsPassed = Boolean(
+                prog?.stage00ACompleted &&
+                  prog?.stage00B?.quizPassed100 &&
+                  (['01', '02', '03', '04', '05', '06'] as const).every(
+                    (st) => prog?.evaluations?.[st]?.passed
+                  )
+              );
+              const met = Boolean(
+                allStepsPassed && achieved !== null && achieved >= normalizedTarget
+              );
+              const isSelected = topic.id === activeTopic.id;
+
+              return (
+                <button
+                  key={topic.id}
+                  type="button"
+                  onClick={() => onSelectTopic(topic.id)}
+                  className={`flex flex-col justify-between rounded-2xl border p-3 text-left transition cursor-pointer ${
+                    isSelected
+                      ? 'border-teal-700 bg-teal-50/95 ring-2 ring-teal-500/25 shadow-xs'
+                      : met
+                        ? 'border-emerald-200 bg-emerald-50/50 hover:bg-emerald-50'
+                        : 'border-slate-200 bg-white hover:border-teal-300 hover:bg-teal-50/40'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wide text-violet-800">
+                      Dạng 0{idx + 1}
+                    </span>
+                    {met ? (
+                      <span className="rounded-full bg-emerald-100 px-2 py-0.5 font-mono text-[10px] font-extrabold text-emerald-900">
+                        {achieved?.toFixed(1)} ✓
+                      </span>
+                    ) : achieved !== null ? (
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 font-mono text-[10px] font-extrabold text-amber-900">
+                        {achieved.toFixed(1)}
+                      </span>
+                    ) : (
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">
+                        Chưa xong
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-1 text-xs font-extrabold text-slate-900 line-clamp-2">
+                    {topic.questionTypeVi}
+                  </div>
+                  <div className="mt-1 text-[11px] font-semibold text-slate-600 line-clamp-1">
+                    {topic.titleVi}
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -209,9 +345,17 @@ export const Stage00A: React.FC<Stage00AProps> = ({
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-teal-900">
               Dạng bài: {activeTopic.questionTypeVi}
             </span>
-            <span className="rounded-full border border-teal-200 bg-white px-3 py-0.5 text-xs font-extrabold text-teal-800">
-              {activeTopic.categoryVi}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              {activeTopic.examSourceVi && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-0.5 text-xs font-extrabold text-indigo-900">
+                  <Calendar className="h-3 w-3 shrink-0" />
+                  <span>Nguồn đề: {activeTopic.examSourceVi}</span>
+                </span>
+              )}
+              <span className="rounded-full border border-teal-200 bg-white px-3 py-0.5 text-xs font-extrabold text-teal-800">
+                {activeTopic.categoryVi}
+              </span>
+            </div>
           </div>
 
           <blockquote className="font-prompt text-xl sm:text-2xl font-semibold leading-relaxed text-slate-950">

@@ -92,7 +92,7 @@ export const OnboardingSection: React.FC<OnboardingSectionProps> = ({
         <div className="flex flex-col justify-between rounded-3xl border border-teal-200 bg-white/95 p-7 shadow-xs lg:col-span-7 sm:p-9">
           <div className="space-y-4">
             <span className="inline-flex items-center rounded-full border border-teal-200 bg-teal-50 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-teal-800">
-              Phương pháp PEEL + Logical Thinking (A → B → C) · Giảng viên Lê Quốc Thái
+              Phương pháp PEEL + Logical Thinking (A → B → C) · Giáo viên/người sở hữu Lê Quốc Thái
             </span>
             <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl [text-wrap:balance]">
               Làm chủ IELTS Writing Task 2 theo lộ trình tư duy từng bước
