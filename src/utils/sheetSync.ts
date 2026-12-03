@@ -1,15 +1,17 @@
 import type {
   IELTSTopic,
+  LearnerAccessStatus,
   LearnerProfile,
   StageEvaluation,
   StageId,
   WritingStageId,
 } from '../types';
-import { parseJsonResponse } from './safeFetch';
+import { computeEffectiveAccessStatus } from './accessControl';
+import { isApiUnavailableError, parseJsonResponse } from './safeFetch';
 
 export interface SheetLearnerPayload {
   timestamp: string;
-  action: 'register' | 'login' | 'progress';
+  action: 'register' | 'login' | 'progress' | 'admin_access' | 'delete_learner';
   fullName: string;
   email: string;
   dob: string;
@@ -24,6 +26,9 @@ export interface SheetLearnerPayload {
   latestOverallBand: number | null;
   stageSummary: string;
   source: string;
+  accessStatus?: LearnerAccessStatus;
+  expiresAt?: string;
+  grantedMonths?: number;
 }
 
 export interface SheetFetchResult {
@@ -31,6 +36,8 @@ export interface SheetFetchResult {
   needsScriptUpdate: boolean;
   fetchFailed?: boolean;
   learners: LearnerProfile[];
+  deletedEmails?: string[];
+  deletedIds?: string[];
 }
 
 const STAGE_ORDER: WritingStageId[] = ['01', '02', '03', '04', '05', '06'];
@@ -68,6 +75,9 @@ export function buildSheetSummaryPayload(
     latestOverallBand: latestEv ? latestEv.scores.overallBand : null,
     stageSummary,
     source: 'trainers-for-writing-task-02',
+    accessStatus: computeEffectiveAccessStatus(learner),
+    expiresAt: learner.expiresAt || '',
+    grantedMonths: learner.grantedMonths || 0,
   };
 }
 
@@ -157,12 +167,21 @@ function normalizeDob(raw: unknown): string {
   return s;
 }
 
+const LEGACY_FAKE_IDS = new Set(['learner-sample-hoang-nam', 'learner-sample-thao-vy']);
+const LEGACY_FAKE_EMAILS = new Set([
+  'hoangnam.study@gmail.com',
+  'thaovy.ielts@gmail.com',
+  'hoangnam.ielts@gmail.com',
+  'thaovy.writing@gmail.com',
+]);
+
 function sheetRowToLearnerProfile(row: Record<string, unknown>): LearnerProfile | null {
   const email = String(row.email || '').trim().toLowerCase();
   const fullName = String(row.fullName || '').trim();
   if (!email && !fullName) return null;
 
   const id = String(row.learnerId || `sheet-${email || Math.random().toString(36).slice(2, 8)}`);
+  if (LEGACY_FAKE_IDS.has(id) || LEGACY_FAKE_EMAILS.has(email)) return null;
   const timestamp = normalizeTimestampIso(row.timestamp);
   const dob = normalizeDob(row.dob);
   const currentBand = Number(row.currentBand) || 5.5;
@@ -242,6 +261,18 @@ function sheetRowToLearnerProfile(row: Record<string, unknown>): LearnerProfile 
     }
   }
 
+  const validStatuses: LearnerAccessStatus[] = ['active', 'pending', 'expired', 'locked'];
+  const rawAccess = String(row.accessStatus ?? row.status ?? '').trim().toLowerCase();
+  // Bảo toàn 100% học viên đang học sẵn trên Sheet: cột status trống hoặc 'approved' -> active
+  const accessStatus: LearnerAccessStatus =
+    !rawAccess || rawAccess === 'approved'
+      ? 'active'
+      : validStatuses.includes(rawAccess as LearnerAccessStatus)
+        ? (rawAccess as LearnerAccessStatus)
+        : 'active';
+  const expiresAt = String(row.expiresAt || '').trim();
+  const grantedMonths = Math.max(0, Number(row.grantedMonths) || 0);
+
   return {
     id,
     fullName: fullName || email,
@@ -250,6 +281,9 @@ function sheetRowToLearnerProfile(row: Record<string, unknown>): LearnerProfile 
     currentBand,
     targetBand,
     isDemo: false,
+    accessStatus,
+    expiresAt,
+    grantedMonths,
     createdAt: timestamp,
     lastActiveAt: timestamp,
     activeTopicId,
@@ -275,6 +309,208 @@ function sheetRowToLearnerProfile(row: Record<string, unknown>): LearnerProfile 
   };
 }
 
+export async function pushSheetEventDirectFallback(
+  payload: Record<string, unknown>
+): Promise<void> {
+  const clientWebhookUrl = (import.meta.env.VITE_APPS_SCRIPT_WEBHOOK_URL || '').trim();
+  if (!clientWebhookUrl) return;
+  try {
+    await fetch(clientWebhookUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      credentials: 'omit',
+      cache: 'no-store',
+      keepalive: true,
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        timestamp: new Date().toISOString(),
+        source: 'trainers-for-writing-task-02',
+        ...payload,
+      }),
+    });
+  } catch {
+    // non-blocking
+  }
+}
+
+export async function callAppsScriptAdminActionDirect(params: {
+  action: 'grant_months' | 'approve' | 'lock' | 'delete';
+  email: string;
+  learnerId: string;
+  months?: number;
+  learner?: LearnerProfile;
+  topics?: IELTSTopic[];
+}): Promise<boolean> {
+  const clientWebhookUrl = (import.meta.env.VITE_APPS_SCRIPT_WEBHOOK_URL || '').trim();
+  if (!clientWebhookUrl) return false;
+
+  const cleanEmail = params.email.trim().toLowerCase();
+  const sep = clientWebhookUrl.includes('?') ? '&' : '?';
+  const qs = new URLSearchParams({
+    action: params.action,
+    email: cleanEmail,
+    learnerId: params.learnerId,
+    t: String(Date.now()),
+  });
+  if (params.action === 'grant_months' && params.months) {
+    qs.set('months', String(params.months));
+  }
+  if (params.learner && params.action !== 'delete') {
+    if (params.learner.expiresAt) qs.set('expiresAt', params.learner.expiresAt);
+    if (typeof params.learner.grantedMonths === 'number') {
+      qs.set('grantedMonths', String(params.learner.grantedMonths));
+    }
+  }
+
+  try {
+    const res = await fetch(`${clientWebhookUrl}${sep}${qs.toString()}`, {
+      cache: 'no-store',
+      credentials: 'omit',
+      redirect: 'follow',
+    });
+    if (res.ok) return true;
+  } catch {
+    // Fall back to POST no-cors below if browser shields block reading GET
+  }
+
+  if (params.action === 'delete') {
+    await pushSheetEventDirectFallback({
+      action: 'delete_learner',
+      learnerId: params.learnerId,
+      email: cleanEmail,
+      timestamp: new Date().toISOString(),
+    });
+    return true;
+  }
+
+  if (params.learner) {
+    const summary = buildSheetSummaryPayload(params.learner, 'progress', params.topics || []);
+    await pushSheetEventDirectFallback({
+      ...summary,
+      action: 'admin_access',
+      timestamp: new Date().toISOString(),
+      accessStatus: params.learner.accessStatus || 'active',
+      expiresAt: params.learner.expiresAt || '',
+      grantedMonths: params.learner.grantedMonths || 0,
+    });
+    return true;
+  }
+  return false;
+}
+
+export async function pushAdminAccessUpdateToSheet(
+  learner: LearnerProfile,
+  topics: IELTSTopic[],
+  action: 'grant_months' | 'approve' | 'lock' = 'grant_months',
+  months?: number
+): Promise<void> {
+  await callAppsScriptAdminActionDirect({
+    action,
+    email: learner.email,
+    learnerId: learner.id,
+    months,
+    learner,
+    topics,
+  });
+}
+
+export async function pushDeleteLearnerToSheet(
+  learnerId: string,
+  email: string
+): Promise<void> {
+  await callAppsScriptAdminActionDirect({
+    action: 'delete',
+    email,
+    learnerId,
+  });
+}
+
+export async function checkLearnerAccessRemote(
+  learnerId: string,
+  email: string
+): Promise<{
+  checked: boolean;
+  deleted?: boolean;
+  found?: boolean;
+  accessStatus?: LearnerAccessStatus;
+  expiresAt?: string;
+  grantedMonths?: number;
+}> {
+  // 1. Prefer Express API (handles both server DB and Google Sheet server-side)
+  try {
+    const res = await fetch(
+      `/api/learners/${encodeURIComponent(learnerId)}/access-status?email=${encodeURIComponent(email)}&t=${Date.now()}`,
+      { cache: 'no-store' }
+    );
+    if (res.ok) {
+      const data = await parseJsonResponse<{
+        deleted?: boolean;
+        found?: boolean;
+        accessStatus?: LearnerAccessStatus;
+        expiresAt?: string;
+        grantedMonths?: number;
+      }>(res);
+      return {
+        checked: true,
+        deleted: Boolean(data.deleted),
+        found: data.found,
+        accessStatus: data.accessStatus,
+        expiresAt: data.expiresAt,
+        grantedMonths: data.grantedMonths,
+      };
+    }
+  } catch (err) {
+    if (!isApiUnavailableError(err)) {
+      return { checked: false };
+    }
+  }
+
+  // 2. Fallback direct Apps Script check_access for static shared preview links
+  const clientWebhookUrl = (import.meta.env.VITE_APPS_SCRIPT_WEBHOOK_URL || '').trim();
+  if (clientWebhookUrl) {
+    try {
+      const sep = clientWebhookUrl.includes('?') ? '&' : '?';
+      const res = await fetch(
+        `${clientWebhookUrl}${sep}action=check_access&learnerId=${encodeURIComponent(learnerId)}&email=${encodeURIComponent(email)}&t=${Date.now()}`,
+        {
+          cache: 'no-store',
+          credentials: 'omit',
+          redirect: 'follow',
+        }
+      );
+      const data = await parseJsonResponse<{
+        deleted?: boolean;
+        explicitDeleted?: boolean;
+        found?: boolean;
+        accessStatus?: string;
+        status?: string;
+        expiresAt?: string;
+        grantedMonths?: number;
+      }>(res);
+      const rawStatus = String(data.accessStatus ?? data.status ?? '').trim().toLowerCase();
+      const validStatuses: LearnerAccessStatus[] = ['active', 'pending', 'expired', 'locked'];
+      const normalizedStatus: LearnerAccessStatus =
+        !rawStatus || rawStatus === 'approved'
+          ? 'active'
+          : validStatuses.includes(rawStatus as LearnerAccessStatus)
+            ? (rawStatus as LearnerAccessStatus)
+            : 'active';
+      return {
+        checked: true,
+        deleted: Boolean(data.explicitDeleted),
+        found: Boolean(data.found),
+        accessStatus: normalizedStatus,
+        expiresAt: data.expiresAt,
+        grantedMonths: data.grantedMonths,
+      };
+    } catch {
+      return { checked: false };
+    }
+  }
+
+  return { checked: false };
+}
+
 export async function fetchLearnersFromSheet(ownerToken?: string): Promise<SheetFetchResult> {
   const clientWebhookUrl = (import.meta.env.VITE_APPS_SCRIPT_WEBHOOK_URL || '').trim();
 
@@ -295,6 +531,8 @@ export async function fetchLearnersFromSheet(ownerToken?: string): Promise<Sheet
           needsScriptUpdate?: boolean;
           fetchFailed?: boolean;
           learners?: Record<string, unknown>[];
+          deletedEmails?: string[];
+          deletedIds?: string[];
         }>(res);
         if (data.configured && !data.fetchFailed) {
           const parsed = (data.learners || [])
@@ -305,6 +543,8 @@ export async function fetchLearnersFromSheet(ownerToken?: string): Promise<Sheet
             needsScriptUpdate: Boolean(data.needsScriptUpdate),
             fetchFailed: false,
             learners: parsed,
+            deletedEmails: Array.isArray(data.deletedEmails) ? data.deletedEmails : [],
+            deletedIds: Array.isArray(data.deletedIds) ? data.deletedIds : [],
           };
         }
       }
@@ -325,12 +565,21 @@ export async function fetchLearnersFromSheet(ownerToken?: string): Promise<Sheet
       const data = await parseJsonResponse<{
         ok?: boolean;
         learners?: Record<string, unknown>[];
+        deletedEmails?: string[];
+        deletedIds?: string[];
       }>(res);
       if (Array.isArray(data.learners)) {
         const parsed = data.learners
           .map(sheetRowToLearnerProfile)
           .filter((item): item is LearnerProfile => Boolean(item));
-        return { configured: true, needsScriptUpdate: false, fetchFailed: false, learners: parsed };
+        return {
+          configured: true,
+          needsScriptUpdate: false,
+          fetchFailed: false,
+          learners: parsed,
+          deletedEmails: Array.isArray(data.deletedEmails) ? data.deletedEmails : [],
+          deletedIds: Array.isArray(data.deletedIds) ? data.deletedIds : [],
+        };
       }
       return { configured: true, needsScriptUpdate: true, fetchFailed: false, learners: [] };
     } catch {

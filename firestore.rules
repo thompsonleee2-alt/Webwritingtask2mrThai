@@ -48,6 +48,26 @@ service cloud.firestore {
       );
     }
 
+    function isValidAccessFields(data) {
+      return (!('accessStatus' in data) || (
+          data.accessStatus is string &&
+          data.accessStatus in ['active', 'pending', 'expired', 'locked']
+        )) &&
+        (!('expiresAt' in data) || (
+          data.expiresAt is string &&
+          data.expiresAt.size() <= 64
+        )) &&
+        (!('grantedMonths' in data) || (
+          data.grantedMonths is number &&
+          data.grantedMonths >= 0 &&
+          data.grantedMonths <= 1200
+        )) &&
+        (!('accessUpdatedAt' in data) || (
+          data.accessUpdatedAt is string &&
+          data.accessUpdatedAt.size() <= 64
+        ));
+    }
+
     function isValidLearner(data, learnerId) {
       return data.keys().hasAll([
           'id',
@@ -73,6 +93,10 @@ service cloud.firestore {
           'currentBand',
           'targetBand',
           'isDemo',
+          'accessStatus',
+          'expiresAt',
+          'grantedMonths',
+          'accessUpdatedAt',
           'activeTopicId',
           'topicProgress',
           'levelHistory',
@@ -101,6 +125,7 @@ service cloud.firestore {
         data.targetBand > data.currentBand &&
         data.isDemo is bool &&
         data.isDemo == false &&
+        isValidAccessFields(data) &&
         isValidId(data.activeTopicId) &&
         data.topicProgress is map &&
         data.topicProgress.size() <= 60 &&
@@ -128,6 +153,9 @@ service cloud.firestore {
         learnerId == request.auth.uid &&
         isValidLearner(incoming(), learnerId) &&
         incoming().ownerUid == request.auth.uid &&
+        incoming().accessStatus == 'pending' &&
+        incoming().expiresAt == '' &&
+        incoming().grantedMonths == 0 &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
 

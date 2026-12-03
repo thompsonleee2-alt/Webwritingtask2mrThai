@@ -2,6 +2,7 @@ import { BUILTIN_TOPICS } from '../data/topics';
 import type {
   BandLevelRecord,
   IELTSTopic,
+  LearnerAccessStatus,
   LearnerProfile,
   OwnerSessionInfo,
   QuickLearnerSummary,
@@ -10,6 +11,7 @@ import type {
   TopicProgress,
   WritingStageId,
 } from '../types';
+import { addMonthsToAccessExpiry, computeEffectiveAccessStatus } from './accessControl';
 import { deriveScryptHex } from './scryptBrowser';
 import {
   evaluateAllTopicsBandMastery,
@@ -19,7 +21,16 @@ import {
   normalizeIeltsBand,
 } from './bandRules';
 
-const LOCAL_DB_KEY = 't2_local_learners_fallback_v2';
+const LOCAL_DB_KEY = 't2_local_learners_fallback_v3';
+const LEGACY_LOCAL_DB_KEY = 't2_local_learners_fallback_v2';
+const LOCAL_DELETED_KEY = 't2_deleted_learners_v1';
+const FAKE_SAMPLE_IDS = new Set(['learner-sample-hoang-nam', 'learner-sample-thao-vy']);
+const FAKE_SAMPLE_EMAILS = new Set([
+  'hoangnam.study@gmail.com',
+  'thaovy.ielts@gmail.com',
+  'hoangnam.ielts@gmail.com',
+  'thaovy.writing@gmail.com',
+]);
 const LOCAL_OWNER_SESSION_TOKEN = 'local-owner-session';
 const OWNER_EMAIL_LOWER = 'thompsonleee2@gmail.com';
 const OWNER_SALT = 'lqt_ielts_studio_2026_salt';
@@ -186,13 +197,16 @@ function buildLocalDemoLearner(): LearnerProfile {
   ];
 
   return {
-    id: 'learner-demo-minh-anh',
-    fullName: 'Nguyễn Minh Anh',
-    email: 'minhanh.demo@gmail.com',
+    id: 'learner-demo-thanh-nam',
+    fullName: 'Nguyễn Thành Nam',
+    email: 'thanhnam.demo@gmail.com',
     dob: '2004-05-12',
     currentBand: 6.5,
     targetBand: 7.5,
     isDemo: true,
+    accessStatus: 'active',
+    expiresAt: addMonthsToAccessExpiry(undefined, 12),
+    grantedMonths: 12,
     createdAt: new Date(Date.now() - 86400000 * 5).toISOString(),
     lastActiveAt: now,
     activeTopicId: tier3Topics[0]?.id || 'topic-ai-automation',
@@ -202,59 +216,31 @@ function buildLocalDemoLearner(): LearnerProfile {
 }
 
 function seedDefaultLearners(): LearnerProfile[] {
-  const created = new Date(Date.now() - 86400000 * 3).toISOString();
-  const activeNam = new Date(Date.now() - 3600000 * 4).toISOString();
-  const activeVy = new Date(Date.now() - 3600000 * 12).toISOString();
-  const initialVyTopic = getRequiredTopicsForLevel(BUILTIN_TOPICS, 6.5)[0] || BUILTIN_TOPICS[0];
+  return [buildLocalDemoLearner()];
+}
 
-  const namProgress = createInitialTopicProgress('topic-ai-automation', 'approach-balanced');
-  namProgress.stage00ACompleted = true;
-  namProgress.stage00B = {
-    copiedToNotebook: true,
-    flashcardStatus: {},
-    flashcardsCompleted: true,
-    quizPassed100: true,
-    unmasteredIds: [],
-    quizAttempts: 2,
-  };
-  namProgress.unlockedStage = '02';
+function filterOutFakeLearners(list: LearnerProfile[]): LearnerProfile[] {
+  return list.filter((l) => {
+    const em = String(l.email || '').trim().toLowerCase();
+    return !FAKE_SAMPLE_IDS.has(l.id) && !FAKE_SAMPLE_EMAILS.has(em);
+  });
+}
 
-  return [
-    buildLocalDemoLearner(),
-    {
-      id: 'learner-sample-hoang-nam',
-      fullName: 'Trần Hoàng Nam',
-      email: 'hoangnam.study@gmail.com',
-      dob: '2002-11-08',
-      currentBand: 6.0,
-      targetBand: 7.0,
-      isDemo: false,
-      createdAt: created,
-      lastActiveAt: activeNam,
-      activeTopicId: 'topic-ai-automation',
-      topicProgress: {
-        'topic-ai-automation': namProgress,
-      },
-    },
-    {
-      id: 'learner-sample-thao-vy',
-      fullName: 'Lê Thảo Vy',
-      email: 'thaovy.ielts@gmail.com',
-      dob: '2005-09-20',
-      currentBand: 5.0,
-      targetBand: 6.5,
-      isDemo: false,
-      createdAt: activeVy,
-      lastActiveAt: activeVy,
-      activeTopicId: initialVyTopic.id,
-      topicProgress: {
-        [initialVyTopic.id]: createInitialTopicProgress(
-          initialVyTopic.id,
-          initialVyTopic.approaches[0]?.id || ''
-        ),
-      },
-    },
-  ];
+function normalizeLegacyLocalLearners(list: LearnerProfile[]): LearnerProfile[] {
+  return filterOutFakeLearners(list).map((l) => {
+    const rawStatus = String(l.accessStatus ?? (l as unknown as { status?: string }).status ?? '')
+      .trim()
+      .toLowerCase();
+    if (l.isDemo || !rawStatus || rawStatus === 'approved') {
+      return {
+        ...l,
+        accessStatus: 'active' as LearnerAccessStatus,
+        expiresAt: l.expiresAt || '',
+        grantedMonths: l.grantedMonths || 0,
+      };
+    }
+    return l;
+  });
 }
 
 function loadLocalLearners(): LearnerProfile[] {
@@ -263,7 +249,20 @@ function loadLocalLearners(): LearnerProfile[] {
     if (raw) {
       const parsed = JSON.parse(raw) as LearnerProfile[];
       if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed;
+        const cleaned = normalizeLegacyLocalLearners(parsed);
+        if (cleaned.length > 0) return cleaned;
+      }
+    }
+    const legacyRaw = localStorage.getItem(LEGACY_LOCAL_DB_KEY);
+    if (legacyRaw) {
+      const legacyParsed = JSON.parse(legacyRaw) as LearnerProfile[];
+      if (Array.isArray(legacyParsed)) {
+        const realLearners = normalizeLegacyLocalLearners(legacyParsed).filter(
+          (l) => !l.isDemo && l.id !== 'learner-demo-minh-anh'
+        );
+        const migrated = [buildLocalDemoLearner(), ...realLearners];
+        saveLocalLearners(migrated);
+        return migrated;
       }
     }
   } catch {
@@ -351,8 +350,13 @@ export function getLocalQuickLearners(): QuickLearnerSummary[] {
 
 export function localLoadDemoLearner(): LearnerProfile {
   const learners = loadLocalLearners();
-  const idx = learners.findIndex((l) => l.isDemo || l.id === 'learner-demo-minh-anh');
-  const demo = idx >= 0 ? learners[idx] : buildLocalDemoLearner();
+  const idx = learners.findIndex(
+    (l) => l.isDemo || l.id === 'learner-demo-thanh-nam' || l.id === 'learner-demo-minh-anh'
+  );
+  let demo = idx >= 0 ? learners[idx] : buildLocalDemoLearner();
+  if (demo.fullName !== 'Nguyễn Thành Nam' || demo.id !== 'learner-demo-thanh-nam') {
+    demo = buildLocalDemoLearner();
+  }
   demo.lastActiveAt = new Date().toISOString();
   if (idx >= 0) {
     learners[idx] = demo;
@@ -438,6 +442,10 @@ export function localLoginLearner(payload: {
     currentBand: cleanCurrentBand,
     targetBand: parsedTarget,
     isDemo: false,
+    accessStatus: 'pending',
+    expiresAt: '',
+    grantedMonths: 0,
+    accessUpdatedAt: now,
     createdAt: now,
     lastActiveAt: now,
     activeTopicId: firstTopic.id,
@@ -631,12 +639,150 @@ export function getLocalAllLearners(): LearnerProfile[] {
   );
 }
 
-export function localDeleteLearner(id: string): boolean {
+interface DeletedRecord {
+  id: string;
+  email: string;
+  deletedAt: string;
+}
+
+function loadLocalDeleted(): DeletedRecord[] {
+  try {
+    const raw = localStorage.getItem(LOCAL_DELETED_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as DeletedRecord[];
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {
+    // ignore
+  }
+  return [];
+}
+
+function saveLocalDeleted(list: DeletedRecord[]): void {
+  try {
+    localStorage.setItem(LOCAL_DELETED_KEY, JSON.stringify(list.slice(-100)));
+  } catch {
+    // ignore
+  }
+}
+
+export function isLocallyDeleted(id?: string, email?: string): boolean {
+  const list = loadLocalDeleted();
+  const cleanEmail = (email || '').trim().toLowerCase();
+  return list.some(
+    (d) => (id && d.id === id) || (cleanEmail && d.email.toLowerCase() === cleanEmail)
+  );
+}
+
+export function localDeleteLearner(id: string, email?: string): boolean {
   const learners = loadLocalLearners();
+  const target = learners.find((l) => l.id === id);
+  const resolvedEmail = (email || target?.email || '').trim().toLowerCase();
+  if (id || resolvedEmail) {
+    const deleted = loadLocalDeleted();
+    if (!deleted.some((d) => d.id === id)) {
+      deleted.push({ id, email: resolvedEmail, deletedAt: new Date().toISOString() });
+      saveLocalDeleted(deleted);
+    }
+  }
   const next = learners.filter((l) => l.id !== id);
   if (next.length === learners.length) return false;
   saveLocalLearners(next);
   return true;
+}
+
+export function localUpsertLearnerSnapshot(learner: LearnerProfile): void {
+  if (learner.isDemo) return;
+  const learners = loadLocalLearners();
+  const idx = learners.findIndex(
+    (l) => l.id === learner.id || l.email.toLowerCase() === learner.email.toLowerCase()
+  );
+  if (idx >= 0) {
+    learners[idx] = { ...learners[idx], ...learner };
+  } else {
+    learners.push(learner);
+  }
+  saveLocalLearners(learners);
+}
+
+export function localUpdateLearnerAccess(
+  id: string,
+  action: 'grant_months' | 'approve' | 'lock',
+  months?: number,
+  fallbackLearner?: LearnerProfile
+): LearnerProfile | null {
+  const learners = loadLocalLearners();
+  let idx = learners.findIndex((l) => l.id === id);
+  if (idx < 0 && fallbackLearner) {
+    learners.push(fallbackLearner);
+    idx = learners.length - 1;
+  }
+  if (idx < 0) return null;
+  const target = learners[idx];
+  const nowIso = new Date().toISOString();
+
+  let nextStatus: LearnerAccessStatus = 'active';
+  let nextExpiresAt = target.expiresAt || '';
+  let nextGrantedMonths = target.grantedMonths || 0;
+
+  if (action === 'lock') {
+    nextStatus = 'locked';
+  } else if (action === 'approve') {
+    nextStatus = 'active';
+    const currentExpMs = nextExpiresAt ? new Date(nextExpiresAt).getTime() : NaN;
+    if (Number.isNaN(currentExpMs) || currentExpMs <= Date.now()) {
+      nextExpiresAt = addMonthsToAccessExpiry(undefined, 1);
+      nextGrantedMonths += 1;
+    }
+  } else if (action === 'grant_months') {
+    const addM = Math.max(1, Math.min(12, Math.floor(Number(months) || 1)));
+    nextStatus = 'active';
+    nextExpiresAt = addMonthsToAccessExpiry(nextExpiresAt, addM);
+    nextGrantedMonths += addM;
+  }
+
+  const updated: LearnerProfile = {
+    ...target,
+    accessStatus: nextStatus,
+    expiresAt: nextExpiresAt,
+    grantedMonths: nextGrantedMonths,
+    accessUpdatedAt: nowIso,
+  };
+  learners[idx] = updated;
+  saveLocalLearners(learners);
+  return updated;
+}
+
+export function localCheckLearnerAccessStatus(
+  id: string,
+  email?: string
+): {
+  deleted: boolean;
+  accessStatus?: LearnerAccessStatus;
+  expiresAt?: string;
+  grantedMonths?: number;
+} {
+  if (isLocallyDeleted(id, email)) {
+    return { deleted: true };
+  }
+  const learners = loadLocalLearners();
+  const learner = learners.find(
+    (l) => l.id === id || (email && l.email.toLowerCase() === email.toLowerCase())
+  );
+  if (!learner) {
+    return { deleted: false };
+  }
+  const eff = computeEffectiveAccessStatus(learner);
+  if (eff === 'expired' && learner.accessStatus !== 'expired') {
+    learner.accessStatus = 'expired';
+    saveLocalLearners(learners);
+  }
+  return {
+    deleted: false,
+    accessStatus: eff,
+    expiresAt: learner.expiresAt || '',
+    grantedMonths: learner.grantedMonths || 0,
+  };
 }
 
 export function localResetLearnerStage(id: string, targetStage: StageId): LearnerProfile | null {
@@ -653,4 +799,5 @@ export function localResetLearnerStage(id: string, targetStage: StageId): Learne
   }
   return learner;
 }
+
 

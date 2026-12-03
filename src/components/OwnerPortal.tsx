@@ -1,9 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import type { User } from 'firebase/auth';
 import {
+  AlertTriangle,
+  Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Clock,
   Cloud,
+  Copy,
   Eye,
   FileSpreadsheet,
   LogOut,
@@ -18,6 +23,7 @@ import {
 import { OWNER_FIREBASE_EMAIL } from '../firebase';
 import type {
   IELTSTopic,
+  LearnerAccessStatus,
   LearnerProfile,
   OwnerSessionInfo,
   StageEvaluation,
@@ -25,19 +31,27 @@ import type {
   TopicProgress,
   WritingStageId,
 } from '../types';
-import { normalizeIeltsBand } from '../utils/bandRules';
+import { computeEffectiveAccessStatus, formatAccessDateDDMMYYYY } from '../utils/accessControl';
 import {
   deleteFirestoreLearner,
   resetFirestoreLearnerStage,
   subscribeAllFirestoreLearners,
+  updateFirestoreLearnerAccess,
 } from '../utils/firestoreSync';
 import { isApiUnavailableError, parseJsonResponse } from '../utils/safeFetch';
-import { fetchLearnersFromSheet } from '../utils/sheetSync';
+import {
+  fetchLearnersFromSheet,
+  pushAdminAccessUpdateToSheet,
+  pushDeleteLearnerToSheet,
+} from '../utils/sheetSync';
 import {
   getLocalAllLearners,
+  isLocallyDeleted,
   isLocalOwnerToken,
   localDeleteLearner,
   localResetLearnerStage,
+  localUpdateLearnerAccess,
+  localUpsertLearnerSnapshot,
 } from '../utils/localLearnerStore';
 
 interface OwnerPortalProps {
@@ -52,6 +66,413 @@ interface OwnerPortalProps {
 }
 
 const STAGE_RANK: StageId[] = ['00A', '00B', '01', '02', '03', '04', '05', '06', '07', '08'];
+
+const APPS_SCRIPT_2WAY_CODE = `const SHEET_NAME = 'HocVien';
+const DELETED_SHEET_NAME = 'DaXoa';
+const HEADERS = [
+  'timestamp', 'action', 'fullName', 'email', 'dob',
+  'currentBand', 'targetBand', 'learnerId', 'activeTopicId',
+  'activeTopicTitle', 'unlockedStage', 'quizPassed100',
+  'completedEvalCount', 'latestOverallBand', 'stageSummary', 'source',
+  'accessStatus', 'expiresAt', 'grantedMonths'
+];
+const DELETED_HEADERS = ['email', 'learnerId', 'deletedAt'];
+
+function getOrInitSheet(ss) {
+  ss = ss || SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(SHEET_NAME) || ss.getSheets()[0];
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(HEADERS);
+  } else if (sheet.getLastColumn() < HEADERS.length) {
+    sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
+  }
+  return sheet;
+}
+
+function getOrInitDeletedSheet(ss) {
+  ss = ss || SpreadsheetApp.getActiveSpreadsheet();
+  let delSheet = ss.getSheetByName(DELETED_SHEET_NAME);
+  if (!delSheet) {
+    delSheet = ss.insertSheet(DELETED_SHEET_NAME);
+    delSheet.appendRow(DELETED_HEADERS);
+  } else if (delSheet.getLastRow() === 0) {
+    delSheet.appendRow(DELETED_HEADERS);
+  }
+  return delSheet;
+}
+
+function getDeletedSets(ss) {
+  const delSheet = getOrInitDeletedSheet(ss);
+  const emails = {};
+  const ids = {};
+  const lastRow = delSheet.getLastRow();
+  if (lastRow >= 2) {
+    const vals = delSheet.getRange(2, 1, lastRow - 1, 2).getValues();
+    for (let i = 0; i < vals.length; i++) {
+      const em = String(vals[i][0] || '').trim().toLowerCase();
+      const lid = String(vals[i][1] || '').trim();
+      if (em) emails[em] = true;
+      if (lid) ids[lid] = true;
+    }
+  }
+  return { emails: emails, ids: ids };
+}
+
+function isDeletedInSheet(ss, email, learnerId) {
+  const sets = getDeletedSets(ss);
+  const em = String(email || '').trim().toLowerCase();
+  const lid = String(learnerId || '').trim();
+  return Boolean((em && sets.emails[em]) || (lid && sets.ids[lid]));
+}
+
+function addToDeletedSheet(ss, email, learnerId) {
+  const delSheet = getOrInitDeletedSheet(ss);
+  const em = String(email || '').trim().toLowerCase();
+  const lid = String(learnerId || '').trim();
+  if (!em && !lid) return;
+  if (!isDeletedInSheet(ss, em, lid)) {
+    delSheet.appendRow([em, lid, new Date().toISOString()]);
+  }
+}
+
+function removeFromDeletedSheet(ss, email, learnerId) {
+  const delSheet = getOrInitDeletedSheet(ss);
+  const lastRow = delSheet.getLastRow();
+  if (lastRow < 2) return;
+  const em = String(email || '').trim().toLowerCase();
+  const lid = String(learnerId || '').trim();
+  const vals = delSheet.getRange(2, 1, lastRow - 1, 2).getValues();
+  for (let i = vals.length - 1; i >= 0; i--) {
+    const rEmail = String(vals[i][0] || '').trim().toLowerCase();
+    const rId = String(vals[i][1] || '').trim();
+    if ((em && rEmail === em) || (lid && rId === lid)) {
+      delSheet.deleteRow(i + 2);
+    }
+  }
+}
+
+function findMatchingRowsInHocVien(sheet, email, learnerId) {
+  const lastRow = sheet.getLastRow();
+  const matched = [];
+  if (lastRow < 2) return matched;
+  const em = String(email || '').trim().toLowerCase();
+  const lid = String(learnerId || '').trim();
+  const colCount = Math.min(sheet.getLastColumn(), HEADERS.length);
+  const vals = sheet.getRange(2, 1, lastRow - 1, colCount).getValues();
+  for (let i = 0; i < vals.length; i++) {
+    const rEmail = colCount >= 4 ? String(vals[i][3] || '').trim().toLowerCase() : '';
+    const rId = colCount >= 8 ? String(vals[i][7] || '').trim() : '';
+    if ((em && rEmail === em) || (lid && rId === lid)) {
+      matched.push(i + 2);
+    }
+  }
+  return matched;
+}
+
+function normalizeSheetStatus(raw) {
+  const s = String(raw == null ? '' : raw).trim().toLowerCase();
+  if (!s || s === 'approved') return 'active';
+  if (s === 'active' || s === 'pending' || s === 'expired' || s === 'locked') return s;
+  return 'active';
+}
+
+function addMonthsIso(baseIso, monthsToAdd) {
+  const safeMonths = Math.max(1, Math.min(24, Math.floor(Number(monthsToAdd) || 1)));
+  const nowMs = Date.now();
+  const baseMs = baseIso ? new Date(baseIso).getTime() : NaN;
+  const start = (!isNaN(baseMs) && baseMs > nowMs) ? new Date(baseMs) : new Date(nowMs);
+  const day = start.getDate();
+  const next = new Date(start.getTime());
+  next.setMonth(next.getMonth() + safeMonths);
+  if (next.getDate() < day) next.setDate(0);
+  return next.toISOString();
+}
+
+function doPost(e) {
+  try {
+    const data = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = getOrInitSheet(ss);
+    const email = String(data.email || '').trim().toLowerCase();
+    const learnerId = String(data.learnerId || '').trim();
+    const action = String(data.action || 'register');
+
+    if (action === 'delete_learner' || action === 'delete') {
+      const rows = findMatchingRowsInHocVien(sheet, email, learnerId);
+      for (let i = rows.length - 1; i >= 0; i--) {
+        sheet.deleteRow(rows[i]);
+      }
+      addToDeletedSheet(ss, email, learnerId);
+      return ContentService
+        .createTextOutput(JSON.stringify({ ok: true, deleted: true }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (action === 'admin_access') {
+      removeFromDeletedSheet(ss, email, learnerId);
+      const rows = findMatchingRowsInHocVien(sheet, email, learnerId);
+      const nextStatus = normalizeSheetStatus(data.accessStatus || 'active');
+      const nextExpires = String(data.expiresAt || '');
+      const nextMonths = Number(data.grantedMonths || 0);
+      if (rows.length > 0) {
+        const targetRow = rows[rows.length - 1];
+        sheet.getRange(targetRow, 1, 1, 2).setValues([[data.timestamp || new Date().toISOString(), 'admin_access']]);
+        sheet.getRange(targetRow, 17, 1, 3).setValues([[nextStatus, nextExpires, nextMonths]]);
+      } else {
+        const stageText = data.unlockedStage ? "'" + String(data.unlockedStage) : "'00A";
+        sheet.appendRow([
+          data.timestamp || new Date().toISOString(),
+          'admin_access',
+          data.fullName || '',
+          email,
+          data.dob ? "'" + String(data.dob) : '',
+          data.currentBand || '',
+          data.targetBand || '',
+          learnerId,
+          data.activeTopicId || '',
+          data.activeTopicTitle || '',
+          stageText,
+          Boolean(data.quizPassed100),
+          Number(data.completedEvalCount || 0),
+          data.latestOverallBand != null ? data.latestOverallBand : '',
+          data.stageSummary || '',
+          data.source || 'trainers-for-writing-task-02',
+          nextStatus,
+          nextExpires,
+          nextMonths
+        ]);
+      }
+      return ContentService
+        .createTextOutput(JSON.stringify({ ok: true, updated: true, accessStatus: nextStatus, expiresAt: nextExpires, grantedMonths: nextMonths }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (isDeletedInSheet(ss, email, learnerId)) {
+      return ContentService
+        .createTextOutput(JSON.stringify({ ok: true, deleted: true, blocked: true }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    const stageText = data.unlockedStage ? "'" + String(data.unlockedStage) : "'00A";
+    const rows = findMatchingRowsInHocVien(sheet, email, learnerId);
+    const foundRow = rows.length > 0 ? rows[rows.length - 1] : -1;
+
+    // Chi tai khoan dang ky moi hoan toan moi mac dinh pending; hoc vien san co mac dinh active
+    let accessStatusVal = data.accessStatus
+      ? normalizeSheetStatus(data.accessStatus)
+      : (action === 'register' ? 'pending' : 'active');
+    let expiresAtVal = String(data.expiresAt || '');
+    let grantedMonthsVal = Number(data.grantedMonths || 0);
+
+    if (foundRow > 0) {
+      if (sheet.getLastColumn() >= 19) {
+        const existingAccess = sheet.getRange(foundRow, 17, 1, 3).getValues()[0];
+        accessStatusVal = normalizeSheetStatus(existingAccess[0]);
+        expiresAtVal = String(existingAccess[1] || '');
+        grantedMonthsVal = Number(existingAccess[2] || 0);
+      } else {
+        accessStatusVal = 'active';
+      }
+    }
+
+    const row = [
+      data.timestamp || new Date().toISOString(),
+      action,
+      data.fullName || '',
+      email,
+      data.dob ? "'" + String(data.dob) : '',
+      data.currentBand || '',
+      data.targetBand || '',
+      learnerId,
+      data.activeTopicId || '',
+      data.activeTopicTitle || '',
+      stageText,
+      Boolean(data.quizPassed100),
+      Number(data.completedEvalCount || 0),
+      data.latestOverallBand != null ? data.latestOverallBand : '',
+      data.stageSummary || '',
+      data.source || 'trainers-for-writing-task-02',
+      accessStatusVal,
+      expiresAtVal,
+      grantedMonthsVal
+    ];
+
+    if (foundRow > 0) {
+      sheet.getRange(foundRow, 1, 1, HEADERS.length).setValues([row]);
+    } else {
+      sheet.appendRow(row);
+    }
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true, updated: foundRow > 0, accessStatus: accessStatusVal }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doGet(e) {
+  const params = (e && e.parameter) || {};
+  const action = params.action ? String(params.action) : '';
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  if (action === 'grant_months' || action === 'approve' || action === 'lock' || action === 'delete' || action === 'delete_learner') {
+    const email = String(params.email || '').trim().toLowerCase();
+    const learnerId = String(params.learnerId || '').trim();
+    const sheet = getOrInitSheet(ss);
+    const rows = findMatchingRowsInHocVien(sheet, email, learnerId);
+
+    if (action === 'delete' || action === 'delete_learner') {
+      for (let i = rows.length - 1; i >= 0; i--) {
+        sheet.deleteRow(rows[i]);
+      }
+      addToDeletedSheet(ss, email, learnerId);
+      return ContentService
+        .createTextOutput(JSON.stringify({ ok: true, deleted: true }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    removeFromDeletedSheet(ss, email, learnerId);
+    const targetRow = rows.length > 0 ? rows[rows.length - 1] : -1;
+    let curExp = '';
+    let curMonths = 0;
+    if (targetRow > 0 && sheet.getLastColumn() >= 19) {
+      const existingAccess = sheet.getRange(targetRow, 17, 1, 3).getValues()[0];
+      curExp = String(existingAccess[1] || '');
+      curMonths = Number(existingAccess[2] || 0);
+    }
+
+    let nextStatus = 'active';
+    let nextExp = curExp;
+    let nextMonths = curMonths;
+
+    if (action === 'lock') {
+      nextStatus = 'locked';
+    } else if (action === 'approve') {
+      nextStatus = 'active';
+      const curMs = curExp ? new Date(curExp).getTime() : NaN;
+      if (params.expiresAt) {
+        nextExp = String(params.expiresAt);
+        if (params.grantedMonths !== undefined) nextMonths = Number(params.grantedMonths) || curMonths;
+      } else if (isNaN(curMs) || curMs <= Date.now()) {
+        nextExp = addMonthsIso('', 1);
+        nextMonths = curMonths + 1;
+      }
+    } else if (action === 'grant_months') {
+      const addM = Math.max(1, Math.min(12, Math.floor(Number(params.months) || 1)));
+      nextStatus = 'active';
+      if (params.expiresAt) {
+        nextExp = String(params.expiresAt);
+        nextMonths = params.grantedMonths !== undefined ? (Number(params.grantedMonths) || (curMonths + addM)) : (curMonths + addM);
+      } else {
+        nextExp = addMonthsIso(curExp, addM);
+        nextMonths = curMonths + addM;
+      }
+    }
+
+    if (targetRow > 0) {
+      sheet.getRange(targetRow, 1, 1, 2).setValues([[new Date().toISOString(), action]]);
+      sheet.getRange(targetRow, 17, 1, 3).setValues([[nextStatus, nextExp, nextMonths]]);
+    } else if (email || learnerId) {
+      sheet.appendRow([
+        new Date().toISOString(), action, '', email, '', '', '', learnerId,
+        '', '', "'00A", false, 0, '', '', 'trainers-for-writing-task-02',
+        nextStatus, nextExp, nextMonths
+      ]);
+    }
+
+    return ContentService
+      .createTextOutput(JSON.stringify({
+        ok: true,
+        updated: true,
+        accessStatus: nextStatus,
+        expiresAt: nextExp,
+        grantedMonths: nextMonths
+      }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  if (action === 'check_access') {
+    const email = String(params.email || '').trim().toLowerCase();
+    const learnerId = String(params.learnerId || '').trim();
+    if (isDeletedInSheet(ss, email, learnerId)) {
+      return ContentService
+        .createTextOutput(JSON.stringify({ ok: true, deleted: true, explicitDeleted: true, found: false }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    const sheet = getOrInitSheet(ss);
+    const rows = findMatchingRowsInHocVien(sheet, email, learnerId);
+    if (rows.length === 0) {
+      return ContentService
+        .createTextOutput(JSON.stringify({ ok: true, deleted: false, found: false }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    const targetRow = rows[rows.length - 1];
+    const colCount = Math.min(sheet.getLastColumn(), HEADERS.length);
+    const vals = sheet.getRange(targetRow, 1, 1, colCount).getValues()[0];
+    return ContentService
+      .createTextOutput(JSON.stringify({
+        ok: true,
+        deleted: false,
+        found: true,
+        accessStatus: normalizeSheetStatus(colCount >= 17 ? vals[16] : ''),
+        expiresAt: (colCount >= 18 && vals[17]) ? String(vals[17]).trim() : '',
+        grantedMonths: (colCount >= 19 && vals[18] !== '') ? Number(vals[18]) : 0
+      }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  if (action !== 'list') {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true, service: 'trainers-for-writing-task-02' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  const deletedSets = getDeletedSets(ss);
+  const deletedEmails = Object.keys(deletedSets.emails);
+  const deletedIds = Object.keys(deletedSets.ids);
+
+  const sheet = getOrInitSheet(ss);
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true, learners: [], deletedEmails: deletedEmails, deletedIds: deletedIds }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  const colCount = Math.min(sheet.getLastColumn(), HEADERS.length);
+  const values = sheet.getRange(2, 1, lastRow - 1, colCount).getValues();
+  const byEmail = {};
+  const list = [];
+
+  for (let i = 0; i < values.length; i++) {
+    const r = values[i];
+    const obj = {};
+    for (let c = 0; c < HEADERS.length; c++) {
+      obj[HEADERS[c]] = c < colCount ? r[c] : '';
+    }
+    obj.accessStatus = normalizeSheetStatus(obj.accessStatus);
+    const em = String(obj.email || '').trim().toLowerCase();
+    const lid = String(obj.learnerId || '').trim();
+    if (!em && !String(obj.fullName || '').trim()) continue;
+    if ((em && deletedSets.emails[em]) || (lid && deletedSets.ids[lid])) continue;
+    if (em) {
+      byEmail[em] = obj;
+    } else {
+      list.push(obj);
+    }
+  }
+
+  Object.keys(byEmail).forEach(function (em) {
+    list.push(byEmail[em]);
+  });
+
+  return ContentService
+    .createTextOutput(JSON.stringify({ ok: true, learners: list, deletedEmails: deletedEmails, deletedIds: deletedIds }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
 
 function formatStageLabel(stage?: StageId): string {
   if (!stage || stage === '00A') return 'Nền tảng 01';
@@ -72,18 +493,101 @@ function formatDateTimeVi(iso?: string): string {
   });
 }
 
-function getActivityBadge(iso?: string): { label: string; isLive: boolean } | null {
-  if (!iso) return null;
-  const ts = new Date(iso).getTime();
-  if (Number.isNaN(ts)) return null;
-  const diffMs = Date.now() - ts;
-  if (diffMs <= 15 * 60 * 1000) {
-    return { label: 'Đang hoạt động', isLive: true };
+function renderAccessBadge(learner: LearnerProfile) {
+  const status = computeEffectiveAccessStatus(learner);
+  const expDate = formatAccessDateDDMMYYYY(learner.expiresAt);
+
+  if (status === 'active') {
+    return (
+      <span className="inline-flex items-center rounded-full border border-emerald-300 bg-emerald-100 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-900">
+        {expDate ? `✓ Đang hoạt động • Hạn ${expDate}` : '✓ Đang hoạt động • Học viên sẵn có'}
+      </span>
+    );
   }
-  if (diffMs <= 24 * 60 * 60 * 1000) {
-    return { label: 'Hoạt động hôm nay', isLive: false };
+  if (status === 'expired') {
+    return (
+      <span className="inline-flex items-center rounded-full border border-violet-300 bg-violet-100 px-2.5 py-0.5 text-[11px] font-extrabold text-violet-900">
+        ⌛ Hết hạn {expDate || '—'} — Cần gia hạn
+      </span>
+    );
   }
-  return null;
+  if (status === 'locked') {
+    return (
+      <span className="inline-flex items-center rounded-full border border-rose-300 bg-rose-100 px-2.5 py-0.5 text-[11px] font-extrabold text-rose-900">
+        🔒 Đã khóa (Locked)
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center rounded-full border border-amber-300 bg-amber-100 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-900">
+      ⏳ Chờ giáo viên xác nhận
+    </span>
+  );
+}
+
+function pickNewerAccessFields(base: LearnerProfile, incoming: LearnerProfile) {
+  const baseStatus = computeEffectiveAccessStatus(base);
+  const incStatus = computeEffectiveAccessStatus(incoming);
+  const baseAccessTs = base.accessUpdatedAt ? new Date(base.accessUpdatedAt).getTime() || 0 : 0;
+  const incomingAccessTs = incoming.accessUpdatedAt
+    ? new Date(incoming.accessUpdatedAt).getTime() || 0
+    : 0;
+
+  if (incomingAccessTs > baseAccessTs) {
+    return {
+      accessStatus: incStatus,
+      expiresAt: incoming.expiresAt || '',
+      grantedMonths: incoming.grantedMonths || 0,
+      accessUpdatedAt: incoming.accessUpdatedAt,
+    };
+  }
+  if (baseAccessTs > incomingAccessTs) {
+    return {
+      accessStatus: baseStatus,
+      expiresAt: base.expiresAt || '',
+      grantedMonths: base.grantedMonths || 0,
+      accessUpdatedAt: base.accessUpdatedAt,
+    };
+  }
+
+  const baseMonths = base.grantedMonths || 0;
+  const incMonths = incoming.grantedMonths || 0;
+
+  // Prefer explicit lock or active/granted status over pending
+  if (incStatus === 'locked' && baseStatus !== 'locked') {
+    return {
+      accessStatus: incStatus,
+      expiresAt: incoming.expiresAt || base.expiresAt || '',
+      grantedMonths: Math.max(baseMonths, incMonths),
+      accessUpdatedAt: incoming.accessUpdatedAt || base.accessUpdatedAt,
+    };
+  }
+  if (baseStatus === 'locked' && incStatus !== 'locked') {
+    return {
+      accessStatus: baseStatus,
+      expiresAt: base.expiresAt || incoming.expiresAt || '',
+      grantedMonths: Math.max(baseMonths, incMonths),
+      accessUpdatedAt: base.accessUpdatedAt || incoming.accessUpdatedAt,
+    };
+  }
+  if (
+    (incStatus !== 'pending' && baseStatus === 'pending') ||
+    incMonths > baseMonths ||
+    Boolean(incoming.expiresAt && !base.expiresAt)
+  ) {
+    return {
+      accessStatus: incStatus,
+      expiresAt: incoming.expiresAt || base.expiresAt || '',
+      grantedMonths: Math.max(baseMonths, incMonths),
+      accessUpdatedAt: incoming.accessUpdatedAt || base.accessUpdatedAt,
+    };
+  }
+  return {
+    accessStatus: baseStatus,
+    expiresAt: base.expiresAt || incoming.expiresAt || '',
+    grantedMonths: Math.max(baseMonths, incMonths),
+    accessUpdatedAt: base.accessUpdatedAt || incoming.accessUpdatedAt,
+  };
 }
 
 function mergeTwoLearnerProfiles(base: LearnerProfile, incoming: LearnerProfile): LearnerProfile {
@@ -91,6 +595,7 @@ function mergeTwoLearnerProfiles(base: LearnerProfile, incoming: LearnerProfile)
   const incomingTs = new Date(incoming.lastActiveAt || 0).getTime() || 0;
   const primary = incomingTs >= baseTs ? incoming : base;
   const secondary = incomingTs >= baseTs ? base : incoming;
+  const resolvedAccess = pickNewerAccessFields(base, incoming);
 
   const mergedTopicProgress: Record<string, TopicProgress> = {
     ...secondary.topicProgress,
@@ -106,7 +611,6 @@ function mergeTwoLearnerProfiles(base: LearnerProfile, incoming: LearnerProfile)
     const sRank = STAGE_RANK.indexOf(sProg.unlockedStage);
     const higherStage = pRank >= sRank ? pProg.unlockedStage : sProg.unlockedStage;
 
-    // Prefer detailed evaluations (e.g. from Server/Firestore) while keeping any newer stage scores
     const mergedEvals: Partial<Record<WritingStageId, StageEvaluation>> = {
       ...sProg.evaluations,
     };
@@ -116,7 +620,6 @@ function mergeTwoLearnerProfiles(base: LearnerProfile, incoming: LearnerProfile)
       if (!existingEv || (ev.wordCount > 0 && existingEv.wordCount === 0)) {
         mergedEvals[st as WritingStageId] = ev;
       } else if (existingEv.wordCount > 0 && ev.wordCount === 0) {
-        // Keep existing richer essay text, update score if incoming is newer
         mergedEvals[st as WritingStageId] = existingEv;
       } else {
         mergedEvals[st as WritingStageId] = ev;
@@ -152,6 +655,7 @@ function mergeTwoLearnerProfiles(base: LearnerProfile, incoming: LearnerProfile)
   return {
     ...secondary,
     ...primary,
+    ...resolvedAccess,
     createdAt: earliestCreated,
     topicProgress: mergedTopicProgress,
     levelHistory:
@@ -174,6 +678,11 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
   const [serverLearners, setServerLearners] = useState<LearnerProfile[]>([]);
   const [sheetLearners, setSheetLearners] = useState<LearnerProfile[]>([]);
   const [cloudLearners, setCloudLearners] = useState<LearnerProfile[]>([]);
+  const [serverDeleted, setServerDeleted] = useState<Array<{ id: string; email: string }>>([]);
+  const [sheetDeleted, setSheetDeleted] = useState<{ ids: string[]; emails: string[] }>({
+    ids: [],
+    emails: [],
+  });
   const [sheetStatus, setSheetStatus] = useState<{
     configured: boolean;
     needsScriptUpdate: boolean;
@@ -183,9 +692,27 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
   const [connectingGoogle, setConnectingGoogle] = useState(false);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | LearnerAccessStatus>('all');
   const [selectedLearnerId, setSelectedLearnerId] = useState<string | null>(null);
+  const [grantMonths, setGrantMonths] = useState<number>(3);
+  const [accessBusy, setAccessBusy] = useState(false);
+  const [accessFeedback, setAccessFeedback] = useState('');
+  const [pendingDeleteLearner, setPendingDeleteLearner] = useState<LearnerProfile | null>(null);
+  const [deletingBusy, setDeletingBusy] = useState(false);
   const [newPromptEn, setNewPromptEn] = useState('');
   const [addingTopic, setAddingTopic] = useState(false);
+  const [showScriptCode, setShowScriptCode] = useState(false);
+  const [copiedScript, setCopiedScript] = useState(false);
+
+  const handleCopyScript = async () => {
+    try {
+      await navigator.clipboard.writeText(APPS_SCRIPT_2WAY_CODE);
+      setCopiedScript(true);
+      window.setTimeout(() => setCopiedScript(false), 2500);
+    } catch {
+      setShowScriptCode(true);
+    }
+  };
 
   const isOwnerGoogleConnected = Boolean(
     firebaseUser &&
@@ -197,8 +724,27 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
     ownerToken.startsWith('firebase-owner-') || isLocalOwnerToken(ownerToken);
 
   const learners = useMemo(() => {
+    const deletedIds = new Set<string>([
+      ...serverDeleted.map((d) => d.id).filter(Boolean),
+      ...sheetDeleted.ids.filter(Boolean),
+    ]);
+    const deletedEmails = new Set<string>([
+      ...serverDeleted.map((d) => d.email.trim().toLowerCase()).filter(Boolean),
+      ...sheetDeleted.emails.map((e) => e.trim().toLowerCase()).filter(Boolean),
+    ]);
+
     const byKey = new Map<string, LearnerProfile>();
     const addRecord = (item: LearnerProfile) => {
+      if (!item.isDemo) {
+        const em = item.email.trim().toLowerCase();
+        if (
+          deletedIds.has(item.id) ||
+          (em && deletedEmails.has(em)) ||
+          isLocallyDeleted(item.id, em)
+        ) {
+          return;
+        }
+      }
       const key = item.isDemo
         ? `demo:${item.id}`
         : item.email.trim().toLowerCase() || `id:${item.id}`;
@@ -213,10 +759,14 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
     return Array.from(byKey.values()).sort(
       (a, b) => new Date(b.lastActiveAt).getTime() - new Date(a.lastActiveAt).getTime()
     );
-  }, [serverLearners, sheetLearners, cloudLearners]);
+  }, [serverLearners, sheetLearners, cloudLearners, serverDeleted, sheetDeleted]);
 
   useEffect(() => {
-    if (!selectedLearnerId && learners.length > 0) {
+    if (learners.length === 0) {
+      setSelectedLearnerId(null);
+      return;
+    }
+    if (!selectedLearnerId || !learners.some((l) => l.id === selectedLearnerId)) {
       setSelectedLearnerId(learners[0].id);
     }
   }, [learners, selectedLearnerId]);
@@ -232,45 +782,69 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
       needsScriptUpdate: false,
       fetchFailed: false,
       learners: [],
+      deletedEmails: [] as string[],
+      deletedIds: [] as string[],
     }));
 
     const localOrServerPromise = (async () => {
       if (isFirebaseSessionToken) {
-        return getLocalAllLearners();
+        return {
+          learners: getLocalAllLearners(),
+          deletedLearners: [] as Array<{ id: string; email: string }>,
+        };
       }
       try {
         const res = await fetch(`/api/admin/learners?t=${Date.now()}`, {
           cache: 'no-store',
           headers: { Authorization: `Bearer ${ownerToken}` },
         });
-        const data = await parseJsonResponse<{ learners?: LearnerProfile[]; error?: string }>(res);
+        const data = await parseJsonResponse<{
+          learners?: LearnerProfile[];
+          deletedLearners?: Array<{ id: string; email: string }>;
+          error?: string;
+        }>(res);
         if (!res.ok || !data.learners) {
           throw new Error(data.error || 'Không thể tải danh sách học viên.');
         }
-        return data.learners;
+        return {
+          learners: data.learners,
+          deletedLearners: Array.isArray(data.deletedLearners) ? data.deletedLearners : [],
+        };
       } catch (err) {
         if (isApiUnavailableError(err)) {
-          return getLocalAllLearners();
+          return {
+            learners: getLocalAllLearners(),
+            deletedLearners: [] as Array<{ id: string; email: string }>,
+          };
         }
         throw err;
       }
     })();
 
     try {
-      const [sheetRes, localOrServerList] = await Promise.all([
+      const [sheetRes, localOrServerRes] = await Promise.all([
         sheetPromise,
         localOrServerPromise,
       ]);
       setSheetLearners(sheetRes.learners);
+      setSheetDeleted({
+        ids: sheetRes.deletedIds || [],
+        emails: sheetRes.deletedEmails || [],
+      });
       setSheetStatus({
         configured: sheetRes.configured,
         needsScriptUpdate: sheetRes.needsScriptUpdate,
         fetchFailed: sheetRes.fetchFailed,
       });
-      setServerLearners(localOrServerList);
+      setServerLearners(localOrServerRes.learners);
+      setServerDeleted(localOrServerRes.deletedLearners);
     } catch (err) {
       const sheetRes = await sheetPromise;
       setSheetLearners(sheetRes.learners);
+      setSheetDeleted({
+        ids: sheetRes.deletedIds || [],
+        emails: sheetRes.deletedEmails || [],
+      });
       setSheetStatus({
         configured: sheetRes.configured,
         needsScriptUpdate: sheetRes.needsScriptUpdate,
@@ -327,11 +901,14 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
 
   const filteredLearners = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return learners;
-    return learners.filter(
-      (l) => l.fullName.toLowerCase().includes(q) || l.email.toLowerCase().includes(q)
-    );
-  }, [learners, search]);
+    return learners.filter((l) => {
+      const matchesSearch =
+        !q || l.fullName.toLowerCase().includes(q) || l.email.toLowerCase().includes(q);
+      if (!matchesSearch) return false;
+      if (statusFilter === 'all') return true;
+      return computeEffectiveAccessStatus(l) === statusFilter;
+    });
+  }, [learners, search, statusFilter]);
 
   const selectedLearner = useMemo(
     () => learners.find((l) => l.id === selectedLearnerId) || null,
@@ -339,79 +916,202 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
   );
 
   const stats = useMemo(() => {
-    let registeredCount = 0;
-    let activeTodayCount = 0;
-    let passed00B = 0;
-    let reached06 = 0;
-    const bands: number[] = [];
-    const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
+    let totalCount = 0;
+    let pendingOrExpiredCount = 0;
+    let lockedCount = 0;
 
     learners.forEach((l) => {
-      if (!l.isDemo) {
-        registeredCount++;
-        const ts = new Date(l.lastActiveAt || 0).getTime();
-        if (!Number.isNaN(ts) && ts >= dayAgo) {
-          activeTodayCount++;
-        }
+      if (l.isDemo) return;
+      totalCount++;
+      const eff = computeEffectiveAccessStatus(l);
+      if (eff === 'pending' || eff === 'expired') {
+        pendingOrExpiredCount++;
+      } else if (eff === 'locked') {
+        lockedCount++;
       }
-      const prog = l.topicProgress[l.activeTopicId];
-      if (!prog) return;
-      if (prog.stage00B?.quizPassed100) passed00B++;
-      if (prog.unlockedStage === '06' || prog.unlockedStage === '07' || prog.unlockedStage === '08') {
-        reached06++;
-      }
-      Object.values(prog.evaluations || {}).forEach((ev) => {
-        if (ev) bands.push(ev.scores.overallBand);
-      });
     });
 
-    const avgBand =
-      bands.length > 0
-        ? normalizeIeltsBand(bands.reduce((a, b) => a + b, 0) / bands.length).toFixed(1)
-        : '—';
-
     return {
-      registeredCount,
-      activeTodayCount,
-      passed00B,
-      reached06,
-      avgBand,
+      totalCount,
+      pendingOrExpiredCount,
+      lockedCount,
     };
   }, [learners]);
 
-  const handleDeleteLearner = async (id: string) => {
-    const target = learners.find((l) => l.id === id);
-    if (isOwnerGoogleConnected && target?.ownerUid) {
-      try {
-        await deleteFirestoreLearner(id);
-        setCloudLearners((prev) => prev.filter((l) => l.id !== id));
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Không thể xóa hồ sơ trên Firestore.');
+  const applyUpdatedProfileLocally = (updated: LearnerProfile) => {
+    const emailLower = updated.email.trim().toLowerCase();
+    localUpsertLearnerSnapshot(updated);
+    const patchList = (prev: LearnerProfile[]) => {
+      const idx = prev.findIndex(
+        (l) => l.id === updated.id || l.email.trim().toLowerCase() === emailLower
+      );
+      if (idx >= 0) {
+        return prev.map((l, i) => (i === idx ? { ...l, ...updated } : l));
       }
-    }
-    if (isFirebaseSessionToken) {
-      localDeleteLearner(id);
-      setServerLearners((prev) => prev.filter((l) => l.id !== id));
-      if (selectedLearnerId === id) setSelectedLearnerId(null);
-      return;
-    }
+      return [updated, ...prev];
+    };
+    setServerLearners(patchList);
+    setSheetLearners((prev) =>
+      prev.some((l) => l.id === updated.id || l.email.trim().toLowerCase() === emailLower)
+        ? patchList(prev)
+        : prev
+    );
+    setCloudLearners((prev) =>
+      prev.some((l) => l.id === updated.id || l.email.trim().toLowerCase() === emailLower)
+        ? patchList(prev)
+        : prev
+    );
+  };
+
+  const handleAccessControl = async (
+    target: LearnerProfile,
+    action: 'grant_months' | 'approve' | 'lock',
+    months?: number
+  ) => {
+    if (target.isDemo) return;
+    setError('');
+    setAccessFeedback('');
+    setAccessBusy(true);
+
     try {
-      const res = await fetch(`/api/admin/learners/${id}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${ownerToken}` },
-      });
-      if (res.ok) {
-        setServerLearners((prev) => prev.filter((l) => l.id !== id));
-        if (selectedLearnerId === id) {
-          setSelectedLearnerId(null);
+      let updatedProfile: LearnerProfile | null = null;
+
+      if (isOwnerGoogleConnected && target.ownerUid) {
+        try {
+          updatedProfile = await updateFirestoreLearnerAccess(target, action, months);
+        } catch (fbErr) {
+          console.warn('[Firestore Admin Access]', fbErr);
+        }
+      }
+
+      if (isFirebaseSessionToken) {
+        const localUpdated = localUpdateLearnerAccess(target.id, action, months, target);
+        updatedProfile = updatedProfile || localUpdated;
+        if (updatedProfile) {
+          await pushAdminAccessUpdateToSheet(updatedProfile, topics, action, months);
+        }
+      } else {
+        try {
+          const res = await fetch(`/api/admin/learners/${encodeURIComponent(target.id)}/access`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${ownerToken}`,
+            },
+            body: JSON.stringify({
+              action,
+              months,
+              learnerSnapshot: updatedProfile || target,
+            }),
+          });
+          const data = await parseJsonResponse<{ learner?: LearnerProfile; error?: string }>(res);
+          if (!res.ok || !data.learner) {
+            throw new Error(data.error || 'Không thể cập nhật quyền truy cập học viên.');
+          }
+          updatedProfile = data.learner;
+        } catch (err) {
+          if (isApiUnavailableError(err)) {
+            const localUpdated = localUpdateLearnerAccess(target.id, action, months, target);
+            updatedProfile = updatedProfile || localUpdated;
+            if (updatedProfile) {
+              await pushAdminAccessUpdateToSheet(updatedProfile, topics, action, months);
+            }
+          } else {
+            throw err;
+          }
+        }
+      }
+
+      if (updatedProfile) {
+        applyUpdatedProfileLocally(updatedProfile);
+        const expText = formatAccessDateDDMMYYYY(updatedProfile.expiresAt);
+        if (action === 'lock') {
+          setAccessFeedback(`Đã khóa tài khoản ${updatedProfile.fullName}.`);
+        } else if (action === 'approve') {
+          setAccessFeedback(
+            `Đã xác nhận duyệt học cho ${updatedProfile.fullName} (Hạn ${expText}).`
+          );
+        } else {
+          setAccessFeedback(
+            `Đã cấp thêm ${months || 1} tháng cho ${updatedProfile.fullName} • Hạn mới ${expText} (Tổng đã cấp: ${updatedProfile.grantedMonths || 0} tháng).`
+          );
         }
       }
     } catch (err) {
-      if (isApiUnavailableError(err)) {
-        localDeleteLearner(id);
-        setServerLearners((prev) => prev.filter((l) => l.id !== id));
-        if (selectedLearnerId === id) setSelectedLearnerId(null);
+      setError(err instanceof Error ? err.message : 'Lỗi cập nhật quyền truy cập.');
+    } finally {
+      setAccessBusy(false);
+    }
+  };
+
+  const confirmDeleteLearner = async () => {
+    const target = pendingDeleteLearner;
+    if (!target || target.isDemo) {
+      setPendingDeleteLearner(null);
+      return;
+    }
+
+    const id = target.id;
+    const emailLower = target.email.trim().toLowerCase();
+    setDeletingBusy(true);
+    setError('');
+    setAccessFeedback('');
+
+    try {
+      localDeleteLearner(id, emailLower);
+
+      if (isOwnerGoogleConnected && target.ownerUid) {
+        try {
+          await deleteFirestoreLearner(id);
+        } catch (fbErr) {
+          console.warn('[Firestore Delete]', fbErr);
+        }
       }
+
+      if (isFirebaseSessionToken) {
+        await pushDeleteLearnerToSheet(id, emailLower);
+      } else {
+        try {
+          const res = await fetch(
+            `/api/admin/learners/${encodeURIComponent(id)}?email=${encodeURIComponent(emailLower)}`,
+            {
+              method: 'DELETE',
+              headers: { Authorization: `Bearer ${ownerToken}` },
+            }
+          );
+          if (!res.ok) {
+            const data = await parseJsonResponse<{ error?: string }>(res).catch(() => ({}));
+            throw new Error((data as { error?: string }).error || 'Không thể xóa hồ sơ học viên.');
+          }
+        } catch (err) {
+          if (isApiUnavailableError(err)) {
+            await pushDeleteLearnerToSheet(id, emailLower);
+          } else {
+            throw err;
+          }
+        }
+      }
+
+      const removeFromList = (prev: LearnerProfile[]) =>
+        prev.filter((l) => l.id !== id && (!emailLower || l.email.trim().toLowerCase() !== emailLower));
+
+      setServerDeleted((prev) => [...prev, { id, email: emailLower }]);
+      setSheetDeleted((prev) => ({
+        ids: [...prev.ids, id],
+        emails: emailLower ? [...prev.emails, emailLower] : prev.emails,
+      }));
+      setServerLearners(removeFromList);
+      setSheetLearners(removeFromList);
+      setCloudLearners(removeFromList);
+      if (selectedLearnerId === id) {
+        setSelectedLearnerId(null);
+      }
+      setAccessFeedback(`Đã xóa vĩnh viễn hồ sơ ${target.fullName} và đưa vào danh sách chặn DaXoa.`);
+      setPendingDeleteLearner(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Không thể xóa hồ sơ học viên.');
+    } finally {
+      setDeletingBusy(false);
     }
   };
 
@@ -517,6 +1217,17 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
+            onClick={() => {
+              void handleCopyScript();
+              setShowScriptCode(true);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-950 hover:bg-amber-100 cursor-pointer"
+          >
+            {copiedScript ? <Check className="h-3.5 w-3.5 text-emerald-700" /> : <Copy className="h-3.5 w-3.5 text-amber-700" />}
+            <span>{copiedScript ? 'Đã sao chép Code.gs ✓' : 'Sao chép mã Code.gs 2 chiều'}</span>
+          </button>
+          <button
+            type="button"
             onClick={() => fetchLearners(false)}
             className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-4 py-2.5 text-xs font-bold text-teal-800 hover:bg-teal-100 cursor-pointer"
           >
@@ -543,15 +1254,49 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
 
       {/* Unified 2-Way Sync Status Strip */}
       {sheetStatus.needsScriptUpdate ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50/90 px-5 py-3.5 text-sm font-medium text-amber-950">
-          <div className="flex items-start gap-2.5">
-            <FileSpreadsheet className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-            <span>
-              <strong className="font-extrabold">Google Sheet đã kết nối chiều gửi:</strong> Hãy cập nhật hàm{' '}
-              <span className="font-mono font-bold">doGet</span> &amp; <span className="font-mono font-bold">doPost</span> mới trong Apps Script và{' '}
-              <strong>Triển khai phiên bản mới (New version)</strong> để web tự đọc danh sách học viên từ xa về bảng này.
-            </span>
+        <div className="space-y-3 rounded-2xl border border-amber-300 bg-amber-50/95 px-5 py-4 text-sm font-medium text-amber-950">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex items-start gap-2.5">
+              <FileSpreadsheet className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+              <div className="space-y-1">
+                <div>
+                  <strong className="font-extrabold">
+                    Apps Script hiện tại chỉ đang chạy bản cũ (chưa trả về danh sách học viên):
+                  </strong>{' '}
+                  Vì vậy học viên đăng nhập ở trình duyệt hoặc máy tính khác chưa tự đổ về bảng Chính chủ.
+                </div>
+                <div className="text-xs font-semibold text-amber-900">
+                  Cách xử lý (1 phút, không cần đổi Secret URL): Bấm <strong>Sao chép mã Code.gs</strong> → dán đè toàn bộ vào{' '}
+                  <span className="font-mono">Code.gs</span> trong Apps Script và nhấn <strong>Lưu (Ctrl+S)</strong> →{' '}
+                  <strong>Triển khai → Quản lý triển khai → Chỉnh sửa → Phiên bản mới → Triển khai</strong>.
+                </div>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={handleCopyScript}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-amber-700 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-amber-800 cursor-pointer"
+              >
+                {copiedScript ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                <span>{copiedScript ? 'Đã sao chép Code.gs ✓' : 'Sao chép mã Code.gs 2 chiều'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowScriptCode((v) => !v)}
+                className="inline-flex items-center gap-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-bold text-amber-900 hover:bg-amber-100 cursor-pointer"
+              >
+                <span>{showScriptCode ? 'Ẩn mã' : 'Xem mã'}</span>
+                {showScriptCode ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+              </button>
+            </div>
           </div>
+
+          {showScriptCode && (
+            <pre className="max-h-72 overflow-auto rounded-xl border border-amber-200 bg-slate-900 p-4 font-mono text-xs leading-relaxed text-amber-100">
+              {APPS_SCRIPT_2WAY_CODE}
+            </pre>
+          )}
         </div>
       ) : sheetStatus.fetchFailed ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50/90 px-5 py-3.5 text-sm font-medium text-amber-950">
@@ -614,17 +1359,60 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
         </div>
       )}
 
-      {/* KPI Strip */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+      {showScriptCode && !sheetStatus.needsScriptUpdate && (
+        <div className="space-y-3 rounded-2xl border border-amber-300 bg-amber-50/95 px-5 py-4 text-sm font-medium text-amber-950">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="text-xs font-semibold text-amber-900">
+              Dán đè toàn bộ vào <span className="font-mono font-bold">Code.gs</span> trong Apps Script → nhấn{' '}
+              <strong>Lưu (Ctrl+S)</strong> → <strong>Triển khai → Quản lý triển khai → Chỉnh sửa → Phiên bản mới → Triển khai</strong>.
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={handleCopyScript}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-amber-700 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-amber-800 cursor-pointer"
+              >
+                {copiedScript ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                <span>{copiedScript ? 'Đã sao chép Code.gs ✓' : 'Sao chép mã'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowScriptCode(false)}
+                className="rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-bold text-amber-900 hover:bg-amber-100 cursor-pointer"
+              >
+                Đóng
+              </button>
+            </div>
+          </div>
+          <pre className="max-h-72 overflow-auto rounded-xl border border-amber-200 bg-slate-900 p-4 font-mono text-xs leading-relaxed text-amber-100">
+            {APPS_SCRIPT_2WAY_CODE}
+          </pre>
+        </div>
+      )}
+
+      {/* KPI Strip: 3 Cards */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {[
-          ['Đã đăng ký', String(stats.registeredCount), 'border-teal-200 bg-teal-50/60 text-teal-800'],
-          ['Hoạt động 24h qua', String(stats.activeTodayCount), 'border-emerald-300 bg-emerald-50/70 text-emerald-800'],
-          ['Đạt 100% Từ vựng', String(stats.passed00B), 'border-violet-200 bg-violet-50/60 text-violet-800'],
-          ['Tới Tự viết 06–08', String(stats.reached06), 'border-rose-200 bg-rose-50/60 text-rose-800'],
-          ['Overall Band TB', stats.avgBand, 'border-amber-300 bg-amber-50/60 text-amber-900'],
+          [
+            'Tổng học viên',
+            String(stats.totalCount),
+            'border-teal-200 bg-teal-50/70 text-teal-900',
+          ],
+          [
+            'Chờ duyệt / Hết hạn',
+            String(stats.pendingOrExpiredCount),
+            'border-amber-300 bg-amber-50/80 text-amber-900',
+          ],
+          [
+            'Đang khóa',
+            String(stats.lockedCount),
+            'border-rose-300 bg-rose-50/75 text-rose-900',
+          ],
         ].map(([label, val, classes]) => (
           <div key={label} className={`rounded-3xl border p-5 shadow-xs ${classes}`}>
-            <div className="text-xs font-bold text-slate-700">{label}</div>
+            <div className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+              {label}
+            </div>
             <div className="mt-2 font-mono tabular-nums text-3xl font-extrabold">{val}</div>
           </div>
         ))}
@@ -636,6 +1424,12 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
         </div>
       )}
 
+      {accessFeedback && (
+        <div className="rounded-2xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-900">
+          {accessFeedback}
+        </div>
+      )}
+
       {/* Main Split: Learner Directory + Detail Inspector */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         <div className="space-y-4 rounded-3xl border border-teal-200 bg-white/95 p-6 shadow-xs lg:col-span-6">
@@ -643,15 +1437,31 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
             <h2 className="text-lg font-extrabold text-slate-900">
               Danh sách Học viên ({filteredLearners.length})
             </h2>
-            <div className="relative">
-              <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Tìm tên hoặc Gmail..."
-                className="rounded-xl border border-teal-200 bg-[#FFFDF9] pl-9 pr-3 py-2 text-sm font-medium text-slate-900 outline-none focus:border-teal-600"
-              />
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative">
+                <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Tìm tên hoặc Gmail..."
+                  className="w-44 rounded-xl border border-teal-200 bg-[#FFFDF9] pl-9 pr-3 py-2 text-xs sm:text-sm font-medium text-slate-900 outline-none focus:border-teal-600"
+                />
+              </div>
+              <select
+                aria-label="Lọc theo trạng thái học viên"
+                value={statusFilter}
+                onChange={(e) =>
+                  setStatusFilter(e.target.value as 'all' | LearnerAccessStatus)
+                }
+                className="rounded-xl border border-violet-200 bg-[#FFFDF9] px-3 py-2 text-xs sm:text-sm font-bold text-slate-800 outline-none focus:border-violet-600 cursor-pointer"
+              >
+                <option value="all">Tất cả</option>
+                <option value="active">Đang hoạt động</option>
+                <option value="pending">Chờ xác nhận</option>
+                <option value="expired">Hết hạn</option>
+                <option value="locked">Đã khóa</option>
+              </select>
             </div>
           </div>
 
@@ -659,12 +1469,15 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
             <div className="py-10 text-center text-sm font-medium text-slate-600">
               Đang tải hồ sơ học viên...
             </div>
+          ) : filteredLearners.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-slate-200 py-10 text-center text-sm font-medium text-slate-500">
+              Không có học viên nào khớp bộ lọc hiện tại.
+            </div>
           ) : (
-            <div className="space-y-3 max-h-[520px] overflow-y-auto pr-1">
+            <div className="space-y-3 max-h-[560px] overflow-y-auto pr-1">
               {filteredLearners.map((item) => {
                 const prog = item.topicProgress[item.activeTopicId];
                 const isSelected = item.id === selectedLearnerId;
-                const activityBadge = !item.isDemo ? getActivityBadge(item.lastActiveAt) : null;
                 const evalCount = (['01', '02', '03', '04', '05', '06'] as WritingStageId[]).filter(
                   (st) => Boolean(prog?.evaluations?.[st])
                 ).length;
@@ -687,24 +1500,15 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
                         <span className="truncate text-base font-extrabold text-slate-900">
                           {item.fullName}
                         </span>
-                        {activityBadge && (
-                          <span
-                            className={`rounded-full border px-2 py-0.5 text-[10px] font-extrabold uppercase ${
-                              activityBadge.isLive
-                                ? 'border-emerald-300 bg-emerald-100 text-emerald-900'
-                                : 'border-teal-200 bg-teal-50 text-teal-800'
-                            }`}
-                          >
-                            {activityBadge.label}
-                          </span>
-                        )}
-                        {item.isDemo && (
+                        {item.isDemo ? (
                           <span className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-extrabold uppercase text-amber-800">
                             Demo
                           </span>
+                        ) : (
+                          renderAccessBadge(item)
                         )}
                       </div>
-                      <div className="truncate text-sm font-medium text-slate-700">
+                      <div className="mt-0.5 truncate text-sm font-medium text-slate-700">
                         {item.email}
                         {item.dob ? ` · Sinh ${item.dob}` : ''}
                       </div>
@@ -731,14 +1535,16 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
                       >
                         <Eye className="h-4 w-4" />
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteLearner(item.id)}
-                        className="rounded-xl border border-rose-200 bg-white p-2.5 text-rose-700 hover:bg-rose-100 cursor-pointer"
-                        title="Xóa hồ sơ"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                      {!item.isDemo && (
+                        <button
+                          type="button"
+                          onClick={() => setPendingDeleteLearner(item)}
+                          className="rounded-xl border border-rose-200 bg-white p-2.5 text-rose-700 hover:bg-rose-100 cursor-pointer"
+                          title="Xóa vĩnh viễn"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 );
@@ -757,10 +1563,19 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
             <>
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-violet-100 pb-4">
                 <div>
-                  <h3 className="text-lg font-extrabold text-slate-900">
-                    Chi tiết: {selectedLearner.fullName}
-                  </h3>
-                  <div className="text-sm font-medium text-slate-700">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-lg font-extrabold text-slate-900">
+                      Chi tiết: {selectedLearner.fullName}
+                    </h3>
+                    {selectedLearner.isDemo ? (
+                      <span className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-extrabold uppercase text-amber-800">
+                        Tài khoản Demo
+                      </span>
+                    ) : (
+                      renderAccessBadge(selectedLearner)
+                    )}
+                  </div>
+                  <div className="mt-1 text-sm font-medium text-slate-700">
                     Đề hiện tại:{' '}
                     {topics.find((t) => t.id === selectedLearner.activeTopicId)?.titleVi ||
                       selectedLearner.activeTopicId}
@@ -780,6 +1595,102 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
                   <span>Đặt lại về Nền tảng 01</span>
                 </button>
               </div>
+
+              {/* Quyền Quản Trị Giáo Viên */}
+              {(() => {
+                const effStatus = computeEffectiveAccessStatus(selectedLearner);
+                const isExpired = effStatus === 'expired';
+                const isDemoAccount = Boolean(selectedLearner.isDemo);
+
+                return (
+                  <div className="rounded-2xl border-2 border-violet-200 bg-gradient-to-br from-violet-50/70 via-white to-teal-50/70 p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <ShieldCheck className="h-4 w-4 text-violet-700" />
+                        <span className="text-sm font-extrabold text-slate-900">
+                          Quyền Quản Trị Giáo Viên
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-600">
+                        {!isDemoAccount && (selectedLearner.grantedMonths || 0) > 0 && (
+                          <span className="font-mono tabular-nums text-teal-800">
+                            Đã cấp: {selectedLearner.grantedMonths} tháng
+                          </span>
+                        )}
+                        {isDemoAccount && (
+                          <span className="text-[11px] font-semibold text-amber-800">
+                            Hồ sơ Demo luôn mở để dùng thử
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Hàng 1: Cấp thời hạn 1–12 tháng & Gia hạn */}
+                    <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-teal-200 bg-white p-2.5">
+                      <div className="flex items-center gap-2">
+                        <label
+                          htmlFor="grant-months-select"
+                          className="text-xs font-extrabold text-slate-800 whitespace-nowrap"
+                        >
+                          Chọn thời hạn:
+                        </label>
+                        <select
+                          id="grant-months-select"
+                          disabled={isDemoAccount || accessBusy}
+                          value={grantMonths}
+                          onChange={(e) => setGrantMonths(Number(e.target.value))}
+                          className="rounded-lg border border-teal-200 bg-[#FFFDF9] px-2.5 py-1.5 text-xs font-extrabold text-teal-900 outline-none focus:border-teal-600 disabled:opacity-50 cursor-pointer"
+                        >
+                          {Array.from({ length: 12 }, (_, idx) => idx + 1).map((m) => (
+                            <option key={m} value={m}>
+                              + {m} tháng
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <button
+                        type="button"
+                        disabled={isDemoAccount || accessBusy}
+                        onClick={() =>
+                          void handleAccessControl(selectedLearner, 'grant_months', grantMonths)
+                        }
+                        className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-2 text-xs font-extrabold text-white shadow-xs transition hover:from-emerald-700 hover:to-teal-700 disabled:opacity-50 cursor-pointer"
+                      >
+                        <span>{isExpired ? '↻ Gia hạn thêm tháng' : '✦ Cấp quyền / Gia hạn'}</span>
+                      </button>
+                    </div>
+
+                    {/* Hàng 2: 3 nút hành động nhanh */}
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                      <button
+                        type="button"
+                        disabled={isDemoAccount || accessBusy}
+                        onClick={() => void handleAccessControl(selectedLearner, 'approve')}
+                        className="inline-flex items-center justify-center rounded-xl bg-emerald-700 px-3 py-2.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-emerald-800 disabled:opacity-50 cursor-pointer"
+                      >
+                        ✓ Xác nhận duyệt học (Mặc định +1 tháng)
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isDemoAccount || accessBusy}
+                        onClick={() => void handleAccessControl(selectedLearner, 'lock')}
+                        className="inline-flex items-center justify-center rounded-xl bg-amber-600 px-3 py-2.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-amber-700 disabled:opacity-50 cursor-pointer"
+                      >
+                        🔒 Khóa tài khoản
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isDemoAccount || accessBusy}
+                        onClick={() => setPendingDeleteLearner(selectedLearner)}
+                        className="inline-flex items-center justify-center rounded-xl bg-rose-700 px-3 py-2.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-rose-800 disabled:opacity-50 cursor-pointer"
+                      >
+                        🗑 Xóa vĩnh viễn
+                      </button>
+                    </div>
+                  </div>
+                );
+              })()}
 
               <div className="grid grid-cols-3 gap-3 text-sm">
                 <div className="rounded-2xl border border-teal-200 bg-teal-50 p-3.5">
@@ -867,6 +1778,60 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
           </button>
         </div>
       </form>
+
+      {/* Permanent Delete Confirmation Modal */}
+      {pendingDeleteLearner && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-learner-dialog-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
+        >
+          <div className="w-full max-w-md rounded-3xl border-2 border-rose-200 bg-white p-6 shadow-xl space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-rose-100 text-rose-700">
+                <AlertTriangle className="h-6 w-6" />
+              </div>
+              <div>
+                <h3
+                  id="delete-learner-dialog-title"
+                  className="text-lg font-extrabold text-slate-900"
+                >
+                  Xác nhận xóa vĩnh viễn học viên?
+                </h3>
+                <p className="mt-1 text-sm font-semibold text-slate-700">
+                  {pendingDeleteLearner.fullName} ({pendingDeleteLearner.email})
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-rose-200 bg-rose-50/75 p-3.5 text-xs font-semibold leading-relaxed text-rose-950">
+              Thao tác này sẽ xóa toàn bộ dòng học viên trên Google Sheet (đồng thời ghi vào tab chặn{' '}
+              <span className="font-mono font-bold">DaXoa</span> để chống ghi đè ngược), xóa khỏi danh sách web và tự động ngắt phiên đăng nhập của học viên đó trong vòng 10 giây.
+            </div>
+
+            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+              <button
+                type="button"
+                disabled={deletingBusy}
+                onClick={() => setPendingDeleteLearner(null)}
+                className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              >
+                Hủy bỏ
+              </button>
+              <button
+                type="button"
+                disabled={deletingBusy}
+                onClick={() => void confirmDeleteLearner()}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-rose-700 px-4 py-2.5 text-xs font-extrabold text-white shadow-sm hover:bg-rose-800 disabled:opacity-60 cursor-pointer"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>{deletingBusy ? 'Đang xóa vĩnh viễn...' : '🗑 Xóa vĩnh viễn'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

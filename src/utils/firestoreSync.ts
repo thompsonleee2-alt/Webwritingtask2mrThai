@@ -16,10 +16,12 @@ import { BUILTIN_TOPICS } from '../data/topics';
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import type {
   BandLevelRecord,
+  LearnerAccessStatus,
   LearnerProfile,
   StageId,
   TopicProgress,
 } from '../types';
+import { addMonthsToAccessExpiry } from './accessControl';
 import {
   evaluateAllTopicsBandMastery,
   getBandTierProfile,
@@ -103,6 +105,20 @@ function docToLearnerProfile(docId: string, raw: Record<string, unknown>): Learn
       ? lastActiveVal
       : new Date().toISOString();
 
+  const validStatuses: LearnerAccessStatus[] = ['active', 'pending', 'expired', 'locked'];
+  const rawStatus =
+    typeof raw.accessStatus === 'string'
+      ? raw.accessStatus.trim().toLowerCase()
+      : typeof raw.status === 'string'
+        ? raw.status.trim().toLowerCase()
+        : '';
+  const accessStatus: LearnerAccessStatus =
+    !rawStatus || rawStatus === 'approved'
+      ? 'active'
+      : validStatuses.includes(rawStatus as LearnerAccessStatus)
+        ? (rawStatus as LearnerAccessStatus)
+        : 'active';
+
   return {
     id: typeof raw.id === 'string' ? raw.id : docId,
     ownerUid: typeof raw.ownerUid === 'string' ? raw.ownerUid : docId,
@@ -112,6 +128,10 @@ function docToLearnerProfile(docId: string, raw: Record<string, unknown>): Learn
     currentBand: typeof raw.currentBand === 'number' ? raw.currentBand : 5.5,
     targetBand: typeof raw.targetBand === 'number' ? raw.targetBand : 6.5,
     isDemo: Boolean(raw.isDemo),
+    accessStatus,
+    expiresAt: typeof raw.expiresAt === 'string' ? raw.expiresAt : '',
+    grantedMonths: typeof raw.grantedMonths === 'number' ? raw.grantedMonths : 0,
+    accessUpdatedAt: typeof raw.accessUpdatedAt === 'string' ? raw.accessUpdatedAt : undefined,
     createdAt,
     lastActiveAt,
     activeTopicId: typeof raw.activeTopicId === 'string' ? raw.activeTopicId : BUILTIN_TOPICS[0].id,
@@ -244,6 +264,9 @@ export async function upsertFirestoreLearnerOnLogin(
     currentBand: cleanCurrentBand,
     targetBand: parsedTarget,
     isDemo: false,
+    accessStatus: 'pending' as LearnerAccessStatus,
+    expiresAt: '',
+    grantedMonths: 0,
     activeTopicId: normalizeValidId(firstTopic.id),
     topicProgress: initialTopicProgress,
     lastActiveAt: nowIso,
@@ -268,6 +291,9 @@ export async function upsertFirestoreLearnerOnLogin(
       currentBand: cleanCurrentBand,
       targetBand: parsedTarget,
       isDemo: false,
+      accessStatus: 'pending',
+      expiresAt: '',
+      grantedMonths: 0,
       createdAt: nowIso,
       lastActiveAt: nowIso,
       activeTopicId: firstTopic.id,
@@ -528,3 +554,83 @@ export async function resetFirestoreLearnerStage(
     lastActiveAt: nowIso,
   };
 }
+
+export function subscribeFirestoreLearner(
+  uid: string,
+  onUpdate: (learner: LearnerProfile) => void,
+  onDeleted: () => void,
+  onError?: (err: unknown) => void
+): () => void {
+  const docPath = `${LEARNERS_COLLECTION}/${uid}`;
+  return onSnapshot(
+    doc(db, LEARNERS_COLLECTION, uid),
+    (snapshot) => {
+      if (!snapshot.exists()) {
+        onDeleted();
+        return;
+      }
+      onUpdate(docToLearnerProfile(snapshot.id, snapshot.data() as Record<string, unknown>));
+    },
+    (error) => {
+      try {
+        handleFirestoreError(error, OperationType.GET, docPath);
+      } catch (wrapped) {
+        onError?.(wrapped);
+      }
+    }
+  );
+}
+
+export async function updateFirestoreLearnerAccess(
+  learner: LearnerProfile,
+  action: 'grant_months' | 'approve' | 'lock',
+  months?: number
+): Promise<LearnerProfile> {
+  const uid = learner.id;
+  const docPath = `${LEARNERS_COLLECTION}/${uid}`;
+  const nowIso = new Date().toISOString();
+
+  let nextStatus: LearnerAccessStatus = 'active';
+  let nextExpiresAt = learner.expiresAt || '';
+  let nextGrantedMonths = learner.grantedMonths || 0;
+
+  if (action === 'lock') {
+    nextStatus = 'locked';
+  } else if (action === 'approve') {
+    nextStatus = 'active';
+    const currentExpMs = nextExpiresAt ? new Date(nextExpiresAt).getTime() : NaN;
+    if (Number.isNaN(currentExpMs) || currentExpMs <= Date.now()) {
+      nextExpiresAt = addMonthsToAccessExpiry(undefined, 1);
+      nextGrantedMonths += 1;
+    }
+  } else if (action === 'grant_months') {
+    const addM = Math.max(1, Math.min(12, Math.floor(Number(months) || 1)));
+    nextStatus = 'active';
+    nextExpiresAt = addMonthsToAccessExpiry(nextExpiresAt, addM);
+    nextGrantedMonths += addM;
+  }
+
+  try {
+    await updateDoc(
+      doc(db, LEARNERS_COLLECTION, uid),
+      sanitizeForFirestore({
+        accessStatus: nextStatus,
+        expiresAt: nextExpiresAt,
+        grantedMonths: nextGrantedMonths,
+        accessUpdatedAt: nowIso,
+        updatedAt: serverTimestamp(),
+      })
+    );
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, docPath);
+  }
+
+  return {
+    ...learner,
+    accessStatus: nextStatus,
+    expiresAt: nextExpiresAt,
+    grantedMonths: nextGrantedMonths,
+    accessUpdatedAt: nowIso,
+  };
+}
+

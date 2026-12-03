@@ -9,6 +9,7 @@ import {
 
 interface OnboardingSectionProps {
   loading: boolean;
+  noticeMessage?: string;
   onLoginSubmit: (data: {
     fullName: string;
     email: string;
@@ -20,6 +21,7 @@ interface OnboardingSectionProps {
 
 export const OnboardingSection: React.FC<OnboardingSectionProps> = ({
   loading,
+  noticeMessage,
   onLoginSubmit,
 }) => {
   const [fullName, setFullName] = useState('');
@@ -40,15 +42,6 @@ export const OnboardingSection: React.FC<OnboardingSectionProps> = ({
     if (!allowed.includes(targetBand)) {
       setTargetBand(allowed[allowed.length - 1] ?? Math.min(9.0, band + 0.5));
     }
-  };
-
-  const handleFillSampleLogin = () => {
-    setError('');
-    setFullName('Phạm Gia Bảo');
-    setEmail('giabao.ielts@gmail.com');
-    setDob('2003-08-15');
-    setCurrentBand(5.5);
-    setTargetBand(7.0);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -143,30 +136,23 @@ export const OnboardingSection: React.FC<OnboardingSectionProps> = ({
         {/* Form Đăng nhập / Tạo hồ sơ mới */}
         <section className="flex flex-col justify-between rounded-3xl border border-teal-200 bg-white/95 p-6 shadow-xs sm:p-8">
           <div>
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <span className="inline-flex rounded-full border border-teal-200 bg-teal-50 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-teal-800">
-                  Bản để đăng nhập &amp; thực hành thật
-                </span>
-                <h2 className="mt-2 text-2xl font-extrabold text-slate-900">
-                  Đăng Nhập / Tạo Hồ Sơ Học Viên
-                </h2>
-                <p className="mt-1 text-sm font-medium text-slate-600">
-                  Nhập Gmail cá nhân để tự học từ đầu (hoặc quay lại đúng bài đang làm).
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={handleFillSampleLogin}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-3.5 py-2 text-xs font-bold text-teal-900 transition hover:bg-teal-100 disabled:opacity-50 cursor-pointer whitespace-nowrap"
-                >
-                  <UserPlus className="h-3.5 w-3.5 text-teal-700" />
-                  <span>Điền mẫu đăng nhập</span>
-                </button>
-              </div>
+            <div>
+              <span className="inline-flex rounded-full border border-teal-200 bg-teal-50 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-teal-800">
+                Bản để đăng nhập &amp; thực hành thật
+              </span>
+              <h2 className="mt-2 text-2xl font-extrabold text-slate-900">
+                Đăng Nhập / Tạo Hồ Sơ Học Viên
+              </h2>
+              <p className="mt-1 text-sm font-medium text-slate-600">
+                Nhập Gmail cá nhân để tự học từ đầu (hoặc quay lại đúng bài đang làm).
+              </p>
             </div>
+
+            {noticeMessage && (
+              <div className="mt-4 rounded-2xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm font-bold text-rose-900">
+                {noticeMessage}
+              </div>
+            )}
 
             <form onSubmit={handleSubmit} className="mt-5 space-y-5">
               <div>
@@ -178,7 +164,7 @@ export const OnboardingSection: React.FC<OnboardingSectionProps> = ({
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Ví dụ: Phạm Gia Bảo"
+                  placeholder="Nhập họ và tên học viên"
                   className="mt-1.5 w-full rounded-2xl border border-teal-200 bg-[#FFFDF9] px-4 py-3 text-[15px] font-medium text-slate-900 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
                 />
               </div>

@@ -6,6 +6,7 @@
 3. **Learner Ownership & PII Isolation**: A `/learners/{learnerId}` document contains PII (`fullName`, `email`, `dob`). Only the owning user (`learnerId == request.auth.uid && resource.data.ownerUid == request.auth.uid`) or the verified Owner (`thompsonleee2@gmail.com` or `/admins/{uid}`) may read, list, update, or delete it.
 4. **Immutable Fields**: `id`, `ownerUid`, and `createdAt` cannot be changed after creation.
 5. **Strict Server Timestamps & Bounded Payloads**: `createdAt` and `updatedAt` must equal `request.time`. Every string, ID, map, and list is length-bounded.
+6. **Teacher-Only Access Control**: Learners can only create accounts with `accessStatus: 'pending'`, `expiresAt: ''`, `grantedMonths: 0`, and are strictly forbidden from modifying `accessStatus`, `expiresAt`, `grantedMonths`, or `accessUpdatedAt` on update.
 
 ## 2. Dirty Dozen Adversarial Payloads (Must Return `PERMISSION_DENIED`)
 1. Unauthenticated read or write on `/learners/{uid}`.
@@ -16,7 +17,8 @@
 6. Learner attempting to mutate `ownerUid` or `createdAt` during update (Immortal Field bypass).
 7. Learner providing client-forged `createdAt` or `updatedAt` != `request.time` (Timestamp spoofing).
 8. Learner injecting oversized `fullName` (> 120 chars) or invalid ID characters (`"../bad"`).
-9. Learner forging `isDemo: true` on self-created document.
+9. Learner forging `isDemo: true` or `accessStatus: 'active'` / `grantedMonths: 12` on self-created document (Privilege Escalation).
 10. Non-admin attempting `create`, `update`, or `delete` on `/admins/{uid}` (Self-Assigned Role escalation).
 11. Learner sending `levelHistory` containing non-map element or > 20 items (Array Poisoning).
-12. Learner updating `currentBand` using sync-only fields or passing out-of-range band (`12.0`).
+12. Learner updating `accessStatus`, `expiresAt`, or `grantedMonths` on their own profile (Access Control Bypass).
+

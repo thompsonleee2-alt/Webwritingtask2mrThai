@@ -50,6 +50,25 @@
           "type": "boolean",
           "description": "Whether this profile is a demo record."
         },
+        "accessStatus": {
+          "type": "string",
+          "enum": ["active", "pending", "expired", "locked"],
+          "description": "Teacher-controlled access status for the learner account."
+        },
+        "expiresAt": {
+          "type": "string",
+          "description": "ISO timestamp when the learner access package expires (empty until granted).",
+          "maxLength": 64
+        },
+        "grantedMonths": {
+          "type": "number",
+          "description": "Total cumulative months granted by the teacher (0-1200)."
+        },
+        "accessUpdatedAt": {
+          "type": "string",
+          "description": "ISO timestamp of the latest teacher access update.",
+          "maxLength": 64
+        },
         "activeTopicId": {
           "type": "string",
           "description": "Currently selected topic ID.",

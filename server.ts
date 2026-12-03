@@ -8,6 +8,7 @@ import { GoogleGenAI, Type } from '@google/genai';
 import type {
   BandLevelRecord,
   IELTSTopic,
+  LearnerAccessStatus,
   LearnerProfile,
   QuickLearnerSummary,
   StageEvaluation,
@@ -15,6 +16,10 @@ import type {
   TopicProgress,
   WritingStageId,
 } from './src/types.ts';
+import {
+  addMonthsToAccessExpiry,
+  computeEffectiveAccessStatus,
+} from './src/utils/accessControl.ts';
 import {
   doesScoresMeetTargetPass,
   evaluateAllTopicsBandMastery,
@@ -60,8 +65,15 @@ function getFirebaseApiKey(): string {
   return '';
 }
 
+interface DeletedLearnerRecord {
+  id: string;
+  email: string;
+  deletedAt: string;
+}
+
 interface StudioDatabase {
   learners: LearnerProfile[];
+  deletedLearners?: DeletedLearnerRecord[];
   customTopics: IELTSTopic[];
 }
 
@@ -324,13 +336,16 @@ function buildFilledDemoLearner(createdAtOverride?: string): LearnerProfile {
   };
 
   return {
-    id: 'learner-demo-minh-anh',
-    fullName: 'Nguyễn Minh Anh',
-    email: 'minhanh.ielts@gmail.com',
+    id: 'learner-demo-thanh-nam',
+    fullName: 'Nguyễn Thành Nam',
+    email: 'thanhnam.demo@gmail.com',
     dob: '2004-05-14',
     currentBand: 6.5,
     targetBand: 7.5,
     isDemo: true,
+    accessStatus: 'active',
+    expiresAt: addMonthsToAccessExpiry(undefined, 12),
+    grantedMonths: 12,
     createdAt,
     lastActiveAt: now,
     activeTopicId: 'topic-ai-automation',
@@ -424,7 +439,7 @@ function buildFilledDemoLearner(createdAtOverride?: string): LearnerProfile {
         stage07Report: {
           generatedAt: t(1),
           overallSummaryVi:
-            'Học viên Nguyễn Minh Anh đã hoàn thành xuất sắc toàn bộ lộ trình từ Giai đoạn 01 (Band 6.5) lên tới bài Tự viết độc lập Giai đoạn 06 (Band 7.5), đạt đúng mục tiêu Band 7.5 đề ra. Tư duy PEEL và chuỗi lập luận nhân–quả A → B → C được giữ vững khi chuyển sang đề bài mới.',
+            'Học viên Nguyễn Thành Nam đã hoàn thành xuất sắc toàn bộ lộ trình từ Giai đoạn 01 (Band 6.5) lên tới bài Tự viết độc lập Giai đoạn 06 (Band 7.5), đạt đúng mục tiêu Band 7.5 đề ra. Tư duy PEEL và chuỗi lập luận nhân–quả A → B → C được giữ vững khi chuyển sang đề bài mới.',
           strengthsVi: [
             'Làm chủ 25/25 từ vựng & collocation mục tiêu và vận dụng tự nhiên vào bối cảnh câu.',
             'Chuỗi giải thích A → B → C rõ ràng, không nhảy cóc ý ở cả hai đoạn Thân bài.',
@@ -1051,97 +1066,19 @@ function buildFilledDemoLearner(createdAtOverride?: string): LearnerProfile {
   };
 }
 
-function buildFreshLoginableLearner(): LearnerProfile {
-  const now = new Date(Date.now() - 3600000 * 12).toISOString();
-  const initialTopic = getRequiredTopicsForLevel(BUILTIN_TOPICS, 6.5)[0] || BUILTIN_TOPICS[0];
-  return {
-    id: 'learner-sample-thao-vy',
-    fullName: 'Lê Thảo Vy',
-    email: 'thaovy.ielts@gmail.com',
-    dob: '2005-09-20',
-    currentBand: 5.0,
-    targetBand: 6.5,
-    isDemo: false,
-    createdAt: now,
-    lastActiveAt: now,
-    activeTopicId: initialTopic.id,
-    topicProgress: {
-      [initialTopic.id]: createInitialTopicProgress(
-        initialTopic.id,
-        initialTopic.approaches[0]?.id || ''
-      ),
-    },
-  };
-}
+const FAKE_SAMPLE_IDS = new Set(['learner-sample-hoang-nam', 'learner-sample-thao-vy']);
+const FAKE_SAMPLE_EMAILS = new Set([
+  'hoangnam.study@gmail.com',
+  'thaovy.ielts@gmail.com',
+  'hoangnam.ielts@gmail.com',
+  'thaovy.writing@gmail.com',
+]);
 
 function seedDatabase(): StudioDatabase {
   const demoLearner = buildFilledDemoLearner();
-
-  const sampleLearner: LearnerProfile = {
-    id: 'learner-sample-hoang-nam',
-    fullName: 'Trần Hoàng Nam',
-    email: 'hoangnam.study@gmail.com',
-    dob: '2002-11-08',
-    currentBand: 6.0,
-    targetBand: 7.0,
-    isDemo: false,
-    createdAt: new Date(Date.now() - 86400000 * 3).toISOString(),
-    lastActiveAt: new Date(Date.now() - 3600000 * 4).toISOString(),
-    activeTopicId: 'topic-ai-automation',
-    topicProgress: {
-      'topic-ai-automation': {
-        topicId: 'topic-ai-automation',
-        selectedApproachId: 'approach-balanced',
-        stage00ACompleted: true,
-        stage00B: {
-          copiedToNotebook: true,
-          flashcardStatus: {},
-          flashcardsCompleted: true,
-          quizPassed100: true,
-          unmasteredIds: [],
-          quizAttempts: 2,
-        },
-        unlockedStage: '02',
-        drafts: {
-          '01': 'In recent decades, the proliferation of artificial intelligence has transformed labor markets worldwide. While some argue that automation causes structural unemployment, I believe it offers long-term economic vitality provided that governments invest in workforce reskilling.',
-        },
-        evaluations: {
-          '01': {
-            stageId: '01',
-            submittedAt: new Date(Date.now() - 3600000 * 4).toISOString(),
-            learnerText:
-              'In recent decades, the proliferation of artificial intelligence has transformed labor markets worldwide. While some argue that automation causes structural unemployment, I believe it offers long-term economic vitality provided that governments invest in workforce reskilling.',
-            wordCount: 38,
-            scores: { tr: 7.0, cc: 7.0, lr: 7.5, gra: 7.0, overallBand: 7.0 },
-            passed: true,
-            peelLogicScore: {
-              pointClear: true,
-              abcChainScore: 8,
-              exampleRelevant: true,
-              linkStrong: true,
-              logicCommentVi: 'Mở bài paraphrase sắc nét và nêu rõ lập trường có điều kiện (balanced conditional stance).',
-            },
-            summaryVi: 'Mở bài đạt chuẩn Band 7.0+, sử dụng tốt các collocations mục tiêu như proliferation, structural unemployment và workforce reskilling.',
-            criteriaFeedback: {
-              trVi: 'Trả lời trực tiếp câu hỏi với quan điểm rõ ràng.',
-              ccVi: 'Mạch liên kết mượt mà bằng cấu trúc tương phản While... provided that...',
-              lrVi: 'Từ vựng học thuật chính xác, tự nhiên.',
-              graVi: 'Câu phức kiểm soát tốt, không lỗi ngữ pháp.',
-            },
-            errors: [],
-            modelUpgradeEn:
-              'In recent decades, the rapid proliferation of artificial intelligence has fundamentally reshaped global labor markets. Although critics contend that automation triggers structural unemployment, I maintain that it fosters sustainable economic vitality provided governments prioritize continuous workforce reskilling.',
-          },
-        },
-        evaluationHistory: [],
-      },
-    },
-  };
-
-  const freshLearner = buildFreshLoginableLearner();
-
   return {
-    learners: [demoLearner, sampleLearner, freshLearner],
+    learners: [demoLearner],
+    deletedLearners: [],
     customTopics: [],
   };
 }
@@ -1161,8 +1098,17 @@ function ensureDatabase(): StudioDatabase {
     const rawLearners = Array.isArray(parsed.learners) ? parsed.learners : [];
     let mutated = false;
 
-    let learners = rawLearners.map((l) => {
-      if (l.id === 'learner-demo-minh-anh' || l.isDemo) {
+    const filteredRaw = rawLearners.filter((l) => {
+      const em = String(l.email || '').trim().toLowerCase();
+      if (FAKE_SAMPLE_IDS.has(l.id) || FAKE_SAMPLE_EMAILS.has(em)) {
+        mutated = true;
+        return false;
+      }
+      return true;
+    });
+
+    let learners = filteredRaw.map((l) => {
+      if (l.id === 'learner-demo-minh-anh' || l.id === 'learner-demo-thanh-nam' || l.isDemo) {
         const progAi = l.topicProgress?.['topic-ai-automation'];
         const progEnv = l.topicProgress?.['topic-env-tax'];
         const progEdu = l.topicProgress?.['topic-edu-practical'];
@@ -1170,6 +1116,8 @@ function ensureDatabase(): StudioDatabase {
         const progT3Cs = l.topicProgress?.['t3-cause-sol'];
         const progT2Pn = l.topicProgress?.['t2-pos-neg'];
         const progT2Cs = l.topicProgress?.['t2-cause-sol'];
+        const isLegacyDemoIdentity =
+          l.id !== 'learner-demo-thanh-nam' || l.fullName !== 'Nguyễn Thành Nam';
         const isUnpromotedLegacyDemo =
           normalizeIeltsBand(l.targetBand || 7.5) === 7.5 &&
           normalizeIeltsBand(l.currentBand || 6.0) === 6.0 &&
@@ -1178,6 +1126,7 @@ function ensureDatabase(): StudioDatabase {
           normalizeIeltsBand(l.targetBand || 7.5) === 7.5 &&
           normalizeIeltsBand(l.currentBand || 6.5) === 6.5;
         if (
+          isLegacyDemoIdentity ||
           isUnpromotedLegacyDemo ||
           (isBaseDemoBand &&
             (Object.keys(progAi?.evaluations || {}).length < 6 ||
@@ -1201,25 +1150,28 @@ function ensureDatabase(): StudioDatabase {
         typeof l.currentBand === 'number' && Number.isFinite(l.currentBand)
           ? Math.min(8.5, normalizeIeltsBand(l.currentBand))
           : fallbackCurrent;
+      const rawAccess = String(l.accessStatus || '').trim().toLowerCase();
+      let resolvedAccessStatus = l.accessStatus;
+      if (!rawAccess || rawAccess === 'approved') {
+        resolvedAccessStatus = 'active';
+        mutated = true;
+      }
       return {
         ...l,
+        accessStatus: resolvedAccessStatus,
         currentBand: normalizedCurrent,
         targetBand: Math.min(getMaxAllowedTargetBand(normalizedCurrent), Math.max(normalizedCurrent + 0.5, normalizedTarget)),
       };
     });
 
-    if (!learners.some((l) => l.id === 'learner-demo-minh-anh' || l.isDemo)) {
+    if (!learners.some((l) => l.id === 'learner-demo-thanh-nam' || l.isDemo)) {
       learners = [buildFilledDemoLearner(), ...learners];
-      mutated = true;
-    }
-
-    if (!learners.some((l) => l.email.toLowerCase() === 'thaovy.ielts@gmail.com')) {
-      learners = [...learners, buildFreshLoginableLearner()];
       mutated = true;
     }
 
     const result: StudioDatabase = {
       learners,
+      deletedLearners: Array.isArray(parsed.deletedLearners) ? parsed.deletedLearners : [],
       customTopics: Array.isArray(parsed.customTopics) ? parsed.customTopics : [],
     };
 
@@ -1366,7 +1318,7 @@ function summarizeLearner(learner: LearnerProfile): QuickLearnerSummary {
 }
 
 async function forwardLeadToAppsScript(payload: {
-  action: 'register' | 'login' | 'progress';
+  action: 'register' | 'login' | 'progress' | 'admin_access' | 'delete_learner';
   fullName: string;
   email: string;
   dob: string;
@@ -1381,6 +1333,9 @@ async function forwardLeadToAppsScript(payload: {
   completedEvalCount?: number;
   latestOverallBand?: number | null;
   stageSummary?: string;
+  accessStatus?: LearnerAccessStatus;
+  expiresAt?: string;
+  grantedMonths?: number;
 }): Promise<boolean> {
   const webhookUrl = getAppsScriptWebhookUrl();
   if (!webhookUrl) return false;
@@ -1402,6 +1357,47 @@ async function forwardLeadToAppsScript(payload: {
     return res.ok;
   } catch (err) {
     console.warn('[Apps Script Webhook] Không thể gửi dữ liệu (bỏ qua để không chặn đăng nhập):', err);
+    return false;
+  }
+}
+
+async function callAppsScriptAdminGet(params: {
+  action: 'grant_months' | 'approve' | 'lock' | 'delete';
+  email: string;
+  learnerId: string;
+  months?: number;
+  expiresAt?: string;
+  grantedMonths?: number;
+}): Promise<boolean> {
+  const webhookUrl = getAppsScriptWebhookUrl();
+  if (!webhookUrl) return false;
+  try {
+    const sep = webhookUrl.includes('?') ? '&' : '?';
+    const qs = new URLSearchParams({
+      action: params.action,
+      email: params.email.trim().toLowerCase(),
+      learnerId: params.learnerId,
+      t: String(Date.now()),
+    });
+    if (params.months !== undefined) {
+      qs.set('months', String(params.months));
+    }
+    if (params.expiresAt !== undefined) {
+      qs.set('expiresAt', params.expiresAt);
+    }
+    if (params.grantedMonths !== undefined) {
+      qs.set('grantedMonths', String(params.grantedMonths));
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 7000);
+    const res = await fetch(`${webhookUrl}${sep}${qs.toString()}`, {
+      redirect: 'follow',
+      headers: { Accept: 'application/json' },
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    return res.ok;
+  } catch {
     return false;
   }
 }
@@ -1448,6 +1444,11 @@ async function startServer() {
     const db = ensureDatabase();
 
     if (learnerId) {
+      const deletedList = db.deletedLearners || [];
+      if (deletedList.some((d) => d.id === learnerId)) {
+        res.status(410).json({ error: 'Hồ sơ học viên này đã bị giáo viên xóa vĩnh viễn.', deleted: true });
+        return;
+      }
       const found = db.learners.find((l) => l.id === learnerId);
       if (!found) {
         res.status(404).json({ error: 'Không tìm thấy hồ sơ học viên này.' });
@@ -1501,6 +1502,9 @@ async function startServer() {
 
       existing.fullName = cleanName;
       existing.dob = cleanDob;
+      if (!existing.accessStatus || String(existing.accessStatus).toLowerCase() === 'approved') {
+        existing.accessStatus = 'active';
+      }
       existing.lastActiveAt = new Date().toISOString();
       saveDatabase(db);
       if (!skipWebhook) {
@@ -1528,6 +1532,10 @@ async function startServer() {
       currentBand: cleanCurrentBand,
       targetBand: parsedTarget,
       isDemo: false,
+      accessStatus: 'pending',
+      expiresAt: '',
+      grantedMonths: 0,
+      accessUpdatedAt: now,
       createdAt: now,
       lastActiveAt: now,
       activeTopicId: firstTopic.id,
@@ -1538,6 +1546,11 @@ async function startServer() {
         ),
       },
     };
+    if (Array.isArray(db.deletedLearners) && db.deletedLearners.length > 0) {
+      db.deletedLearners = db.deletedLearners.filter(
+        (d) => d.email.toLowerCase() !== cleanEmail
+      );
+    }
     db.learners.push(newLearner);
     saveDatabase(db);
     if (!skipWebhook) {
@@ -1549,6 +1562,9 @@ async function startServer() {
         currentBand: newLearner.currentBand,
         targetBand: newLearner.targetBand,
         learnerId: newLearner.id,
+        accessStatus: 'pending',
+        expiresAt: '',
+        grantedMonths: 0,
       });
     }
     res.json({ learner: newLearner });
@@ -1558,7 +1574,9 @@ async function startServer() {
   app.post('/api/learners/demo', (req, res) => {
     const db = ensureDatabase();
     const forceReset = Boolean((req.body as { reset?: boolean } | undefined)?.reset);
-    let idx = db.learners.findIndex((l) => l.isDemo || l.id === 'learner-demo-minh-anh');
+    let idx = db.learners.findIndex(
+      (l) => l.isDemo || l.id === 'learner-demo-thanh-nam' || l.id === 'learner-demo-minh-anh'
+    );
     if (idx < 0) {
       const seeded = buildFilledDemoLearner();
       db.learners.unshift(seeded);
@@ -1577,6 +1595,7 @@ async function startServer() {
         normalizeIeltsBand(existing.currentBand || 6.5) === 6.5;
       if (
         forceReset ||
+        existing.fullName !== 'Nguyễn Thành Nam' ||
         (isBaseDemoBand &&
           (Object.keys(progAi?.evaluations || {}).length < 6 ||
             !progAi?.stage07Report ||
@@ -1607,6 +1626,10 @@ async function startServer() {
     };
 
     const db = ensureDatabase();
+    if ((db.deletedLearners || []).some((d) => d.id === id)) {
+      res.status(410).json({ error: 'Tài khoản đã bị giáo viên xóa vĩnh viễn.', deleted: true });
+      return;
+    }
     const learner = db.learners.find((l) => l.id === id);
     if (!learner) {
       res.status(404).json({ error: 'Không tìm thấy học viên để đồng bộ.' });
@@ -1622,6 +1645,126 @@ async function startServer() {
     learner.lastActiveAt = new Date().toISOString();
     saveDatabase(db);
     res.json({ syncedAt: learner.lastActiveAt, learner });
+  });
+
+  // Learner access status polling endpoint (checks server DB + Apps Script check_access)
+  app.get('/api/learners/:id/access-status', async (req, res) => {
+    const { id } = req.params;
+    const emailQuery = typeof req.query.email === 'string' ? req.query.email.trim().toLowerCase() : '';
+    const db = ensureDatabase();
+
+    const isDeletedLocal = (db.deletedLearners || []).some(
+      (d) => d.id === id || (emailQuery && d.email.toLowerCase() === emailQuery)
+    );
+    if (isDeletedLocal) {
+      res.json({ deleted: true, found: false });
+      return;
+    }
+
+    const learner = db.learners.find(
+      (l) => l.id === id || (emailQuery && l.email.toLowerCase() === emailQuery)
+    );
+
+    // Also query Apps Script check_access if configured so teacher updates on another origin propagate immediately
+    const webhookUrl = getAppsScriptWebhookUrl();
+    if (webhookUrl && (emailQuery || learner?.email)) {
+      try {
+        const targetEmail = emailQuery || learner?.email || '';
+        const sep = webhookUrl.includes('?') ? '&' : '?';
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5000);
+        const sheetRes = await fetch(
+          `${webhookUrl}${sep}action=check_access&learnerId=${encodeURIComponent(id)}&email=${encodeURIComponent(targetEmail)}&t=${Date.now()}`,
+          { redirect: 'follow', headers: { Accept: 'application/json' }, signal: controller.signal }
+        );
+        clearTimeout(timer);
+        const sheetData = (await sheetRes.json()) as {
+          deleted?: boolean;
+          explicitDeleted?: boolean;
+          found?: boolean;
+          accessStatus?: string;
+          status?: string;
+          expiresAt?: string;
+          grantedMonths?: number;
+        };
+        const confirmedDeletedFromSheet = Boolean(sheetData.explicitDeleted);
+
+        if (confirmedDeletedFromSheet) {
+          if (learner) {
+            db.deletedLearners = [
+              ...(db.deletedLearners || []),
+              { id, email: targetEmail, deletedAt: new Date().toISOString() },
+            ].slice(-200);
+            db.learners = db.learners.filter(
+              (l) => l.id !== id && (!targetEmail || l.email.toLowerCase() !== targetEmail.toLowerCase())
+            );
+            saveDatabase(db);
+          }
+          res.json({ deleted: true, found: false });
+          return;
+        }
+        const rawSheetAccess = String(sheetData.accessStatus ?? sheetData.status ?? '')
+          .trim()
+          .toLowerCase();
+        const validStatuses: LearnerAccessStatus[] = ['active', 'pending', 'expired', 'locked'];
+        const normalizedSheetStatus: LearnerAccessStatus =
+          !rawSheetAccess || rawSheetAccess === 'approved'
+            ? 'active'
+            : validStatuses.includes(rawSheetAccess as LearnerAccessStatus)
+              ? (rawSheetAccess as LearnerAccessStatus)
+              : 'active';
+
+        if (sheetData.found && learner && !learner.isDemo) {
+          const sheetMonths = Math.max(0, Number(sheetData.grantedMonths) || 0);
+          const localMonths = learner.grantedMonths || 0;
+          // Sync authoritative Sheet decision when Sheet has explicit teacher action or newer state
+          if (
+            normalizedSheetStatus === 'locked' ||
+            (normalizedSheetStatus === 'active' && sheetMonths >= localMonths)
+          ) {
+            learner.accessStatus = normalizedSheetStatus;
+            if (sheetData.expiresAt) learner.expiresAt = sheetData.expiresAt;
+            if (sheetMonths >= localMonths) learner.grantedMonths = sheetMonths;
+            saveDatabase(db);
+          }
+        } else if (sheetData.found && !learner) {
+          const effStatus = computeEffectiveAccessStatus({
+            isDemo: false,
+            accessStatus: normalizedSheetStatus,
+            expiresAt: sheetData.expiresAt || '',
+          });
+          res.json({
+            deleted: false,
+            found: true,
+            accessStatus: effStatus,
+            expiresAt: sheetData.expiresAt || '',
+            grantedMonths: Number(sheetData.grantedMonths) || 0,
+          });
+          return;
+        }
+      } catch {
+        // Ignore transient sheet network error and return local DB status below
+      }
+    }
+
+    if (!learner) {
+      res.json({ deleted: false, found: false });
+      return;
+    }
+
+    const eff = computeEffectiveAccessStatus(learner);
+    if (eff === 'expired' && learner.accessStatus !== 'expired' && !learner.isDemo) {
+      learner.accessStatus = 'expired';
+      saveDatabase(db);
+    }
+
+    res.json({
+      deleted: false,
+      found: true,
+      accessStatus: eff,
+      expiresAt: learner.expiresAt || '',
+      grantedMonths: learner.grantedMonths || 0,
+    });
   });
 
   // Stage 08 Band Promotion / Continue Practice
@@ -1861,6 +2004,15 @@ async function startServer() {
         latestOverallBand:
           typeof body.latestOverallBand === 'number' ? body.latestOverallBand : null,
         stageSummary: typeof body.stageSummary === 'string' ? body.stageSummary : '',
+        accessStatus:
+          body.accessStatus === 'active' ||
+          body.accessStatus === 'pending' ||
+          body.accessStatus === 'expired' ||
+          body.accessStatus === 'locked'
+            ? body.accessStatus
+            : undefined,
+        expiresAt: typeof body.expiresAt === 'string' ? body.expiresAt : undefined,
+        grantedMonths: typeof body.grantedMonths === 'number' ? body.grantedMonths : undefined,
       });
     }
     res.json({ ok: true, forwarded });
@@ -1868,10 +2020,26 @@ async function startServer() {
 
   app.get('/api/admin/learners', requireOwner, (_req, res) => {
     const db = ensureDatabase();
+    let mutated = false;
+    const nowMs = Date.now();
+    db.learners.forEach((l) => {
+      if (!l.isDemo && l.accessStatus === 'active' && l.expiresAt) {
+        const expMs = new Date(l.expiresAt).getTime();
+        if (!Number.isNaN(expMs) && expMs <= nowMs) {
+          l.accessStatus = 'expired';
+          mutated = true;
+        }
+      }
+    });
+    if (mutated) saveDatabase(db);
     const learners = [...db.learners].sort(
       (a, b) => new Date(b.lastActiveAt).getTime() - new Date(a.lastActiveAt).getTime()
     );
-    res.json({ learners, customTopics: db.customTopics });
+    res.json({
+      learners,
+      deletedLearners: db.deletedLearners || [],
+      customTopics: db.customTopics,
+    });
   });
 
   app.get('/api/admin/sheet-learners', requireOwner, async (_req, res) => {
@@ -1891,13 +2059,19 @@ async function startServer() {
       });
       clearTimeout(timer);
       const text = await response.text();
-      const parsed = JSON.parse(text) as { learners?: unknown[] };
+      const parsed = JSON.parse(text) as {
+        learners?: unknown[];
+        deletedEmails?: string[];
+        deletedIds?: string[];
+      };
       if (Array.isArray(parsed.learners)) {
         res.json({
           configured: true,
           needsScriptUpdate: false,
           fetchFailed: false,
           learners: parsed.learners,
+          deletedEmails: Array.isArray(parsed.deletedEmails) ? parsed.deletedEmails : [],
+          deletedIds: Array.isArray(parsed.deletedIds) ? parsed.deletedIds : [],
         });
       } else {
         res.json({
@@ -1912,17 +2086,163 @@ async function startServer() {
     }
   });
 
-  app.delete('/api/admin/learners/:id', requireOwner, (req, res) => {
+  app.post('/api/admin/learners/:id/access', requireOwner, async (req, res) => {
     const { id } = req.params;
+    const { action, months, learnerSnapshot } = req.body as {
+      action?: 'grant_months' | 'approve' | 'lock';
+      months?: number;
+      learnerSnapshot?: Partial<LearnerProfile>;
+    };
+    if (action !== 'grant_months' && action !== 'approve' && action !== 'lock') {
+      res.status(400).json({ error: 'Thao tác phân quyền không hợp lệ.' });
+      return;
+    }
+
     const db = ensureDatabase();
-    const before = db.learners.length;
-    db.learners = db.learners.filter((l) => l.id !== id);
-    if (db.learners.length === before) {
+    let learner = db.learners.find(
+      (l) =>
+        l.id === id ||
+        (learnerSnapshot?.email &&
+          l.email.toLowerCase() === learnerSnapshot.email.trim().toLowerCase())
+    );
+
+    if (!learner && learnerSnapshot?.email) {
+      const firstTopic = BUILTIN_TOPICS[0];
+      learner = {
+        id,
+        fullName: learnerSnapshot.fullName || learnerSnapshot.email,
+        email: learnerSnapshot.email.trim().toLowerCase(),
+        dob: learnerSnapshot.dob || '',
+        currentBand: Number(learnerSnapshot.currentBand) || 5.5,
+        targetBand: Number(learnerSnapshot.targetBand) || 6.5,
+        isDemo: false,
+        accessStatus: learnerSnapshot.accessStatus || 'pending',
+        expiresAt: learnerSnapshot.expiresAt || '',
+        grantedMonths: Number(learnerSnapshot.grantedMonths) || 0,
+        createdAt: learnerSnapshot.createdAt || new Date().toISOString(),
+        lastActiveAt: learnerSnapshot.lastActiveAt || new Date().toISOString(),
+        activeTopicId: learnerSnapshot.activeTopicId || firstTopic.id,
+        topicProgress: learnerSnapshot.topicProgress || {
+          [firstTopic.id]: createInitialTopicProgress(
+            firstTopic.id,
+            firstTopic.approaches[0]?.id || ''
+          ),
+        },
+      };
+      db.learners.push(learner);
+    }
+
+    if (!learner) {
       res.status(404).json({ error: 'Không tìm thấy học viên.' });
       return;
     }
+
+    const nowIso = new Date().toISOString();
+    let nextStatus: LearnerAccessStatus = 'active';
+    let nextExpiresAt = learner.expiresAt || '';
+    let nextGrantedMonths = learner.grantedMonths || 0;
+
+    if (action === 'lock') {
+      nextStatus = 'locked';
+    } else if (action === 'approve') {
+      nextStatus = 'active';
+      const currentExpMs = nextExpiresAt ? new Date(nextExpiresAt).getTime() : NaN;
+      if (Number.isNaN(currentExpMs) || currentExpMs <= Date.now()) {
+        nextExpiresAt = addMonthsToAccessExpiry(undefined, 1);
+        nextGrantedMonths += 1;
+      }
+    } else if (action === 'grant_months') {
+      const addM = Math.max(1, Math.min(12, Math.floor(Number(months) || 1)));
+      nextStatus = 'active';
+      nextExpiresAt = addMonthsToAccessExpiry(nextExpiresAt, addM);
+      nextGrantedMonths += addM;
+    }
+
+    learner.accessStatus = nextStatus;
+    learner.expiresAt = nextExpiresAt;
+    learner.grantedMonths = nextGrantedMonths;
+    learner.accessUpdatedAt = nowIso;
+
+    if (Array.isArray(db.deletedLearners)) {
+      db.deletedLearners = db.deletedLearners.filter(
+        (d) => d.id !== learner!.id && d.email.toLowerCase() !== learner!.email.toLowerCase()
+      );
+    }
+
     saveDatabase(db);
-    res.json({ ok: true });
+
+    await Promise.all([
+      callAppsScriptAdminGet({
+        action,
+        email: learner.email,
+        learnerId: learner.id,
+        months: action === 'grant_months' ? Math.max(1, Math.min(12, Math.floor(Number(months) || 1))) : undefined,
+        expiresAt: learner.expiresAt,
+        grantedMonths: learner.grantedMonths,
+      }),
+      forwardLeadToAppsScript({
+        action: 'admin_access',
+        fullName: learner.fullName,
+        email: learner.email,
+        dob: learner.dob,
+        currentBand: learner.currentBand,
+        targetBand: learner.targetBand,
+        learnerId: learner.id,
+        timestamp: learner.lastActiveAt,
+        activeTopicId: learner.activeTopicId,
+        unlockedStage: learner.topicProgress[learner.activeTopicId]?.unlockedStage || '00A',
+        quizPassed100: Boolean(learner.topicProgress[learner.activeTopicId]?.stage00B?.quizPassed100),
+        accessStatus: learner.accessStatus,
+        expiresAt: learner.expiresAt,
+        grantedMonths: learner.grantedMonths,
+      }),
+    ]);
+
+    res.json({ learner });
+  });
+
+  app.delete('/api/admin/learners/:id', requireOwner, async (req, res) => {
+    const { id } = req.params;
+    const emailParam = typeof req.query.email === 'string' ? req.query.email.trim().toLowerCase() : '';
+    const db = ensureDatabase();
+    const target = db.learners.find(
+      (l) => l.id === id || (emailParam && l.email.toLowerCase() === emailParam)
+    );
+    const resolvedEmail = (target?.email || emailParam).trim().toLowerCase();
+
+    db.learners = db.learners.filter(
+      (l) => l.id !== id && (!resolvedEmail || l.email.toLowerCase() !== resolvedEmail)
+    );
+
+    const nextDeleted = db.deletedLearners || [];
+    if (!nextDeleted.some((d) => d.id === id || (resolvedEmail && d.email.toLowerCase() === resolvedEmail))) {
+      nextDeleted.push({
+        id,
+        email: resolvedEmail,
+        deletedAt: new Date().toISOString(),
+      });
+    }
+    db.deletedLearners = nextDeleted.slice(-200);
+    saveDatabase(db);
+
+    await Promise.all([
+      callAppsScriptAdminGet({
+        action: 'delete',
+        email: resolvedEmail,
+        learnerId: id,
+      }),
+      forwardLeadToAppsScript({
+        action: 'delete_learner',
+        fullName: target?.fullName || '',
+        email: resolvedEmail,
+        dob: target?.dob || '',
+        currentBand: target?.currentBand || 5.5,
+        targetBand: target?.targetBand || 6.5,
+        learnerId: id,
+      }),
+    ]);
+
+    res.json({ ok: true, deletedId: id, deletedEmail: resolvedEmail });
   });
 
   app.post('/api/admin/learners/:id/reset-stage', requireOwner, (req, res) => {

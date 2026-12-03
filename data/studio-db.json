@@ -1,22 +1,22 @@
 {
   "learners": [
     {
-      "id": "learner-demo-minh-anh",
-      "fullName": "Nguyễn Minh Anh",
-      "email": "minhanh.ielts@gmail.com",
+      "id": "learner-demo-thanh-nam",
+      "fullName": "Nguyễn Thành Nam",
+      "email": "thanhnam.demo@gmail.com",
       "dob": "2004-05-14",
       "currentBand": 6.5,
       "targetBand": 7.5,
       "isDemo": true,
       "createdAt": "2026-12-02T01:27:29.393Z",
-      "lastActiveAt": "2026-12-02T09:32:19.262Z",
+      "lastActiveAt": "2026-12-03T09:24:09.150Z",
       "activeTopicId": "topic-ai-automation",
       "levelHistory": [
         {
           "fromBand": 5,
           "toBand": 6.5,
           "tierKey": "6.0-6.5",
-          "completedAt": "2026-11-30T04:53:27.519Z",
+          "completedAt": "2026-11-30T13:02:59.210Z",
           "stage08ScorePercent": 93,
           "completedTopics": [
             {
@@ -114,7 +114,7 @@
           "evaluations": {
             "01": {
               "stageId": "01",
-              "submittedAt": "2026-12-01T10:53:27.519Z",
+              "submittedAt": "2026-12-01T19:02:59.210Z",
               "learnerText": "In recent decades, the rapid proliferation of artificial intelligence and automation has reshaped the global labor market. Although this shift may trigger structural unemployment in the short term, I believe it is largely a positive development provided that governments prioritize workforce reskilling.",
               "wordCount": 44,
               "scores": {
@@ -152,7 +152,7 @@
             },
             "02": {
               "stageId": "02",
-              "submittedAt": "2026-12-01T14:53:27.519Z",
+              "submittedAt": "2026-12-01T23:02:59.210Z",
               "learnerText": "Admittedly, fast adoption of automated systems can create noticeable disruption for low-skilled staff. When machines handle repetitive tasks with low cost, companies tend to phase out manual positions and make many traditional skills redundant. As a consequence, vulnerable employees earn less money, which widens the income gap. For example, in modern logistics hubs, automated sorting robots have replaced many human packers.",
               "wordCount": 68,
               "scores": {
@@ -197,7 +197,7 @@
             },
             "03": {
               "stageId": "03",
-              "submittedAt": "2026-12-01T18:53:27.519Z",
+              "submittedAt": "2026-12-02T03:02:59.210Z",
               "learnerText": "Nevertheless, the long-term productivity benefits of artificial intelligence outweigh these transitional difficulties. By operating accurately around the clock, technology helps enterprises boost operational efficiency and improve workplace safety. With the financial resources saved, firms and policymakers can invest in workforce reskilling so employees move into high-value cognitive roles such as data analysis or system supervision. For instance, training subsidy schemes in Singapore have helped thousands of factory workers adapt to the digital economy.",
               "wordCount": 77,
               "scores": {
@@ -235,7 +235,7 @@
             },
             "04": {
               "stageId": "04",
-              "submittedAt": "2026-12-01T21:53:27.519Z",
+              "submittedAt": "2026-12-02T06:02:59.210Z",
               "learnerText": "In conclusion, although automation inevitably shrinks certain traditional occupations in the immediate future, I still contend that it represents a positive step forward for the future of work, provided that society mitigates the adverse repercussions through continuous training networks.",
               "wordCount": 41,
               "scores": {
@@ -273,7 +273,7 @@
             },
             "05": {
               "stageId": "05",
-              "submittedAt": "2026-12-02T00:53:27.519Z",
+              "submittedAt": "2026-12-02T09:02:59.210Z",
               "learnerText": "In recent decades, the rapid proliferation of artificial intelligence and automation has reshaped the global labor market. Although this shift may trigger structural unemployment in the short term, I believe it is largely a positive development provided that governments prioritize workforce reskilling.\n\nAdmittedly, fast adoption of automated systems can create noticeable disruption for low-skilled staff. When machines handle repetitive tasks with low cost, companies tend to phase out manual positions and make many traditional skills redundant. As a consequence, vulnerable employees earn less money, which widens the income gap. For example, in modern logistics hubs, automated sorting robots have replaced many human packers.\n\nNevertheless, the long-term productivity benefits of artificial intelligence outweigh these transitional difficulties. By operating accurately around the clock, technology helps enterprises boost operational efficiency and improve workplace safety. With the financial resources saved, firms and policymakers can invest in workforce reskilling so employees move into high-value cognitive roles such as data analysis or system supervision. For instance, training subsidy schemes in Singapore have helped thousands of factory workers adapt to the digital economy.\n\nIn conclusion, although automation inevitably shrinks certain traditional occupations in the immediate future, I still contend that it represents a positive step forward for the future of work, provided that society mitigates the adverse repercussions through continuous training networks.",
               "wordCount": 230,
               "scores": {
@@ -311,7 +311,7 @@
             },
             "06": {
               "stageId": "06",
-              "submittedAt": "2026-12-02T02:53:27.519Z",
+              "submittedAt": "2026-12-02T11:02:59.210Z",
               "learnerText": "In many nations, remote working enabled by digital technology is rapidly becoming a standard employment model. Although working from home can weaken spontaneous team bonding, I strongly believe that its advantages for productivity and work-life balance far outweigh these drawbacks.\n\nOn the one hand, prolonged remote arrangements may create communication barriers and social isolation for some employees. Because face-to-face interaction is replaced by scheduled video calls, colleagues have fewer casual exchanges to resolve misunderstandings quickly. As a result, new staff members may struggle to adapt to company culture and feel disconnected from team goals. For instance, several technology firms reported slower onboarding speeds when junior developers worked exclusively from home.\n\nOn the other hand, flexible telecommuting delivers substantial economic and personal benefits that surpass these challenges. By eliminating daily commuting hours, employees preserve mental energy and allocate more time to focused deep work and family care. Simultaneously, companies cut operating costs on office space and recruit diverse talent across geographic borders without relocation expenses. A clear illustration is that hybrid software companies frequently achieve higher staff retention alongside lower overhead expenditure.\n\nIn conclusion, while remote work requires deliberate digital communication practices to prevent isolation, its capacity to elevate worker autonomy and reduce operational burdens makes it a predominantly positive development.",
               "wordCount": 252,
               "scores": {
@@ -351,7 +351,7 @@
           "evaluationHistory": [
             {
               "stageId": "01",
-              "submittedAt": "2026-12-01T10:53:27.519Z",
+              "submittedAt": "2026-12-01T19:02:59.210Z",
               "learnerText": "In recent decades, the rapid proliferation of artificial intelligence and automation has reshaped the global labor market. Although this shift may trigger structural unemployment in the short term, I believe it is largely a positive development provided that governments prioritize workforce reskilling.",
               "wordCount": 44,
               "scores": {
@@ -389,7 +389,7 @@
             },
             {
               "stageId": "02",
-              "submittedAt": "2026-12-01T14:53:27.519Z",
+              "submittedAt": "2026-12-01T23:02:59.210Z",
               "learnerText": "Admittedly, fast adoption of automated systems can create noticeable disruption for low-skilled staff. When machines handle repetitive tasks with low cost, companies tend to phase out manual positions and make many traditional skills redundant. As a consequence, vulnerable employees earn less money, which widens the income gap. For example, in modern logistics hubs, automated sorting robots have replaced many human packers.",
               "wordCount": 68,
               "scores": {
@@ -434,7 +434,7 @@
             },
             {
               "stageId": "03",
-              "submittedAt": "2026-12-01T18:53:27.519Z",
+              "submittedAt": "2026-12-02T03:02:59.210Z",
               "learnerText": "Nevertheless, the long-term productivity benefits of artificial intelligence outweigh these transitional difficulties. By operating accurately around the clock, technology helps enterprises boost operational efficiency and improve workplace safety. With the financial resources saved, firms and policymakers can invest in workforce reskilling so employees move into high-value cognitive roles such as data analysis or system supervision. For instance, training subsidy schemes in Singapore have helped thousands of factory workers adapt to the digital economy.",
               "wordCount": 77,
               "scores": {
@@ -472,7 +472,7 @@
             },
             {
               "stageId": "04",
-              "submittedAt": "2026-12-01T21:53:27.519Z",
+              "submittedAt": "2026-12-02T06:02:59.210Z",
               "learnerText": "In conclusion, although automation inevitably shrinks certain traditional occupations in the immediate future, I still contend that it represents a positive step forward for the future of work, provided that society mitigates the adverse repercussions through continuous training networks.",
               "wordCount": 41,
               "scores": {
@@ -510,7 +510,7 @@
             },
             {
               "stageId": "05",
-              "submittedAt": "2026-12-02T00:53:27.519Z",
+              "submittedAt": "2026-12-02T09:02:59.210Z",
               "learnerText": "In recent decades, the rapid proliferation of artificial intelligence and automation has reshaped the global labor market. Although this shift may trigger structural unemployment in the short term, I believe it is largely a positive development provided that governments prioritize workforce reskilling.\n\nAdmittedly, fast adoption of automated systems can create noticeable disruption for low-skilled staff. When machines handle repetitive tasks with low cost, companies tend to phase out manual positions and make many traditional skills redundant. As a consequence, vulnerable employees earn less money, which widens the income gap. For example, in modern logistics hubs, automated sorting robots have replaced many human packers.\n\nNevertheless, the long-term productivity benefits of artificial intelligence outweigh these transitional difficulties. By operating accurately around the clock, technology helps enterprises boost operational efficiency and improve workplace safety. With the financial resources saved, firms and policymakers can invest in workforce reskilling so employees move into high-value cognitive roles such as data analysis or system supervision. For instance, training subsidy schemes in Singapore have helped thousands of factory workers adapt to the digital economy.\n\nIn conclusion, although automation inevitably shrinks certain traditional occupations in the immediate future, I still contend that it represents a positive step forward for the future of work, provided that society mitigates the adverse repercussions through continuous training networks.",
               "wordCount": 230,
               "scores": {
@@ -548,7 +548,7 @@
             },
             {
               "stageId": "06",
-              "submittedAt": "2026-12-02T02:53:27.519Z",
+              "submittedAt": "2026-12-02T11:02:59.210Z",
               "learnerText": "In many nations, remote working enabled by digital technology is rapidly becoming a standard employment model. Although working from home can weaken spontaneous team bonding, I strongly believe that its advantages for productivity and work-life balance far outweigh these drawbacks.\n\nOn the one hand, prolonged remote arrangements may create communication barriers and social isolation for some employees. Because face-to-face interaction is replaced by scheduled video calls, colleagues have fewer casual exchanges to resolve misunderstandings quickly. As a result, new staff members may struggle to adapt to company culture and feel disconnected from team goals. For instance, several technology firms reported slower onboarding speeds when junior developers worked exclusively from home.\n\nOn the other hand, flexible telecommuting delivers substantial economic and personal benefits that surpass these challenges. By eliminating daily commuting hours, employees preserve mental energy and allocate more time to focused deep work and family care. Simultaneously, companies cut operating costs on office space and recruit diverse talent across geographic borders without relocation expenses. A clear illustration is that hybrid software companies frequently achieve higher staff retention alongside lower overhead expenditure.\n\nIn conclusion, while remote work requires deliberate digital communication practices to prevent isolation, its capacity to elevate worker autonomy and reduce operational burdens makes it a predominantly positive development.",
               "wordCount": 252,
               "scores": {
@@ -586,8 +586,8 @@
             }
           ],
           "stage07Report": {
-            "generatedAt": "2026-12-02T03:53:27.519Z",
-            "overallSummaryVi": "Học viên Nguyễn Minh Anh đã hoàn thành xuất sắc toàn bộ lộ trình từ Giai đoạn 01 (Band 6.5) lên tới bài Tự viết độc lập Giai đoạn 06 (Band 7.5), đạt đúng mục tiêu Band 7.5 đề ra. Tư duy PEEL và chuỗi lập luận nhân–quả A → B → C được giữ vững khi chuyển sang đề bài mới.",
+            "generatedAt": "2026-12-02T12:02:59.210Z",
+            "overallSummaryVi": "Học viên Nguyễn Thành Nam đã hoàn thành xuất sắc toàn bộ lộ trình từ Giai đoạn 01 (Band 6.5) lên tới bài Tự viết độc lập Giai đoạn 06 (Band 7.5), đạt đúng mục tiêu Band 7.5 đề ra. Tư duy PEEL và chuỗi lập luận nhân–quả A → B → C được giữ vững khi chuyển sang đề bài mới.",
             "strengthsVi": [
               "Làm chủ 25/25 từ vựng & collocation mục tiêu và vận dụng tự nhiên vào bối cảnh câu.",
               "Chuỗi giải thích A → B → C rõ ràng, không nhảy cóc ý ở cả hai đoạn Thân bài.",
@@ -682,7 +682,7 @@
             ]
           },
           "stage08Review": {
-            "completedAt": "2026-12-02T04:23:27.519Z",
+            "completedAt": "2026-12-02T12:32:59.210Z",
             "lastScorePercent": 94,
             "passed90": true,
             "attempts": 1
@@ -744,7 +744,7 @@
           "evaluations": {
             "01": {
               "stageId": "01",
-              "submittedAt": "2026-12-01T12:53:27.520Z",
+              "submittedAt": "2026-12-01T21:02:59.211Z",
               "learnerText": "It is often argued that escalating fuel prices is the most effective remedy for environmental degradation. Although higher petrol costs discourage unnecessary private vehicle use, I disagree that this measure alone constitutes the optimal solution, as ecological threats demand a multifaceted strategy.",
               "wordCount": 42,
               "scores": {
@@ -782,7 +782,7 @@
             },
             "02": {
               "stageId": "02",
-              "submittedAt": "2026-12-01T15:53:27.520Z",
+              "submittedAt": "2026-12-02T00:02:59.211Z",
               "learnerText": "On the one hand, fuel surcharges act as an immediate financial deterrent that encourages drivers to curb carbon emissions. However, where viable public transit is absent, suburban workers still rely on personal cars for daily commuting. As a result, steep fuel taxes disproportionately burden low-income households without eliminating urban air pollution. For instance, factory employees outside metro networks must absorb rising petrol expenses every month.",
               "wordCount": 65,
               "scores": {
@@ -820,7 +820,7 @@
             },
             "03": {
               "stageId": "03",
-              "submittedAt": "2026-12-01T19:53:27.520Z",
+              "submittedAt": "2026-12-02T04:02:59.211Z",
               "learnerText": "On the other hand, lasting environmental recovery requires a multifaceted strategy targeting the root causes of ecological degradation. Instead of taxing motorists alone, governments should invest in reliable bus networks while providing subsidies to incentivize green innovation across power and manufacturing sectors. When clean alternatives become affordable, societies can transition away from fossil fuel dependency smoothly. For example, Nordic nations reduced transport emissions rapidly by pairing metro expansion with electric vehicle incentives.",
               "wordCount": 72,
               "scores": {
@@ -858,7 +858,7 @@
             },
             "04": {
               "stageId": "04",
-              "submittedAt": "2026-12-01T22:53:27.520Z",
+              "submittedAt": "2026-12-02T07:02:59.211Z",
               "learnerText": "In conclusion, while raising fuel taxes helps moderate discretionary driving, it cannot serve as a single policy measure; combining public transit upgrades with renewable energy investment offers far stronger long-term protection.",
               "wordCount": 31,
               "scores": {
@@ -896,7 +896,7 @@
             },
             "05": {
               "stageId": "05",
-              "submittedAt": "2026-12-02T01:23:27.520Z",
+              "submittedAt": "2026-12-02T09:32:59.211Z",
               "learnerText": "It is often argued that escalating fuel prices is the most effective remedy for environmental degradation. Although higher petrol costs discourage unnecessary private vehicle use, I disagree that this measure alone constitutes the optimal solution, as ecological threats demand a multifaceted strategy.\n\nOn the one hand, fuel surcharges act as an immediate financial deterrent that encourages drivers to curb carbon emissions. However, where viable public transit is absent, suburban workers still rely on personal cars for daily commuting. As a result, steep fuel taxes disproportionately burden low-income households without eliminating urban air pollution. For instance, factory employees outside metro networks must absorb rising petrol expenses every month.\n\nOn the other hand, lasting environmental recovery requires a multifaceted strategy targeting the root causes of ecological degradation. Instead of taxing motorists alone, governments should invest in reliable bus networks while providing subsidies to incentivize green innovation across power and manufacturing sectors. When clean alternatives become affordable, societies can transition away from fossil fuel dependency smoothly. For example, Nordic nations reduced transport emissions rapidly by pairing metro expansion with electric vehicle incentives.\n\nIn conclusion, while raising fuel taxes helps moderate discretionary driving, it cannot serve as a single policy measure; combining public transit upgrades with renewable energy investment offers far stronger long-term protection.",
               "wordCount": 210,
               "scores": {
@@ -934,7 +934,7 @@
             },
             "06": {
               "stageId": "06",
-              "submittedAt": "2026-12-02T03:23:27.520Z",
+              "submittedAt": "2026-12-02T11:32:59.211Z",
               "learnerText": "Whether public funds should prioritize mass transit systems over constructing additional roads remains a central urban planning debate. I strongly agree that governments ought to invest heavily in public transportation rather than expanding highway networks.\n\nAdmittedly, building wider roads may ease bottlenecks in sparsely populated regions in the short term. However, new highway capacity consistently induces additional private vehicle use, which eventually recreates severe congestion and elevates urban air pollution levels. Moreover, sprawling road construction consumes valuable green land and increases long-term maintenance expenses for municipalities. For instance, several car-centric metropolitan areas saw traffic delays return within five years of opening new ring roads.\n\nConversely, funding viable public transit delivers sustainable mobility and environmental dividends. Modern metro lines and electric bus corridors move thousands of commuters per hour while consuming far less energy per passenger than individual automobiles. When reliable schedules and affordable fares make transit convenient, citizens willingly switch from private cars, thereby curbing carbon emissions and lowering household commuting costs. A clear illustration is Tokyo, where dense rail networks enable millions of residents to commute efficiently with minimal traffic gridlock.\n\nIn conclusion, expanding road networks merely postpones congestion, whereas sustained investment in public transportation provides an equitable, low-emission foundation for growing cities.",
               "wordCount": 204,
               "scores": {
@@ -974,7 +974,7 @@
           "evaluationHistory": [
             {
               "stageId": "01",
-              "submittedAt": "2026-12-01T12:53:27.520Z",
+              "submittedAt": "2026-12-01T21:02:59.211Z",
               "learnerText": "It is often argued that escalating fuel prices is the most effective remedy for environmental degradation. Although higher petrol costs discourage unnecessary private vehicle use, I disagree that this measure alone constitutes the optimal solution, as ecological threats demand a multifaceted strategy.",
               "wordCount": 42,
               "scores": {
@@ -1012,7 +1012,7 @@
             },
             {
               "stageId": "02",
-              "submittedAt": "2026-12-01T15:53:27.520Z",
+              "submittedAt": "2026-12-02T00:02:59.211Z",
               "learnerText": "On the one hand, fuel surcharges act as an immediate financial deterrent that encourages drivers to curb carbon emissions. However, where viable public transit is absent, suburban workers still rely on personal cars for daily commuting. As a result, steep fuel taxes disproportionately burden low-income households without eliminating urban air pollution. For instance, factory employees outside metro networks must absorb rising petrol expenses every month.",
               "wordCount": 65,
               "scores": {
@@ -1050,7 +1050,7 @@
             },
             {
               "stageId": "03",
-              "submittedAt": "2026-12-01T19:53:27.520Z",
+              "submittedAt": "2026-12-02T04:02:59.211Z",
               "learnerText": "On the other hand, lasting environmental recovery requires a multifaceted strategy targeting the root causes of ecological degradation. Instead of taxing motorists alone, governments should invest in reliable bus networks while providing subsidies to incentivize green innovation across power and manufacturing sectors. When clean alternatives become affordable, societies can transition away from fossil fuel dependency smoothly. For example, Nordic nations reduced transport emissions rapidly by pairing metro expansion with electric vehicle incentives.",
               "wordCount": 72,
               "scores": {
@@ -1088,7 +1088,7 @@
             },
             {
               "stageId": "04",
-              "submittedAt": "2026-12-01T22:53:27.520Z",
+              "submittedAt": "2026-12-02T07:02:59.211Z",
               "learnerText": "In conclusion, while raising fuel taxes helps moderate discretionary driving, it cannot serve as a single policy measure; combining public transit upgrades with renewable energy investment offers far stronger long-term protection.",
               "wordCount": 31,
               "scores": {
@@ -1126,7 +1126,7 @@
             },
             {
               "stageId": "05",
-              "submittedAt": "2026-12-02T01:23:27.520Z",
+              "submittedAt": "2026-12-02T09:32:59.211Z",
               "learnerText": "It is often argued that escalating fuel prices is the most effective remedy for environmental degradation. Although higher petrol costs discourage unnecessary private vehicle use, I disagree that this measure alone constitutes the optimal solution, as ecological threats demand a multifaceted strategy.\n\nOn the one hand, fuel surcharges act as an immediate financial deterrent that encourages drivers to curb carbon emissions. However, where viable public transit is absent, suburban workers still rely on personal cars for daily commuting. As a result, steep fuel taxes disproportionately burden low-income households without eliminating urban air pollution. For instance, factory employees outside metro networks must absorb rising petrol expenses every month.\n\nOn the other hand, lasting environmental recovery requires a multifaceted strategy targeting the root causes of ecological degradation. Instead of taxing motorists alone, governments should invest in reliable bus networks while providing subsidies to incentivize green innovation across power and manufacturing sectors. When clean alternatives become affordable, societies can transition away from fossil fuel dependency smoothly. For example, Nordic nations reduced transport emissions rapidly by pairing metro expansion with electric vehicle incentives.\n\nIn conclusion, while raising fuel taxes helps moderate discretionary driving, it cannot serve as a single policy measure; combining public transit upgrades with renewable energy investment offers far stronger long-term protection.",
               "wordCount": 210,
               "scores": {
@@ -1164,7 +1164,7 @@
             },
             {
               "stageId": "06",
-              "submittedAt": "2026-12-02T03:23:27.520Z",
+              "submittedAt": "2026-12-02T11:32:59.211Z",
               "learnerText": "Whether public funds should prioritize mass transit systems over constructing additional roads remains a central urban planning debate. I strongly agree that governments ought to invest heavily in public transportation rather than expanding highway networks.\n\nAdmittedly, building wider roads may ease bottlenecks in sparsely populated regions in the short term. However, new highway capacity consistently induces additional private vehicle use, which eventually recreates severe congestion and elevates urban air pollution levels. Moreover, sprawling road construction consumes valuable green land and increases long-term maintenance expenses for municipalities. For instance, several car-centric metropolitan areas saw traffic delays return within five years of opening new ring roads.\n\nConversely, funding viable public transit delivers sustainable mobility and environmental dividends. Modern metro lines and electric bus corridors move thousands of commuters per hour while consuming far less energy per passenger than individual automobiles. When reliable schedules and affordable fares make transit convenient, citizens willingly switch from private cars, thereby curbing carbon emissions and lowering household commuting costs. A clear illustration is Tokyo, where dense rail networks enable millions of residents to commute efficiently with minimal traffic gridlock.\n\nIn conclusion, expanding road networks merely postpones congestion, whereas sustained investment in public transportation provides an equitable, low-emission foundation for growing cities.",
               "wordCount": 204,
               "scores": {
@@ -1202,7 +1202,7 @@
             }
           ],
           "stage07Report": {
-            "generatedAt": "2026-12-02T03:53:27.520Z",
+            "generatedAt": "2026-12-02T12:02:59.211Z",
             "overallSummaryVi": "Hoàn thành xuất sắc dạng bài Agree / Disagree đạt mục tiêu Band 7.5.",
             "strengthsVi": [
               "Phản biện chính xác từ khóa \"the best way\" ngay từ Mở bài.",
@@ -1230,7 +1230,7 @@
             ]
           },
           "stage08Review": {
-            "completedAt": "2026-12-02T04:29:27.520Z",
+            "completedAt": "2026-12-02T12:38:59.211Z",
             "lastScorePercent": 95,
             "passed90": true,
             "attempts": 1
@@ -1292,7 +1292,7 @@
           "evaluations": {
             "01": {
               "stageId": "01",
-              "submittedAt": "2026-12-01T13:53:27.520Z",
+              "submittedAt": "2026-12-01T22:02:59.211Z",
               "learnerText": "The primary mission of tertiary education remains a subject of debate, with some prioritizing theoretical knowledge and others advocating career-specific training. This essay examines both perspectives before arguing that universities should strike a delicate balance between the two missions.",
               "wordCount": 39,
               "scores": {
@@ -1330,7 +1330,7 @@
             },
             "02": {
               "stageId": "02",
-              "submittedAt": "2026-12-01T16:53:27.520Z",
+              "submittedAt": "2026-12-02T01:02:59.211Z",
               "learnerText": "Advocates of pure academic rigor rightly emphasize the enduring value of foundational inquiry. Through theoretical study and independent research, undergraduates cultivate critical thinking faculties rather than relying on rote memorization. Because rapid technological change can render narrow technical skills obsolete within years, strong conceptual grounding fosters long-term intellectual adaptability. For example, computer science students who master core mathematics can easily learn emerging programming frameworks throughout their careers.",
               "wordCount": 67,
               "scores": {
@@ -1368,7 +1368,7 @@
             },
             "03": {
               "stageId": "03",
-              "submittedAt": "2026-12-01T20:53:27.520Z",
+              "submittedAt": "2026-12-02T05:02:59.211Z",
               "learnerText": "Nevertheless, preparing students for concrete professions is equally indispensable in modern economies. Employers expect vocational readiness alongside academic degrees when hiring recent graduates. By integrating work-integrated learning and structured internships to bridge the gap between lecture halls and workplaces, universities equip graduates with transferable soft skills and enable a smooth transition into competitive job markets. For instance, engineering faculties that partner with technology firms achieve consistently higher graduate employment rates.",
               "wordCount": 70,
               "scores": {
@@ -1406,7 +1406,7 @@
             },
             "04": {
               "stageId": "04",
-              "submittedAt": "2026-12-01T23:53:27.520Z",
+              "submittedAt": "2026-12-02T08:02:59.211Z",
               "learnerText": "In conclusion, while foundational scholarship builds lifelong intellectual resilience, embedding practical career preparation remains essential for graduate employability and societal progress.",
               "wordCount": 21,
               "scores": {
@@ -1444,7 +1444,7 @@
             },
             "05": {
               "stageId": "05",
-              "submittedAt": "2026-12-02T01:53:27.520Z",
+              "submittedAt": "2026-12-02T10:02:59.211Z",
               "learnerText": "The primary mission of tertiary education remains a subject of debate, with some prioritizing theoretical knowledge and others advocating career-specific training. This essay examines both perspectives before arguing that universities should strike a delicate balance between the two missions.\n\nAdvocates of pure academic rigor rightly emphasize the enduring value of foundational inquiry. Through theoretical study and independent research, undergraduates cultivate critical thinking faculties rather than relying on rote memorization. Because rapid technological change can render narrow technical skills obsolete within years, strong conceptual grounding fosters long-term intellectual adaptability. For example, computer science students who master core mathematics can easily learn emerging programming frameworks throughout their careers.\n\nNevertheless, preparing students for concrete professions is equally indispensable in modern economies. Employers expect vocational readiness alongside academic degrees when hiring recent graduates. By integrating work-integrated learning and structured internships to bridge the gap between lecture halls and workplaces, universities equip graduates with transferable soft skills and enable a smooth transition into competitive job markets. For instance, engineering faculties that partner with technology firms achieve consistently higher graduate employment rates.\n\nIn conclusion, while foundational scholarship builds lifelong intellectual resilience, embedding practical career preparation remains essential for graduate employability and societal progress.",
               "wordCount": 197,
               "scores": {
@@ -1482,7 +1482,7 @@
             },
             "06": {
               "stageId": "06",
-              "submittedAt": "2026-12-02T03:53:27.520Z",
+              "submittedAt": "2026-12-02T12:02:59.211Z",
               "learnerText": "An increasing number of secondary school leavers take a gap year to gain work experience or travel prior to entering university. While delaying formal study carries minor financial and academic risks, I believe the maturity and clarity gained far outweigh these disadvantages.\n\nOn the one hand, pausing education for twelve months can disrupt study momentum for some students. After earning regular wages or enjoying unstructured travel, young adults may find it difficult to readjust to strict reading schedules and examination pressures. Additionally, without careful budgeting, overseas travel can strain family finances or postpone entry into graduate professions by a year. For example, students who work solely in casual retail roles without saving often return to campus feeling fatigued rather than focused.\n\nOn the other hand, purposeful gap-year experiences foster independence and sharper career direction. Managing living expenses or working alongside older colleagues builds self-reliance and practical communication skills that classrooms rarely replicate. Consequently, students enter degree programs with clearer academic motivation, reducing costly major changes and dropout rates. A clear illustration is that university admissions surveys frequently report stronger classroom engagement among entrants who completed structured volunteering or internships before matriculation.\n\nIn conclusion, although a poorly planned break risks temporary study inertia, a structured gap year equips young people with resilience and clearer purpose that yield lasting academic benefits.",
               "wordCount": 219,
               "scores": {
@@ -1522,7 +1522,7 @@
           "evaluationHistory": [
             {
               "stageId": "01",
-              "submittedAt": "2026-12-01T13:53:27.520Z",
+              "submittedAt": "2026-12-01T22:02:59.211Z",
               "learnerText": "The primary mission of tertiary education remains a subject of debate, with some prioritizing theoretical knowledge and others advocating career-specific training. This essay examines both perspectives before arguing that universities should strike a delicate balance between the two missions.",
               "wordCount": 39,
               "scores": {
@@ -1560,7 +1560,7 @@
             },
             {
               "stageId": "02",
-              "submittedAt": "2026-12-01T16:53:27.520Z",
+              "submittedAt": "2026-12-02T01:02:59.211Z",
               "learnerText": "Advocates of pure academic rigor rightly emphasize the enduring value of foundational inquiry. Through theoretical study and independent research, undergraduates cultivate critical thinking faculties rather than relying on rote memorization. Because rapid technological change can render narrow technical skills obsolete within years, strong conceptual grounding fosters long-term intellectual adaptability. For example, computer science students who master core mathematics can easily learn emerging programming frameworks throughout their careers.",
               "wordCount": 67,
               "scores": {
@@ -1598,7 +1598,7 @@
             },
             {
               "stageId": "03",
-              "submittedAt": "2026-12-01T20:53:27.520Z",
+              "submittedAt": "2026-12-02T05:02:59.211Z",
               "learnerText": "Nevertheless, preparing students for concrete professions is equally indispensable in modern economies. Employers expect vocational readiness alongside academic degrees when hiring recent graduates. By integrating work-integrated learning and structured internships to bridge the gap between lecture halls and workplaces, universities equip graduates with transferable soft skills and enable a smooth transition into competitive job markets. For instance, engineering faculties that partner with technology firms achieve consistently higher graduate employment rates.",
               "wordCount": 70,
               "scores": {
@@ -1636,7 +1636,7 @@
             },
             {
               "stageId": "04",
-              "submittedAt": "2026-12-01T23:53:27.520Z",
+              "submittedAt": "2026-12-02T08:02:59.211Z",
               "learnerText": "In conclusion, while foundational scholarship builds lifelong intellectual resilience, embedding practical career preparation remains essential for graduate employability and societal progress.",
               "wordCount": 21,
               "scores": {
@@ -1674,7 +1674,7 @@
             },
             {
               "stageId": "05",
-              "submittedAt": "2026-12-02T01:53:27.520Z",
+              "submittedAt": "2026-12-02T10:02:59.211Z",
               "learnerText": "The primary mission of tertiary education remains a subject of debate, with some prioritizing theoretical knowledge and others advocating career-specific training. This essay examines both perspectives before arguing that universities should strike a delicate balance between the two missions.\n\nAdvocates of pure academic rigor rightly emphasize the enduring value of foundational inquiry. Through theoretical study and independent research, undergraduates cultivate critical thinking faculties rather than relying on rote memorization. Because rapid technological change can render narrow technical skills obsolete within years, strong conceptual grounding fosters long-term intellectual adaptability. For example, computer science students who master core mathematics can easily learn emerging programming frameworks throughout their careers.\n\nNevertheless, preparing students for concrete professions is equally indispensable in modern economies. Employers expect vocational readiness alongside academic degrees when hiring recent graduates. By integrating work-integrated learning and structured internships to bridge the gap between lecture halls and workplaces, universities equip graduates with transferable soft skills and enable a smooth transition into competitive job markets. For instance, engineering faculties that partner with technology firms achieve consistently higher graduate employment rates.\n\nIn conclusion, while foundational scholarship builds lifelong intellectual resilience, embedding practical career preparation remains essential for graduate employability and societal progress.",
               "wordCount": 197,
               "scores": {
@@ -1712,7 +1712,7 @@
             },
             {
               "stageId": "06",
-              "submittedAt": "2026-12-02T03:53:27.520Z",
+              "submittedAt": "2026-12-02T12:02:59.211Z",
               "learnerText": "An increasing number of secondary school leavers take a gap year to gain work experience or travel prior to entering university. While delaying formal study carries minor financial and academic risks, I believe the maturity and clarity gained far outweigh these disadvantages.\n\nOn the one hand, pausing education for twelve months can disrupt study momentum for some students. After earning regular wages or enjoying unstructured travel, young adults may find it difficult to readjust to strict reading schedules and examination pressures. Additionally, without careful budgeting, overseas travel can strain family finances or postpone entry into graduate professions by a year. For example, students who work solely in casual retail roles without saving often return to campus feeling fatigued rather than focused.\n\nOn the other hand, purposeful gap-year experiences foster independence and sharper career direction. Managing living expenses or working alongside older colleagues builds self-reliance and practical communication skills that classrooms rarely replicate. Consequently, students enter degree programs with clearer academic motivation, reducing costly major changes and dropout rates. A clear illustration is that university admissions surveys frequently report stronger classroom engagement among entrants who completed structured volunteering or internships before matriculation.\n\nIn conclusion, although a poorly planned break risks temporary study inertia, a structured gap year equips young people with resilience and clearer purpose that yield lasting academic benefits.",
               "wordCount": 219,
               "scores": {
@@ -1750,7 +1750,7 @@
             }
           ],
           "stage07Report": {
-            "generatedAt": "2026-12-02T04:05:27.520Z",
+            "generatedAt": "2026-12-02T12:14:59.211Z",
             "overallSummaryVi": "Hoàn thành xuất sắc dạng bài Discuss Both Views & Give Your Opinion đạt Band 7.5.",
             "strengthsVi": [
               "Phân tích cân xứng cả 2 quan điểm và giữ vững lập trường tổng hợp.",
@@ -1778,7 +1778,7 @@
             ]
           },
           "stage08Review": {
-            "completedAt": "2026-12-02T04:35:27.520Z",
+            "completedAt": "2026-12-02T12:44:59.211Z",
             "lastScorePercent": 92,
             "passed90": true,
             "attempts": 1
@@ -1835,7 +1835,7 @@
           "evaluations": {
             "01": {
               "stageId": "01",
-              "submittedAt": "2026-11-29T12:53:27.520Z",
+              "submittedAt": "2026-11-29T21:02:59.212Z",
               "learnerText": "Modern labor-saving devices and processed foods have made daily tasks far more convenient than before. Although these tools free up personal time, I believe this shift is largely negative because it promotes physical inactivity and weakens culinary habits.",
               "wordCount": 38,
               "scores": {
@@ -1865,7 +1865,7 @@
             },
             "02": {
               "stageId": "02",
-              "submittedAt": "2026-11-29T13:53:27.520Z",
+              "submittedAt": "2026-11-29T22:02:59.212Z",
               "learnerText": "First, heavy reliance on automated appliances dramatically reduces everyday physical movement. When washing machines and food delivery replace manual chores, people burn fewer calories and sit for longer periods, increasing obesity and heart disease risks. For example, office employees who commute by car and order dinner online rarely reach daily activity goals.",
               "wordCount": 52,
               "scores": {
@@ -1895,7 +1895,7 @@
             },
             "03": {
               "stageId": "03",
-              "submittedAt": "2026-11-29T14:53:27.520Z",
+              "submittedAt": "2026-11-29T23:02:59.212Z",
               "learnerText": "Second, ready-made convenience foods erode traditional family cooking and balanced nutrition. Processed meals typically contain excessive sodium and sugar while containing few fresh vegetables, which harms long-term metabolic health and weakens family bonds around shared cooking. For instance, many urban households now heat packaged dinners separately instead of cooking together.",
               "wordCount": 50,
               "scores": {
@@ -1925,7 +1925,7 @@
             },
             "04": {
               "stageId": "04",
-              "submittedAt": "2026-11-29T15:53:27.520Z",
+              "submittedAt": "2026-11-30T00:02:59.212Z",
               "learnerText": "In conclusion, despite saving valuable time, overdependence on convenient devices and prepared foods brings negative health and social consequences overall.",
               "wordCount": 20,
               "scores": {
@@ -1955,7 +1955,7 @@
             },
             "05": {
               "stageId": "05",
-              "submittedAt": "2026-11-29T16:53:27.520Z",
+              "submittedAt": "2026-11-30T01:02:59.212Z",
               "learnerText": "Modern labor-saving devices and processed foods have made daily tasks far more convenient than before. Although these tools free up personal time, I believe this shift is largely negative because it promotes physical inactivity and weakens culinary habits.\n\nFirst, heavy reliance on automated appliances dramatically reduces everyday physical movement. When washing machines and food delivery replace manual chores, people burn fewer calories and sit for longer periods, increasing obesity and heart disease risks. For example, office employees who commute by car and order dinner online rarely reach daily activity goals.\n\nSecond, ready-made convenience foods erode traditional family cooking and balanced nutrition. Processed meals typically contain excessive sodium and sugar while containing few fresh vegetables, which harms long-term metabolic health and weakens family bonds around shared cooking. For instance, many urban households now heat packaged dinners separately instead of cooking together.\n\nIn conclusion, despite saving valuable time, overdependence on convenient devices and prepared foods brings negative health and social consequences overall.",
               "wordCount": 160,
               "scores": {
@@ -1985,7 +1985,7 @@
             },
             "06": {
               "stageId": "06",
-              "submittedAt": "2026-11-29T17:53:27.520Z",
+              "submittedAt": "2026-11-30T02:02:59.212Z",
               "learnerText": "Many shoppers today purchase new electronic devices as soon as minor upgrades appear rather than repairing older models. I believe this habit is predominantly negative because it accelerates electronic waste and places needless financial strain on households.\n\nFirst, frequent replacement creates mounting toxic waste that harms the environment. When functioning phones are discarded prematurely, landfills fill with heavy metals and plastics that leak into soil and groundwater. For instance, millions of smartphones are thrown away yearly simply because battery life declines slightly.\n\nSecond, chasing every new release encourages wasteful spending and weakens saving habits. Aggressive advertising persuades consumers to take installment loans for features they rarely use, leaving families with less money for education or emergencies. A common example is young workers upgrading laptops annually despite only using basic office software.\n\nIn conclusion, replacing functional electronics frequently is a harmful consumer trend that damages ecosystems and personal finances alike.",
               "wordCount": 149,
               "scores": {
@@ -2017,7 +2017,7 @@
           "evaluationHistory": [
             {
               "stageId": "01",
-              "submittedAt": "2026-11-29T12:53:27.520Z",
+              "submittedAt": "2026-11-29T21:02:59.212Z",
               "learnerText": "Modern labor-saving devices and processed foods have made daily tasks far more convenient than before. Although these tools free up personal time, I believe this shift is largely negative because it promotes physical inactivity and weakens culinary habits.",
               "wordCount": 38,
               "scores": {
@@ -2047,7 +2047,7 @@
             },
             {
               "stageId": "02",
-              "submittedAt": "2026-11-29T13:53:27.520Z",
+              "submittedAt": "2026-11-29T22:02:59.212Z",
               "learnerText": "First, heavy reliance on automated appliances dramatically reduces everyday physical movement. When washing machines and food delivery replace manual chores, people burn fewer calories and sit for longer periods, increasing obesity and heart disease risks. For example, office employees who commute by car and order dinner online rarely reach daily activity goals.",
               "wordCount": 52,
               "scores": {
@@ -2077,7 +2077,7 @@
             },
             {
               "stageId": "03",
-              "submittedAt": "2026-11-29T14:53:27.520Z",
+              "submittedAt": "2026-11-29T23:02:59.212Z",
               "learnerText": "Second, ready-made convenience foods erode traditional family cooking and balanced nutrition. Processed meals typically contain excessive sodium and sugar while containing few fresh vegetables, which harms long-term metabolic health and weakens family bonds around shared cooking. For instance, many urban households now heat packaged dinners separately instead of cooking together.",
               "wordCount": 50,
               "scores": {
@@ -2107,7 +2107,7 @@
             },
             {
               "stageId": "04",
-              "submittedAt": "2026-11-29T15:53:27.520Z",
+              "submittedAt": "2026-11-30T00:02:59.212Z",
               "learnerText": "In conclusion, despite saving valuable time, overdependence on convenient devices and prepared foods brings negative health and social consequences overall.",
               "wordCount": 20,
               "scores": {
@@ -2137,7 +2137,7 @@
             },
             {
               "stageId": "05",
-              "submittedAt": "2026-11-29T16:53:27.520Z",
+              "submittedAt": "2026-11-30T01:02:59.212Z",
               "learnerText": "Modern labor-saving devices and processed foods have made daily tasks far more convenient than before. Although these tools free up personal time, I believe this shift is largely negative because it promotes physical inactivity and weakens culinary habits.\n\nFirst, heavy reliance on automated appliances dramatically reduces everyday physical movement. When washing machines and food delivery replace manual chores, people burn fewer calories and sit for longer periods, increasing obesity and heart disease risks. For example, office employees who commute by car and order dinner online rarely reach daily activity goals.\n\nSecond, ready-made convenience foods erode traditional family cooking and balanced nutrition. Processed meals typically contain excessive sodium and sugar while containing few fresh vegetables, which harms long-term metabolic health and weakens family bonds around shared cooking. For instance, many urban households now heat packaged dinners separately instead of cooking together.\n\nIn conclusion, despite saving valuable time, overdependence on convenient devices and prepared foods brings negative health and social consequences overall.",
               "wordCount": 160,
               "scores": {
@@ -2167,7 +2167,7 @@
             },
             {
               "stageId": "06",
-              "submittedAt": "2026-11-29T17:53:27.520Z",
+              "submittedAt": "2026-11-30T02:02:59.212Z",
               "learnerText": "Many shoppers today purchase new electronic devices as soon as minor upgrades appear rather than repairing older models. I believe this habit is predominantly negative because it accelerates electronic waste and places needless financial strain on households.\n\nFirst, frequent replacement creates mounting toxic waste that harms the environment. When functioning phones are discarded prematurely, landfills fill with heavy metals and plastics that leak into soil and groundwater. For instance, millions of smartphones are thrown away yearly simply because battery life declines slightly.\n\nSecond, chasing every new release encourages wasteful spending and weakens saving habits. Aggressive advertising persuades consumers to take installment loans for features they rarely use, leaving families with less money for education or emergencies. A common example is young workers upgrading laptops annually despite only using basic office software.\n\nIn conclusion, replacing functional electronics frequently is a harmful consumer trend that damages ecosystems and personal finances alike.",
               "wordCount": 149,
               "scores": {
@@ -2197,7 +2197,7 @@
             }
           ],
           "stage07Report": {
-            "generatedAt": "2026-11-29T18:23:27.520Z",
+            "generatedAt": "2026-11-30T02:32:59.212Z",
             "overallSummaryVi": "Hoàn thành dạng Positive/Negative (Level 5.0 → 6.5) — Đã hoàn thành toàn bộ lộ trình 01 → 06 đạt Band 6.5.",
             "strengthsVi": [
               "Vận dụng tốt 20 từ vựng & collocations trọng tâm theo Band 6.5.",
@@ -2210,7 +2210,7 @@
             "table2Upgrades": []
           },
           "stage08Review": {
-            "completedAt": "2026-11-29T18:53:27.520Z",
+            "completedAt": "2026-11-30T03:02:59.212Z",
             "lastScorePercent": 93,
             "passed90": true,
             "attempts": 1,
@@ -2269,7 +2269,7 @@
           "evaluations": {
             "01": {
               "stageId": "01",
-              "submittedAt": "2026-11-29T14:53:27.520Z",
+              "submittedAt": "2026-11-29T23:02:59.212Z",
               "learnerText": "Rapid technological progress has transformed modern workplaces and shortened standard working hours in many industries. While I agree that longer weekends can reduce stress and stimulate leisure spending, I believe a rigid two-day weekend may not suit every sector.",
               "wordCount": 39,
               "scores": {
@@ -2299,7 +2299,7 @@
             },
             "02": {
               "stageId": "02",
-              "submittedAt": "2026-11-29T15:53:27.520Z",
+              "submittedAt": "2026-11-30T00:02:59.212Z",
               "learnerText": "On the one hand, an extra day of rest clearly improves mental wellbeing and local economies. Employees who enjoy three days off recover from weekly exhaustion more effectively, return to work with sharper focus, and spend more time visiting restaurants or domestic attractions. For example, several trial programs in European offices reported lower burnout alongside steady output.",
               "wordCount": 57,
               "scores": {
@@ -2329,7 +2329,7 @@
             },
             "03": {
               "stageId": "03",
-              "submittedAt": "2026-11-29T16:53:27.520Z",
+              "submittedAt": "2026-11-30T01:02:59.212Z",
               "learnerText": "On the other hand, compressing full workloads into four days can raise pressure in essential services. Hospitals, logistics networks, and customer support teams operate continuously, so cutting individual shifts without hiring extra staff creates understaffing or heavier daily fatigue. For instance, retail stores often need weekend shifts to serve busy working families.",
               "wordCount": 52,
               "scores": {
@@ -2359,7 +2359,7 @@
             },
             "04": {
               "stageId": "04",
-              "submittedAt": "2026-11-29T17:53:27.520Z",
+              "submittedAt": "2026-11-30T02:02:59.212Z",
               "learnerText": "In conclusion, although a longer weekend boosts recovery and leisure industries, flexible scheduling works far better than applying one strict rule across all jobs.",
               "wordCount": 24,
               "scores": {
@@ -2389,7 +2389,7 @@
             },
             "05": {
               "stageId": "05",
-              "submittedAt": "2026-11-29T18:53:27.520Z",
+              "submittedAt": "2026-11-30T03:02:59.212Z",
               "learnerText": "Rapid technological progress has transformed modern workplaces and shortened standard working hours in many industries. While I agree that longer weekends can reduce stress and stimulate leisure spending, I believe a rigid two-day weekend may not suit every sector.\n\nOn the one hand, an extra day of rest clearly improves mental wellbeing and local economies. Employees who enjoy three days off recover from weekly exhaustion more effectively, return to work with sharper focus, and spend more time visiting restaurants or domestic attractions. For example, several trial programs in European offices reported lower burnout alongside steady output.\n\nOn the other hand, compressing full workloads into four days can raise pressure in essential services. Hospitals, logistics networks, and customer support teams operate continuously, so cutting individual shifts without hiring extra staff creates understaffing or heavier daily fatigue. For instance, retail stores often need weekend shifts to serve busy working families.\n\nIn conclusion, although a longer weekend boosts recovery and leisure industries, flexible scheduling works far better than applying one strict rule across all jobs.",
               "wordCount": 172,
               "scores": {
@@ -2419,7 +2419,7 @@
             },
             "06": {
               "stageId": "06",
-              "submittedAt": "2026-11-29T19:53:27.520Z",
+              "submittedAt": "2026-11-30T04:02:59.212Z",
               "learnerText": "Some employers argue that working from home should become a permanent option for all office staff. While remote arrangements improve personal flexibility, I partly disagree that every office role can stay completely remote without hurting collaboration.\n\nOn the one hand, permanent home-based work lowers commuting stress and saves operational costs. Eliminating daily travel gives staff extra hours for family life and focused work while companies spend less on large office buildings. For example, many software teams maintain strong coding speed while working remotely.\n\nOn the other hand, full-time remote schedules can weaken teamwork and slow training for new employees. Without face-to-face discussions, junior workers find it harder to ask quick questions and build trust with mentors, which can delay career growth. For instance, recent graduates often feel isolated during purely online onboarding.\n\nIn conclusion, although remote work offers clear lifestyle and cost gains, hybrid attendance remains more balanced than making every job fully remote.",
               "wordCount": 154,
               "scores": {
@@ -2451,7 +2451,7 @@
           "evaluationHistory": [
             {
               "stageId": "01",
-              "submittedAt": "2026-11-29T14:53:27.520Z",
+              "submittedAt": "2026-11-29T23:02:59.212Z",
               "learnerText": "Rapid technological progress has transformed modern workplaces and shortened standard working hours in many industries. While I agree that longer weekends can reduce stress and stimulate leisure spending, I believe a rigid two-day weekend may not suit every sector.",
               "wordCount": 39,
               "scores": {
@@ -2481,7 +2481,7 @@
             },
             {
               "stageId": "02",
-              "submittedAt": "2026-11-29T15:53:27.520Z",
+              "submittedAt": "2026-11-30T00:02:59.212Z",
               "learnerText": "On the one hand, an extra day of rest clearly improves mental wellbeing and local economies. Employees who enjoy three days off recover from weekly exhaustion more effectively, return to work with sharper focus, and spend more time visiting restaurants or domestic attractions. For example, several trial programs in European offices reported lower burnout alongside steady output.",
               "wordCount": 57,
               "scores": {
@@ -2511,7 +2511,7 @@
             },
             {
               "stageId": "03",
-              "submittedAt": "2026-11-29T16:53:27.520Z",
+              "submittedAt": "2026-11-30T01:02:59.212Z",
               "learnerText": "On the other hand, compressing full workloads into four days can raise pressure in essential services. Hospitals, logistics networks, and customer support teams operate continuously, so cutting individual shifts without hiring extra staff creates understaffing or heavier daily fatigue. For instance, retail stores often need weekend shifts to serve busy working families.",
               "wordCount": 52,
               "scores": {
@@ -2541,7 +2541,7 @@
             },
             {
               "stageId": "04",
-              "submittedAt": "2026-11-29T17:53:27.520Z",
+              "submittedAt": "2026-11-30T02:02:59.212Z",
               "learnerText": "In conclusion, although a longer weekend boosts recovery and leisure industries, flexible scheduling works far better than applying one strict rule across all jobs.",
               "wordCount": 24,
               "scores": {
@@ -2571,7 +2571,7 @@
             },
             {
               "stageId": "05",
-              "submittedAt": "2026-11-29T18:53:27.520Z",
+              "submittedAt": "2026-11-30T03:02:59.212Z",
               "learnerText": "Rapid technological progress has transformed modern workplaces and shortened standard working hours in many industries. While I agree that longer weekends can reduce stress and stimulate leisure spending, I believe a rigid two-day weekend may not suit every sector.\n\nOn the one hand, an extra day of rest clearly improves mental wellbeing and local economies. Employees who enjoy three days off recover from weekly exhaustion more effectively, return to work with sharper focus, and spend more time visiting restaurants or domestic attractions. For example, several trial programs in European offices reported lower burnout alongside steady output.\n\nOn the other hand, compressing full workloads into four days can raise pressure in essential services. Hospitals, logistics networks, and customer support teams operate continuously, so cutting individual shifts without hiring extra staff creates understaffing or heavier daily fatigue. For instance, retail stores often need weekend shifts to serve busy working families.\n\nIn conclusion, although a longer weekend boosts recovery and leisure industries, flexible scheduling works far better than applying one strict rule across all jobs.",
               "wordCount": 172,
               "scores": {
@@ -2601,7 +2601,7 @@
             },
             {
               "stageId": "06",
-              "submittedAt": "2026-11-29T19:53:27.520Z",
+              "submittedAt": "2026-11-30T04:02:59.212Z",
               "learnerText": "Some employers argue that working from home should become a permanent option for all office staff. While remote arrangements improve personal flexibility, I partly disagree that every office role can stay completely remote without hurting collaboration.\n\nOn the one hand, permanent home-based work lowers commuting stress and saves operational costs. Eliminating daily travel gives staff extra hours for family life and focused work while companies spend less on large office buildings. For example, many software teams maintain strong coding speed while working remotely.\n\nOn the other hand, full-time remote schedules can weaken teamwork and slow training for new employees. Without face-to-face discussions, junior workers find it harder to ask quick questions and build trust with mentors, which can delay career growth. For instance, recent graduates often feel isolated during purely online onboarding.\n\nIn conclusion, although remote work offers clear lifestyle and cost gains, hybrid attendance remains more balanced than making every job fully remote.",
               "wordCount": 154,
               "scores": {
@@ -2631,7 +2631,7 @@
             }
           ],
           "stage07Report": {
-            "generatedAt": "2026-11-29T20:23:27.520Z",
+            "generatedAt": "2026-11-30T04:32:59.212Z",
             "overallSummaryVi": "Hoàn thành dạng Agree/Disagree (Level 5.0 → 6.5) — Đã hoàn thành toàn bộ lộ trình 01 → 06 đạt Band 6.5.",
             "strengthsVi": [
               "Vận dụng tốt 20 từ vựng & collocations trọng tâm theo Band 6.5.",
@@ -2644,7 +2644,7 @@
             "table2Upgrades": []
           },
           "stage08Review": {
-            "completedAt": "2026-11-29T20:53:27.520Z",
+            "completedAt": "2026-11-30T05:02:59.212Z",
             "lastScorePercent": 93,
             "passed90": true,
             "attempts": 1,
@@ -2703,7 +2703,7 @@
           "evaluations": {
             "01": {
               "stageId": "01",
-              "submittedAt": "2026-11-29T16:53:27.520Z",
+              "submittedAt": "2026-11-30T01:02:59.212Z",
               "learnerText": "Educators debate whether students should be grouped by academic ability or taught in mixed-ability classrooms. This essay discusses both viewpoints and argues that mixed classrooms paired with targeted extra support offer the fairest approach.",
               "wordCount": 34,
               "scores": {
@@ -2733,7 +2733,7 @@
             },
             "02": {
               "stageId": "02",
-              "submittedAt": "2026-11-29T17:53:27.520Z",
+              "submittedAt": "2026-11-30T02:02:59.212Z",
               "learnerText": "Supporters of ability streaming emphasize tailored teaching efficiency. When students with comparable learning speeds study together, teachers can adjust lesson pace appropriately so high achievers explore advanced tasks while struggling learners receive patient explanation without feeling rushed. For example, streamed mathematics classes often help top students prepare smoothly for competitions.",
               "wordCount": 50,
               "scores": {
@@ -2763,7 +2763,7 @@
             },
             "03": {
               "stageId": "03",
-              "submittedAt": "2026-11-29T18:53:27.520Z",
+              "submittedAt": "2026-11-30T03:02:59.212Z",
               "learnerText": "However, separating children by ability carries serious social and motivational drawbacks. Placing students in lower groups can damage self-confidence and lower expectations, whereas mixed classrooms allow peers to exchange ideas and develop empathy across diverse backgrounds. For instance, collaborative science projects often inspire quieter students when they work beside confident classmates.",
               "wordCount": 51,
               "scores": {
@@ -2793,7 +2793,7 @@
             },
             "04": {
               "stageId": "04",
-              "submittedAt": "2026-11-29T19:53:27.520Z",
+              "submittedAt": "2026-11-30T04:02:59.212Z",
               "learnerText": "In conclusion, while grouping by ability simplifies lesson pacing, keeping mixed-ability classes with flexible small-group tutoring supports both academic growth and social fairness.",
               "wordCount": 23,
               "scores": {
@@ -2823,7 +2823,7 @@
             },
             "05": {
               "stageId": "05",
-              "submittedAt": "2026-11-29T20:53:27.520Z",
+              "submittedAt": "2026-11-30T05:02:59.212Z",
               "learnerText": "Educators debate whether students should be grouped by academic ability or taught in mixed-ability classrooms. This essay discusses both viewpoints and argues that mixed classrooms paired with targeted extra support offer the fairest approach.\n\nSupporters of ability streaming emphasize tailored teaching efficiency. When students with comparable learning speeds study together, teachers can adjust lesson pace appropriately so high achievers explore advanced tasks while struggling learners receive patient explanation without feeling rushed. For example, streamed mathematics classes often help top students prepare smoothly for competitions.\n\nHowever, separating children by ability carries serious social and motivational drawbacks. Placing students in lower groups can damage self-confidence and lower expectations, whereas mixed classrooms allow peers to exchange ideas and develop empathy across diverse backgrounds. For instance, collaborative science projects often inspire quieter students when they work beside confident classmates.\n\nIn conclusion, while grouping by ability simplifies lesson pacing, keeping mixed-ability classes with flexible small-group tutoring supports both academic growth and social fairness.",
               "wordCount": 158,
               "scores": {
@@ -2853,7 +2853,7 @@
             },
             "06": {
               "stageId": "06",
-              "submittedAt": "2026-11-29T21:53:27.520Z",
+              "submittedAt": "2026-11-30T06:02:59.212Z",
               "learnerText": "Some people believe schools should teach practical life skills such as cooking and budgeting, while others contend class time belongs strictly to traditional academic subjects. Both approaches offer clear benefits, yet I believe schools should integrate core life skills alongside academic study.\n\nOn the one hand, prioritizing academic subjects builds analytical foundations required for higher education. Mastering mathematics, science, and literacy trains logical reasoning and opens pathways to university degrees and specialized careers. For example, strong reading comprehension helps students understand complex manuals and legal contracts later in life.\n\nOn the other hand, practical subjects equip teenagers for independent adulthood. Learning how to prepare nutritious meals and manage monthly budgets prevents avoidable debt and unhealthy eating habits after graduation. A clear example is high schools offering basic personal finance workshops that teach students how to avoid high-interest credit debt.\n\nIn conclusion, although academic study remains essential for intellectual growth, dedicating modest time to life skills prepares young people far better for real life.",
               "wordCount": 163,
               "scores": {
@@ -2885,7 +2885,7 @@
           "evaluationHistory": [
             {
               "stageId": "01",
-              "submittedAt": "2026-11-29T16:53:27.520Z",
+              "submittedAt": "2026-11-30T01:02:59.212Z",
               "learnerText": "Educators debate whether students should be grouped by academic ability or taught in mixed-ability classrooms. This essay discusses both viewpoints and argues that mixed classrooms paired with targeted extra support offer the fairest approach.",
               "wordCount": 34,
               "scores": {
@@ -2915,7 +2915,7 @@
             },
             {
               "stageId": "02",
-              "submittedAt": "2026-11-29T17:53:27.520Z",
+              "submittedAt": "2026-11-30T02:02:59.212Z",
               "learnerText": "Supporters of ability streaming emphasize tailored teaching efficiency. When students with comparable learning speeds study together, teachers can adjust lesson pace appropriately so high achievers explore advanced tasks while struggling learners receive patient explanation without feeling rushed. For example, streamed mathematics classes often help top students prepare smoothly for competitions.",
               "wordCount": 50,
               "scores": {
@@ -2945,7 +2945,7 @@
             },
             {
               "stageId": "03",
-              "submittedAt": "2026-11-29T18:53:27.520Z",
+              "submittedAt": "2026-11-30T03:02:59.212Z",
               "learnerText": "However, separating children by ability carries serious social and motivational drawbacks. Placing students in lower groups can damage self-confidence and lower expectations, whereas mixed classrooms allow peers to exchange ideas and develop empathy across diverse backgrounds. For instance, collaborative science projects often inspire quieter students when they work beside confident classmates.",
               "wordCount": 51,
               "scores": {
@@ -2975,7 +2975,7 @@
             },
             {
               "stageId": "04",
-              "submittedAt": "2026-11-29T19:53:27.520Z",
+              "submittedAt": "2026-11-30T04:02:59.212Z",
               "learnerText": "In conclusion, while grouping by ability simplifies lesson pacing, keeping mixed-ability classes with flexible small-group tutoring supports both academic growth and social fairness.",
               "wordCount": 23,
               "scores": {
@@ -3005,7 +3005,7 @@
             },
             {
               "stageId": "05",
-              "submittedAt": "2026-11-29T20:53:27.520Z",
+              "submittedAt": "2026-11-30T05:02:59.212Z",
               "learnerText": "Educators debate whether students should be grouped by academic ability or taught in mixed-ability classrooms. This essay discusses both viewpoints and argues that mixed classrooms paired with targeted extra support offer the fairest approach.\n\nSupporters of ability streaming emphasize tailored teaching efficiency. When students with comparable learning speeds study together, teachers can adjust lesson pace appropriately so high achievers explore advanced tasks while struggling learners receive patient explanation without feeling rushed. For example, streamed mathematics classes often help top students prepare smoothly for competitions.\n\nHowever, separating children by ability carries serious social and motivational drawbacks. Placing students in lower groups can damage self-confidence and lower expectations, whereas mixed classrooms allow peers to exchange ideas and develop empathy across diverse backgrounds. For instance, collaborative science projects often inspire quieter students when they work beside confident classmates.\n\nIn conclusion, while grouping by ability simplifies lesson pacing, keeping mixed-ability classes with flexible small-group tutoring supports both academic growth and social fairness.",
               "wordCount": 158,
               "scores": {
@@ -3035,7 +3035,7 @@
             },
             {
               "stageId": "06",
-              "submittedAt": "2026-11-29T21:53:27.520Z",
+              "submittedAt": "2026-11-30T06:02:59.212Z",
               "learnerText": "Some people believe schools should teach practical life skills such as cooking and budgeting, while others contend class time belongs strictly to traditional academic subjects. Both approaches offer clear benefits, yet I believe schools should integrate core life skills alongside academic study.\n\nOn the one hand, prioritizing academic subjects builds analytical foundations required for higher education. Mastering mathematics, science, and literacy trains logical reasoning and opens pathways to university degrees and specialized careers. For example, strong reading comprehension helps students understand complex manuals and legal contracts later in life.\n\nOn the other hand, practical subjects equip teenagers for independent adulthood. Learning how to prepare nutritious meals and manage monthly budgets prevents avoidable debt and unhealthy eating habits after graduation. A clear example is high schools offering basic personal finance workshops that teach students how to avoid high-interest credit debt.\n\nIn conclusion, although academic study remains essential for intellectual growth, dedicating modest time to life skills prepares young people far better for real life.",
               "wordCount": 163,
               "scores": {
@@ -3065,7 +3065,7 @@
             }
           ],
           "stage07Report": {
-            "generatedAt": "2026-11-29T22:23:27.520Z",
+            "generatedAt": "2026-11-30T06:32:59.212Z",
             "overallSummaryVi": "Hoàn thành dạng Discuss Both Views (Level 5.0 → 6.5) — Đã hoàn thành toàn bộ lộ trình 01 → 06 đạt Band 6.5.",
             "strengthsVi": [
               "Vận dụng tốt 20 từ vựng & collocations trọng tâm theo Band 6.5.",
@@ -3078,7 +3078,7 @@
             "table2Upgrades": []
           },
           "stage08Review": {
-            "completedAt": "2026-11-29T22:53:27.520Z",
+            "completedAt": "2026-11-30T07:02:59.212Z",
             "lastScorePercent": 93,
             "passed90": true,
             "attempts": 1,
@@ -3137,7 +3137,7 @@
           "evaluations": {
             "01": {
               "stageId": "01",
-              "submittedAt": "2026-11-29T18:53:27.520Z",
+              "submittedAt": "2026-11-30T03:02:59.213Z",
               "learnerText": "An increasing number of students choose to pursue university degrees abroad rather than studying at home. Although overseas study involves substantial tuition expenses and homesickness, I believe the long-term career and personal advantages clearly outweigh these drawbacks.",
               "wordCount": 37,
               "scores": {
@@ -3167,7 +3167,7 @@
             },
             "02": {
               "stageId": "02",
-              "submittedAt": "2026-11-29T19:53:27.520Z",
+              "submittedAt": "2026-11-30T04:02:59.213Z",
               "learnerText": "Admittedly, relocating to a foreign campus brings financial and emotional challenges. High living costs and international tuition fees can strain family savings, while language barriers may leave first-year students feeling isolated from familiar support networks. For instance, many newcomers initially hesitate to participate in class discussions until their academic English improves.",
               "wordCount": 51,
               "scores": {
@@ -3197,7 +3197,7 @@
             },
             "03": {
               "stageId": "03",
-              "submittedAt": "2026-11-29T20:53:27.520Z",
+              "submittedAt": "2026-11-30T05:02:59.213Z",
               "learnerText": "Nevertheless, studying overseas fosters independence and boosts global career prospects. Managing rent, part-time jobs, and multicultural teamwork teaches adaptability, while internationally recognized degrees attract competitive employers back home or abroad. For example, graduates fluent in a second language frequently secure faster promotions in multinational companies.",
               "wordCount": 45,
               "scores": {
@@ -3227,7 +3227,7 @@
             },
             "04": {
               "stageId": "04",
-              "submittedAt": "2026-11-29T21:53:27.520Z",
+              "submittedAt": "2026-11-30T06:02:59.213Z",
               "learnerText": "In conclusion, even though international education demands careful financial planning and emotional resilience, its lifelong personal and professional rewards are far greater.",
               "wordCount": 22,
               "scores": {
@@ -3257,7 +3257,7 @@
             },
             "05": {
               "stageId": "05",
-              "submittedAt": "2026-11-29T22:53:27.520Z",
+              "submittedAt": "2026-11-30T07:02:59.213Z",
               "learnerText": "An increasing number of students choose to pursue university degrees abroad rather than studying at home. Although overseas study involves substantial tuition expenses and homesickness, I believe the long-term career and personal advantages clearly outweigh these drawbacks.\n\nAdmittedly, relocating to a foreign campus brings financial and emotional challenges. High living costs and international tuition fees can strain family savings, while language barriers may leave first-year students feeling isolated from familiar support networks. For instance, many newcomers initially hesitate to participate in class discussions until their academic English improves.\n\nNevertheless, studying overseas fosters independence and boosts global career prospects. Managing rent, part-time jobs, and multicultural teamwork teaches adaptability, while internationally recognized degrees attract competitive employers back home or abroad. For example, graduates fluent in a second language frequently secure faster promotions in multinational companies.\n\nIn conclusion, even though international education demands careful financial planning and emotional resilience, its lifelong personal and professional rewards are far greater.",
               "wordCount": 155,
               "scores": {
@@ -3287,7 +3287,7 @@
             },
             "06": {
               "stageId": "06",
-              "submittedAt": "2026-11-29T23:53:27.520Z",
+              "submittedAt": "2026-11-30T08:02:59.213Z",
               "learnerText": "Many young adults today move from rural hometowns to major cities in search of university places and employment. Although urban relocation increases living expenses and reduces family closeness, I think the economic and educational advantages outweigh these disadvantages.\n\nOn the one hand, living in big cities brings high rent and social pressure. Young workers often spend a large share of their salary on small apartments and long commutes while missing daily support from relatives during difficult periods.\n\nOn the other hand, metropolitan centers offer wider career networks and specialized training. Concentration of corporations, hospitals, and universities lets ambitious individuals gain faster work experience and higher salaries that help them support family members financially. For example, young engineers in major hubs gain hands-on exposure to modern projects within months of graduating.\n\nIn conclusion, despite higher living costs, moving to large cities provides superior career growth that outweighs temporary personal sacrifices.",
               "wordCount": 149,
               "scores": {
@@ -3319,7 +3319,7 @@
           "evaluationHistory": [
             {
               "stageId": "01",
-              "submittedAt": "2026-11-29T18:53:27.520Z",
+              "submittedAt": "2026-11-30T03:02:59.213Z",
               "learnerText": "An increasing number of students choose to pursue university degrees abroad rather than studying at home. Although overseas study involves substantial tuition expenses and homesickness, I believe the long-term career and personal advantages clearly outweigh these drawbacks.",
               "wordCount": 37,
               "scores": {
@@ -3349,7 +3349,7 @@
             },
             {
               "stageId": "02",
-              "submittedAt": "2026-11-29T19:53:27.520Z",
+              "submittedAt": "2026-11-30T04:02:59.213Z",
               "learnerText": "Admittedly, relocating to a foreign campus brings financial and emotional challenges. High living costs and international tuition fees can strain family savings, while language barriers may leave first-year students feeling isolated from familiar support networks. For instance, many newcomers initially hesitate to participate in class discussions until their academic English improves.",
               "wordCount": 51,
               "scores": {
@@ -3379,7 +3379,7 @@
             },
             {
               "stageId": "03",
-              "submittedAt": "2026-11-29T20:53:27.520Z",
+              "submittedAt": "2026-11-30T05:02:59.213Z",
               "learnerText": "Nevertheless, studying overseas fosters independence and boosts global career prospects. Managing rent, part-time jobs, and multicultural teamwork teaches adaptability, while internationally recognized degrees attract competitive employers back home or abroad. For example, graduates fluent in a second language frequently secure faster promotions in multinational companies.",
               "wordCount": 45,
               "scores": {
@@ -3409,7 +3409,7 @@
             },
             {
               "stageId": "04",
-              "submittedAt": "2026-11-29T21:53:27.520Z",
+              "submittedAt": "2026-11-30T06:02:59.213Z",
               "learnerText": "In conclusion, even though international education demands careful financial planning and emotional resilience, its lifelong personal and professional rewards are far greater.",
               "wordCount": 22,
               "scores": {
@@ -3439,7 +3439,7 @@
             },
             {
               "stageId": "05",
-              "submittedAt": "2026-11-29T22:53:27.520Z",
+              "submittedAt": "2026-11-30T07:02:59.213Z",
               "learnerText": "An increasing number of students choose to pursue university degrees abroad rather than studying at home. Although overseas study involves substantial tuition expenses and homesickness, I believe the long-term career and personal advantages clearly outweigh these drawbacks.\n\nAdmittedly, relocating to a foreign campus brings financial and emotional challenges. High living costs and international tuition fees can strain family savings, while language barriers may leave first-year students feeling isolated from familiar support networks. For instance, many newcomers initially hesitate to participate in class discussions until their academic English improves.\n\nNevertheless, studying overseas fosters independence and boosts global career prospects. Managing rent, part-time jobs, and multicultural teamwork teaches adaptability, while internationally recognized degrees attract competitive employers back home or abroad. For example, graduates fluent in a second language frequently secure faster promotions in multinational companies.\n\nIn conclusion, even though international education demands careful financial planning and emotional resilience, its lifelong personal and professional rewards are far greater.",
               "wordCount": 155,
               "scores": {
@@ -3469,7 +3469,7 @@
             },
             {
               "stageId": "06",
-              "submittedAt": "2026-11-29T23:53:27.520Z",
+              "submittedAt": "2026-11-30T08:02:59.213Z",
               "learnerText": "Many young adults today move from rural hometowns to major cities in search of university places and employment. Although urban relocation increases living expenses and reduces family closeness, I think the economic and educational advantages outweigh these disadvantages.\n\nOn the one hand, living in big cities brings high rent and social pressure. Young workers often spend a large share of their salary on small apartments and long commutes while missing daily support from relatives during difficult periods.\n\nOn the other hand, metropolitan centers offer wider career networks and specialized training. Concentration of corporations, hospitals, and universities lets ambitious individuals gain faster work experience and higher salaries that help them support family members financially. For example, young engineers in major hubs gain hands-on exposure to modern projects within months of graduating.\n\nIn conclusion, despite higher living costs, moving to large cities provides superior career growth that outweighs temporary personal sacrifices.",
               "wordCount": 149,
               "scores": {
@@ -3499,7 +3499,7 @@
             }
           ],
           "stage07Report": {
-            "generatedAt": "2026-11-30T00:23:27.520Z",
+            "generatedAt": "2026-11-30T08:32:59.213Z",
             "overallSummaryVi": "Hoàn thành dạng Advantages/Disadvantages (Level 5.0 → 6.5) — Đã hoàn thành toàn bộ lộ trình 01 → 06 đạt Band 6.5.",
             "strengthsVi": [
               "Vận dụng tốt 20 từ vựng & collocations trọng tâm theo Band 6.5.",
@@ -3512,7 +3512,7 @@
             "table2Upgrades": []
           },
           "stage08Review": {
-            "completedAt": "2026-11-30T00:53:27.520Z",
+            "completedAt": "2026-11-30T09:02:59.213Z",
             "lastScorePercent": 93,
             "passed90": true,
             "attempts": 1,
@@ -3571,7 +3571,7 @@
           "evaluations": {
             "01": {
               "stageId": "01",
-              "submittedAt": "2026-11-29T20:53:27.520Z",
+              "submittedAt": "2026-11-30T05:02:59.213Z",
               "learnerText": "Despite growing awareness of waste pollution, household recycling rates remain disappointingly low in many nations. This issue stems mainly from inconvenient collection facilities and weak public incentives, yet both barriers can be solved through better infrastructure and financial rewards.",
               "wordCount": 39,
               "scores": {
@@ -3601,7 +3601,7 @@
             },
             "02": {
               "stageId": "02",
-              "submittedAt": "2026-11-29T21:53:27.520Z",
+              "submittedAt": "2026-11-30T06:02:59.213Z",
               "learnerText": "Two key factors explain why few citizens recycle consistently. First, insufficient color-coded bins make waste sorting inconvenient in dense apartment blocks. In addition, without clear labeling or financial incentives, households toss recyclables into general trash, contaminating entire loads. For example, residents in buildings with only one shared chute rarely separate glass bottles from food waste.",
               "wordCount": 55,
               "scores": {
@@ -3631,7 +3631,7 @@
             },
             "03": {
               "stageId": "03",
-              "submittedAt": "2026-11-29T22:53:27.520Z",
+              "submittedAt": "2026-11-30T07:02:59.213Z",
               "learnerText": "To resolve this problem, municipal authorities should combine convenient collection with deposit-refund schemes. Providing color-coded bins with weekly curbside pickup simplifies sorting, while refunding small deposits when shoppers return clean bottles motivates consistent participation. For instance, reverse vending machines in European supermarkets significantly boosted plastic bottle recovery.",
               "wordCount": 47,
               "scores": {
@@ -3661,7 +3661,7 @@
             },
             "04": {
               "stageId": "04",
-              "submittedAt": "2026-11-29T23:53:27.520Z",
+              "submittedAt": "2026-11-30T08:02:59.213Z",
               "learnerText": "In conclusion, expanding neighborhood sorting bins alongside bottle-deposit rewards provides the clearest path toward higher household recycling rates.",
               "wordCount": 18,
               "scores": {
@@ -3691,7 +3691,7 @@
             },
             "05": {
               "stageId": "05",
-              "submittedAt": "2026-11-30T00:53:27.520Z",
+              "submittedAt": "2026-11-30T09:02:59.213Z",
               "learnerText": "Despite growing awareness of waste pollution, household recycling rates remain disappointingly low in many nations. This issue stems mainly from inconvenient collection facilities and weak public incentives, yet both barriers can be solved through better infrastructure and financial rewards.\n\nTwo key factors explain why few citizens recycle consistently. First, insufficient color-coded bins make waste sorting inconvenient in dense apartment blocks. In addition, without clear labeling or financial incentives, households toss recyclables into general trash, contaminating entire loads. For example, residents in buildings with only one shared chute rarely separate glass bottles from food waste.\n\nTo resolve this problem, municipal authorities should combine convenient collection with deposit-refund schemes. Providing color-coded bins with weekly curbside pickup simplifies sorting, while refunding small deposits when shoppers return clean bottles motivates consistent participation. For instance, reverse vending machines in European supermarkets significantly boosted plastic bottle recovery.\n\nIn conclusion, expanding neighborhood sorting bins alongside bottle-deposit rewards provides the clearest path toward higher household recycling rates.",
               "wordCount": 159,
               "scores": {
@@ -3721,7 +3721,7 @@
             },
             "06": {
               "stageId": "06",
-              "submittedAt": "2026-11-30T01:53:27.520Z",
+              "submittedAt": "2026-11-30T10:02:59.213Z",
               "learnerText": "Supermarkets rely heavily on plastic packaging for most everyday products, generating severe waste. This overuse occurs due to low packaging costs and consumer demand for convenience, and it can be addressed through material taxes and refill stations.\n\nPlastic dominates retail shelves mainly because it is cheap and extends shelf life. Manufacturers wrap single fruits and snacks in thin plastic to lower transport spoilage and attract busy shoppers seeking quick grab-and-go items.\n\nTo curb this trend, governments should tax single-use wrapping and require supermarkets to offer refill aisles. Raising fees on virgin plastic pushes brands toward biodegradable paper, while discounted refill containers encourage shoppers to reuse sturdy jars. For example, several grocery chains saw plastic bag use plunge after charging a small checkout fee.\n\nIn conclusion, plastic overuse stems from low costs and convenience, so taxing disposable films and promoting reusable containers offers practical relief.",
               "wordCount": 144,
               "scores": {
@@ -3753,7 +3753,7 @@
           "evaluationHistory": [
             {
               "stageId": "01",
-              "submittedAt": "2026-11-29T20:53:27.520Z",
+              "submittedAt": "2026-11-30T05:02:59.213Z",
               "learnerText": "Despite growing awareness of waste pollution, household recycling rates remain disappointingly low in many nations. This issue stems mainly from inconvenient collection facilities and weak public incentives, yet both barriers can be solved through better infrastructure and financial rewards.",
               "wordCount": 39,
               "scores": {
@@ -3783,7 +3783,7 @@
             },
             {
               "stageId": "02",
-              "submittedAt": "2026-11-29T21:53:27.520Z",
+              "submittedAt": "2026-11-30T06:02:59.213Z",
               "learnerText": "Two key factors explain why few citizens recycle consistently. First, insufficient color-coded bins make waste sorting inconvenient in dense apartment blocks. In addition, without clear labeling or financial incentives, households toss recyclables into general trash, contaminating entire loads. For example, residents in buildings with only one shared chute rarely separate glass bottles from food waste.",
               "wordCount": 55,
               "scores": {
@@ -3813,7 +3813,7 @@
             },
             {
               "stageId": "03",
-              "submittedAt": "2026-11-29T22:53:27.520Z",
+              "submittedAt": "2026-11-30T07:02:59.213Z",
               "learnerText": "To resolve this problem, municipal authorities should combine convenient collection with deposit-refund schemes. Providing color-coded bins with weekly curbside pickup simplifies sorting, while refunding small deposits when shoppers return clean bottles motivates consistent participation. For instance, reverse vending machines in European supermarkets significantly boosted plastic bottle recovery.",
               "wordCount": 47,
               "scores": {
@@ -3843,7 +3843,7 @@
             },
             {
               "stageId": "04",
-              "submittedAt": "2026-11-29T23:53:27.520Z",
+              "submittedAt": "2026-11-30T08:02:59.213Z",
               "learnerText": "In conclusion, expanding neighborhood sorting bins alongside bottle-deposit rewards provides the clearest path toward higher household recycling rates.",
               "wordCount": 18,
               "scores": {
@@ -3873,7 +3873,7 @@
             },
             {
               "stageId": "05",
-              "submittedAt": "2026-11-30T00:53:27.520Z",
+              "submittedAt": "2026-11-30T09:02:59.213Z",
               "learnerText": "Despite growing awareness of waste pollution, household recycling rates remain disappointingly low in many nations. This issue stems mainly from inconvenient collection facilities and weak public incentives, yet both barriers can be solved through better infrastructure and financial rewards.\n\nTwo key factors explain why few citizens recycle consistently. First, insufficient color-coded bins make waste sorting inconvenient in dense apartment blocks. In addition, without clear labeling or financial incentives, households toss recyclables into general trash, contaminating entire loads. For example, residents in buildings with only one shared chute rarely separate glass bottles from food waste.\n\nTo resolve this problem, municipal authorities should combine convenient collection with deposit-refund schemes. Providing color-coded bins with weekly curbside pickup simplifies sorting, while refunding small deposits when shoppers return clean bottles motivates consistent participation. For instance, reverse vending machines in European supermarkets significantly boosted plastic bottle recovery.\n\nIn conclusion, expanding neighborhood sorting bins alongside bottle-deposit rewards provides the clearest path toward higher household recycling rates.",
               "wordCount": 159,
               "scores": {
@@ -3903,7 +3903,7 @@
             },
             {
               "stageId": "06",
-              "submittedAt": "2026-11-30T01:53:27.520Z",
+              "submittedAt": "2026-11-30T10:02:59.213Z",
               "learnerText": "Supermarkets rely heavily on plastic packaging for most everyday products, generating severe waste. This overuse occurs due to low packaging costs and consumer demand for convenience, and it can be addressed through material taxes and refill stations.\n\nPlastic dominates retail shelves mainly because it is cheap and extends shelf life. Manufacturers wrap single fruits and snacks in thin plastic to lower transport spoilage and attract busy shoppers seeking quick grab-and-go items.\n\nTo curb this trend, governments should tax single-use wrapping and require supermarkets to offer refill aisles. Raising fees on virgin plastic pushes brands toward biodegradable paper, while discounted refill containers encourage shoppers to reuse sturdy jars. For example, several grocery chains saw plastic bag use plunge after charging a small checkout fee.\n\nIn conclusion, plastic overuse stems from low costs and convenience, so taxing disposable films and promoting reusable containers offers practical relief.",
               "wordCount": 144,
               "scores": {
@@ -3933,7 +3933,7 @@
             }
           ],
           "stage07Report": {
-            "generatedAt": "2026-11-30T02:23:27.520Z",
+            "generatedAt": "2026-11-30T10:32:59.213Z",
             "overallSummaryVi": "Hoàn thành dạng Causes & Solutions (Level 5.0 → 6.5) — Đã hoàn thành toàn bộ lộ trình 01 → 06 đạt Band 6.5.",
             "strengthsVi": [
               "Vận dụng tốt 20 từ vựng & collocations trọng tâm theo Band 6.5.",
@@ -3946,7 +3946,7 @@
             "table2Upgrades": []
           },
           "stage08Review": {
-            "completedAt": "2026-11-30T02:53:27.520Z",
+            "completedAt": "2026-11-30T11:02:59.213Z",
             "lastScorePercent": 93,
             "passed90": true,
             "attempts": 1,
@@ -4010,7 +4010,7 @@
           "evaluations": {
             "01": {
               "stageId": "01",
-              "submittedAt": "2026-12-01T16:53:27.521Z",
+              "submittedAt": "2026-12-02T01:02:59.213Z",
               "learnerText": "In many countries, private corporations increasingly operate hospitals and clinics for financial profit. Although private healthcare can shorten waiting lists for affluent patients, I contend that its drawbacks regarding unequal access and distorted medical priorities clearly outweigh these advantages.",
               "wordCount": 39,
               "scores": {
@@ -4040,7 +4040,7 @@
             },
             "02": {
               "stageId": "02",
-              "submittedAt": "2026-12-01T17:53:27.521Z",
+              "submittedAt": "2026-12-02T02:02:59.213Z",
               "learnerText": "Admittedly, private investment can upgrade medical equipment and reduce public hospital congestion. Profit-driven operators compete by renovating wards and scheduling rapid diagnostic scans, thereby relieving pressure on overloaded state clinics for patients who hold private insurance. For example, urban private clinics often offer same-day specialist consultations that public hospitals struggle to match.",
               "wordCount": 52,
               "scores": {
@@ -4070,7 +4070,7 @@
             },
             "03": {
               "stageId": "03",
-              "submittedAt": "2026-12-01T18:53:27.521Z",
+              "submittedAt": "2026-12-02T03:02:59.213Z",
               "learnerText": "Nevertheless, commercializing healthcare undermines universal equity and encourages overtreatment. Because maximizing shareholder returns requires prioritizing high-margin procedures over low-profit preventive care, low-income families face catastrophic medical bills or delayed emergency treatment. Furthermore, fee-for-service incentives can tempt providers to recommend unnecessary diagnostic tests. For instance, public health studies indicate higher rates of elective procedures in predominantly for-profit hospital networks.",
               "wordCount": 58,
               "scores": {
@@ -4100,7 +4100,7 @@
             },
             "04": {
               "stageId": "04",
-              "submittedAt": "2026-12-01T19:53:27.521Z",
+              "submittedAt": "2026-12-02T04:02:59.213Z",
               "learnerText": "In conclusion, while profit-oriented hospitals deliver faster convenience for wealthier citizens, the risks of two-tier inequality and profit-driven clinical decisions make this trend largely disadvantageous.",
               "wordCount": 25,
               "scores": {
@@ -4130,7 +4130,7 @@
             },
             "05": {
               "stageId": "05",
-              "submittedAt": "2026-12-01T20:53:27.521Z",
+              "submittedAt": "2026-12-02T05:02:59.213Z",
               "learnerText": "In many countries, private corporations increasingly operate hospitals and clinics for financial profit. Although private healthcare can shorten waiting lists for affluent patients, I contend that its drawbacks regarding unequal access and distorted medical priorities clearly outweigh these advantages.\n\nAdmittedly, private investment can upgrade medical equipment and reduce public hospital congestion. Profit-driven operators compete by renovating wards and scheduling rapid diagnostic scans, thereby relieving pressure on overloaded state clinics for patients who hold private insurance. For example, urban private clinics often offer same-day specialist consultations that public hospitals struggle to match.\n\nNevertheless, commercializing healthcare undermines universal equity and encourages overtreatment. Because maximizing shareholder returns requires prioritizing high-margin procedures over low-profit preventive care, low-income families face catastrophic medical bills or delayed emergency treatment. Furthermore, fee-for-service incentives can tempt providers to recommend unnecessary diagnostic tests. For instance, public health studies indicate higher rates of elective procedures in predominantly for-profit hospital networks.\n\nIn conclusion, while profit-oriented hospitals deliver faster convenience for wealthier citizens, the risks of two-tier inequality and profit-driven clinical decisions make this trend largely disadvantageous.",
               "wordCount": 174,
               "scores": {
@@ -4160,7 +4160,7 @@
             },
             "06": {
               "stageId": "06",
-              "submittedAt": "2026-12-01T21:53:27.521Z",
+              "submittedAt": "2026-12-02T06:02:59.213Z",
               "learnerText": "Governments across many nations are shifting greater responsibility for financing university education onto students through tuition fees rather than public grants. While cost-sharing can expand university capacity, I believe the long-term disadvantages of student debt and restricted social mobility outweigh these benefits.\n\nOn the one hand, charging tuition provides universities with independent revenue to upgrade laboratories and recruit skilled researchers without straining public budgets. Moreover, students who pay directly for courses may approach academic deadlines with greater seriousness.\n\nOn the other hand, heavy student debt deters talented youths from lower-income families from pursuing demanding degrees. Graduates burdened with decades of loan repayments often delay buying homes, starting families, or choosing essential yet modestly paid careers such as teaching and community medicine. For instance, shortages of rural primary teachers have worsened in countries where university tuition rose sharply.\n\nIn conclusion, although tuition fees relieve short-term state budgets, pricing young people out of higher education creates lasting social and workforce drawbacks.",
               "wordCount": 159,
               "scores": {
@@ -4192,7 +4192,7 @@
           "evaluationHistory": [
             {
               "stageId": "01",
-              "submittedAt": "2026-12-01T16:53:27.521Z",
+              "submittedAt": "2026-12-02T01:02:59.213Z",
               "learnerText": "In many countries, private corporations increasingly operate hospitals and clinics for financial profit. Although private healthcare can shorten waiting lists for affluent patients, I contend that its drawbacks regarding unequal access and distorted medical priorities clearly outweigh these advantages.",
               "wordCount": 39,
               "scores": {
@@ -4222,7 +4222,7 @@
             },
             {
               "stageId": "02",
-              "submittedAt": "2026-12-01T17:53:27.521Z",
+              "submittedAt": "2026-12-02T02:02:59.213Z",
               "learnerText": "Admittedly, private investment can upgrade medical equipment and reduce public hospital congestion. Profit-driven operators compete by renovating wards and scheduling rapid diagnostic scans, thereby relieving pressure on overloaded state clinics for patients who hold private insurance. For example, urban private clinics often offer same-day specialist consultations that public hospitals struggle to match.",
               "wordCount": 52,
               "scores": {
@@ -4252,7 +4252,7 @@
             },
             {
               "stageId": "03",
-              "submittedAt": "2026-12-01T18:53:27.521Z",
+              "submittedAt": "2026-12-02T03:02:59.213Z",
               "learnerText": "Nevertheless, commercializing healthcare undermines universal equity and encourages overtreatment. Because maximizing shareholder returns requires prioritizing high-margin procedures over low-profit preventive care, low-income families face catastrophic medical bills or delayed emergency treatment. Furthermore, fee-for-service incentives can tempt providers to recommend unnecessary diagnostic tests. For instance, public health studies indicate higher rates of elective procedures in predominantly for-profit hospital networks.",
               "wordCount": 58,
               "scores": {
@@ -4282,7 +4282,7 @@
             },
             {
               "stageId": "04",
-              "submittedAt": "2026-12-01T19:53:27.521Z",
+              "submittedAt": "2026-12-02T04:02:59.213Z",
               "learnerText": "In conclusion, while profit-oriented hospitals deliver faster convenience for wealthier citizens, the risks of two-tier inequality and profit-driven clinical decisions make this trend largely disadvantageous.",
               "wordCount": 25,
               "scores": {
@@ -4312,7 +4312,7 @@
             },
             {
               "stageId": "05",
-              "submittedAt": "2026-12-01T20:53:27.521Z",
+              "submittedAt": "2026-12-02T05:02:59.213Z",
               "learnerText": "In many countries, private corporations increasingly operate hospitals and clinics for financial profit. Although private healthcare can shorten waiting lists for affluent patients, I contend that its drawbacks regarding unequal access and distorted medical priorities clearly outweigh these advantages.\n\nAdmittedly, private investment can upgrade medical equipment and reduce public hospital congestion. Profit-driven operators compete by renovating wards and scheduling rapid diagnostic scans, thereby relieving pressure on overloaded state clinics for patients who hold private insurance. For example, urban private clinics often offer same-day specialist consultations that public hospitals struggle to match.\n\nNevertheless, commercializing healthcare undermines universal equity and encourages overtreatment. Because maximizing shareholder returns requires prioritizing high-margin procedures over low-profit preventive care, low-income families face catastrophic medical bills or delayed emergency treatment. Furthermore, fee-for-service incentives can tempt providers to recommend unnecessary diagnostic tests. For instance, public health studies indicate higher rates of elective procedures in predominantly for-profit hospital networks.\n\nIn conclusion, while profit-oriented hospitals deliver faster convenience for wealthier citizens, the risks of two-tier inequality and profit-driven clinical decisions make this trend largely disadvantageous.",
               "wordCount": 174,
               "scores": {
@@ -4342,7 +4342,7 @@
             },
             {
               "stageId": "06",
-              "submittedAt": "2026-12-01T21:53:27.521Z",
+              "submittedAt": "2026-12-02T06:02:59.213Z",
               "learnerText": "Governments across many nations are shifting greater responsibility for financing university education onto students through tuition fees rather than public grants. While cost-sharing can expand university capacity, I believe the long-term disadvantages of student debt and restricted social mobility outweigh these benefits.\n\nOn the one hand, charging tuition provides universities with independent revenue to upgrade laboratories and recruit skilled researchers without straining public budgets. Moreover, students who pay directly for courses may approach academic deadlines with greater seriousness.\n\nOn the other hand, heavy student debt deters talented youths from lower-income families from pursuing demanding degrees. Graduates burdened with decades of loan repayments often delay buying homes, starting families, or choosing essential yet modestly paid careers such as teaching and community medicine. For instance, shortages of rural primary teachers have worsened in countries where university tuition rose sharply.\n\nIn conclusion, although tuition fees relieve short-term state budgets, pricing young people out of higher education creates lasting social and workforce drawbacks.",
               "wordCount": 159,
               "scores": {
@@ -4372,7 +4372,7 @@
             }
           ],
           "stage07Report": {
-            "generatedAt": "2026-12-01T22:23:27.521Z",
+            "generatedAt": "2026-12-02T06:32:59.213Z",
             "overallSummaryVi": "Hoàn thành dạng Advantages/Disadvantages (Level 6.5 → 7.5) — Đã hoàn thành toàn bộ lộ trình 01 → 06 đạt Band 7.5.",
             "strengthsVi": [
               "Vận dụng tốt 25 từ vựng & collocations trọng tâm theo Band 7.5.",
@@ -4385,7 +4385,7 @@
             "table2Upgrades": []
           },
           "stage08Review": {
-            "completedAt": "2026-12-01T22:53:27.521Z",
+            "completedAt": "2026-12-02T07:02:59.213Z",
             "lastScorePercent": 94,
             "passed90": true,
             "attempts": 1
@@ -4447,7 +4447,7 @@
           "evaluations": {
             "01": {
               "stageId": "01",
-              "submittedAt": "2026-12-01T18:53:27.521Z",
+              "submittedAt": "2026-12-02T03:02:59.213Z",
               "learnerText": "Despite repeated public safety campaigns, reckless driving and traffic violations remain widespread on modern roads. This persistence stems from perceived impunity and aggressive time pressure, yet authorities can curb dangerous behavior through automated surveillance and graduated penalties.",
               "wordCount": 37,
               "scores": {
@@ -4477,7 +4477,7 @@
             },
             "02": {
               "stageId": "02",
-              "submittedAt": "2026-12-01T19:53:27.521Z",
+              "submittedAt": "2026-12-02T04:02:59.213Z",
               "learnerText": "Two interrelated factors explain why educational advertisements alone fail to reform unsafe motorists. First, drivers routinely gamble on low detection rates when police patrols are sparse, treating minor speeding as harmless unless immediate sanctions follow. Second, urban rush-hour congestion and rigid delivery quotas encourage impatient overtaking and distracted phone use. For example, couriers facing strict punctuality penalties frequently accelerate through amber lights.",
               "wordCount": 62,
               "scores": {
@@ -4507,7 +4507,7 @@
             },
             "03": {
               "stageId": "03",
-              "submittedAt": "2026-12-01T20:53:27.521Z",
+              "submittedAt": "2026-12-02T05:02:59.213Z",
               "learnerText": "Reversing this trend requires pairing certainty of punishment with better road design. Deploying AI-enabled speed and red-light cameras eliminates blind spots and issues automatic fines, while license demerit points and mandatory driver retraining deter repeat offenders before fatal collisions occur. For instance, metropolitan districts that installed average-speed cameras recorded steep drops in serious highway crashes within two years.",
               "wordCount": 58,
               "scores": {
@@ -4537,7 +4537,7 @@
             },
             "04": {
               "stageId": "04",
-              "submittedAt": "2026-12-01T21:53:27.521Z",
+              "submittedAt": "2026-12-02T06:02:59.213Z",
               "learnerText": "In conclusion, motorists ignore warnings when enforcement feels optional; combining automated camera monitoring with strict license-point sanctions offers the most reliable solution.",
               "wordCount": 22,
               "scores": {
@@ -4567,7 +4567,7 @@
             },
             "05": {
               "stageId": "05",
-              "submittedAt": "2026-12-01T22:53:27.521Z",
+              "submittedAt": "2026-12-02T07:02:59.213Z",
               "learnerText": "Despite repeated public safety campaigns, reckless driving and traffic violations remain widespread on modern roads. This persistence stems from perceived impunity and aggressive time pressure, yet authorities can curb dangerous behavior through automated surveillance and graduated penalties.\n\nTwo interrelated factors explain why educational advertisements alone fail to reform unsafe motorists. First, drivers routinely gamble on low detection rates when police patrols are sparse, treating minor speeding as harmless unless immediate sanctions follow. Second, urban rush-hour congestion and rigid delivery quotas encourage impatient overtaking and distracted phone use. For example, couriers facing strict punctuality penalties frequently accelerate through amber lights.\n\nReversing this trend requires pairing certainty of punishment with better road design. Deploying AI-enabled speed and red-light cameras eliminates blind spots and issues automatic fines, while license demerit points and mandatory driver retraining deter repeat offenders before fatal collisions occur. For instance, metropolitan districts that installed average-speed cameras recorded steep drops in serious highway crashes within two years.\n\nIn conclusion, motorists ignore warnings when enforcement feels optional; combining automated camera monitoring with strict license-point sanctions offers the most reliable solution.",
               "wordCount": 179,
               "scores": {
@@ -4597,7 +4597,7 @@
             },
             "06": {
               "stageId": "06",
-              "submittedAt": "2026-12-01T23:53:27.521Z",
+              "submittedAt": "2026-12-02T08:02:59.213Z",
               "learnerText": "Overcrowding and rising housing costs in major metropolitan centers have become acute policy challenges worldwide. This trend arises mainly from uneven regional employment opportunities and speculative real estate demand, and can be mitigated through regional business incentives and expanded social housing.\n\nUrban overcrowding persists because high-paying industries, universities, and hospitals cluster heavily inside a few capital cities. Ambitious graduates migrate toward these hubs for career progression, driving intense competition for limited apartments while investors purchase spare units as speculative assets.\n\nTo ease this pressure, governments should pair regional decentralization with targeted housing supply. Offering tax incentives to firms relocating to secondary cities connected by high-speed rail distributes jobs more evenly, while zoning reforms and public affordable housing curb speculative price spikes. For example, European nations linking satellite towns with rapid commuter rail successfully eased downtown housing shortages.\n\nIn conclusion, urban congestion stems from job concentration and speculation, making regional investment and affordable housing expansion essential remedies.",
               "wordCount": 156,
               "scores": {
@@ -4629,7 +4629,7 @@
           "evaluationHistory": [
             {
               "stageId": "01",
-              "submittedAt": "2026-12-01T18:53:27.521Z",
+              "submittedAt": "2026-12-02T03:02:59.213Z",
               "learnerText": "Despite repeated public safety campaigns, reckless driving and traffic violations remain widespread on modern roads. This persistence stems from perceived impunity and aggressive time pressure, yet authorities can curb dangerous behavior through automated surveillance and graduated penalties.",
               "wordCount": 37,
               "scores": {
@@ -4659,7 +4659,7 @@
             },
             {
               "stageId": "02",
-              "submittedAt": "2026-12-01T19:53:27.521Z",
+              "submittedAt": "2026-12-02T04:02:59.213Z",
               "learnerText": "Two interrelated factors explain why educational advertisements alone fail to reform unsafe motorists. First, drivers routinely gamble on low detection rates when police patrols are sparse, treating minor speeding as harmless unless immediate sanctions follow. Second, urban rush-hour congestion and rigid delivery quotas encourage impatient overtaking and distracted phone use. For example, couriers facing strict punctuality penalties frequently accelerate through amber lights.",
               "wordCount": 62,
               "scores": {
@@ -4689,7 +4689,7 @@
             },
             {
               "stageId": "03",
-              "submittedAt": "2026-12-01T20:53:27.521Z",
+              "submittedAt": "2026-12-02T05:02:59.213Z",
               "learnerText": "Reversing this trend requires pairing certainty of punishment with better road design. Deploying AI-enabled speed and red-light cameras eliminates blind spots and issues automatic fines, while license demerit points and mandatory driver retraining deter repeat offenders before fatal collisions occur. For instance, metropolitan districts that installed average-speed cameras recorded steep drops in serious highway crashes within two years.",
               "wordCount": 58,
               "scores": {
@@ -4719,7 +4719,7 @@
             },
             {
               "stageId": "04",
-              "submittedAt": "2026-12-01T21:53:27.521Z",
+              "submittedAt": "2026-12-02T06:02:59.213Z",
               "learnerText": "In conclusion, motorists ignore warnings when enforcement feels optional; combining automated camera monitoring with strict license-point sanctions offers the most reliable solution.",
               "wordCount": 22,
               "scores": {
@@ -4749,7 +4749,7 @@
             },
             {
               "stageId": "05",
-              "submittedAt": "2026-12-01T22:53:27.521Z",
+              "submittedAt": "2026-12-02T07:02:59.213Z",
               "learnerText": "Despite repeated public safety campaigns, reckless driving and traffic violations remain widespread on modern roads. This persistence stems from perceived impunity and aggressive time pressure, yet authorities can curb dangerous behavior through automated surveillance and graduated penalties.\n\nTwo interrelated factors explain why educational advertisements alone fail to reform unsafe motorists. First, drivers routinely gamble on low detection rates when police patrols are sparse, treating minor speeding as harmless unless immediate sanctions follow. Second, urban rush-hour congestion and rigid delivery quotas encourage impatient overtaking and distracted phone use. For example, couriers facing strict punctuality penalties frequently accelerate through amber lights.\n\nReversing this trend requires pairing certainty of punishment with better road design. Deploying AI-enabled speed and red-light cameras eliminates blind spots and issues automatic fines, while license demerit points and mandatory driver retraining deter repeat offenders before fatal collisions occur. For instance, metropolitan districts that installed average-speed cameras recorded steep drops in serious highway crashes within two years.\n\nIn conclusion, motorists ignore warnings when enforcement feels optional; combining automated camera monitoring with strict license-point sanctions offers the most reliable solution.",
               "wordCount": 179,
               "scores": {
@@ -4779,7 +4779,7 @@
             },
             {
               "stageId": "06",
-              "submittedAt": "2026-12-01T23:53:27.521Z",
+              "submittedAt": "2026-12-02T08:02:59.213Z",
               "learnerText": "Overcrowding and rising housing costs in major metropolitan centers have become acute policy challenges worldwide. This trend arises mainly from uneven regional employment opportunities and speculative real estate demand, and can be mitigated through regional business incentives and expanded social housing.\n\nUrban overcrowding persists because high-paying industries, universities, and hospitals cluster heavily inside a few capital cities. Ambitious graduates migrate toward these hubs for career progression, driving intense competition for limited apartments while investors purchase spare units as speculative assets.\n\nTo ease this pressure, governments should pair regional decentralization with targeted housing supply. Offering tax incentives to firms relocating to secondary cities connected by high-speed rail distributes jobs more evenly, while zoning reforms and public affordable housing curb speculative price spikes. For example, European nations linking satellite towns with rapid commuter rail successfully eased downtown housing shortages.\n\nIn conclusion, urban congestion stems from job concentration and speculation, making regional investment and affordable housing expansion essential remedies.",
               "wordCount": 156,
               "scores": {
@@ -4809,7 +4809,7 @@
             }
           ],
           "stage07Report": {
-            "generatedAt": "2026-12-02T00:23:27.521Z",
+            "generatedAt": "2026-12-02T08:32:59.213Z",
             "overallSummaryVi": "Hoàn thành dạng Causes & Solutions (Level 6.5 → 7.5) — Đã hoàn thành toàn bộ lộ trình 01 → 06 đạt Band 7.5.",
             "strengthsVi": [
               "Vận dụng tốt 25 từ vựng & collocations trọng tâm theo Band 7.5.",
@@ -4822,124 +4822,35 @@
             "table2Upgrades": []
           },
           "stage08Review": {
-            "completedAt": "2026-12-02T00:53:27.521Z",
+            "completedAt": "2026-12-02T09:02:59.213Z",
             "lastScorePercent": 94,
             "passed90": true,
             "attempts": 1
           }
         }
-      }
-    },
-    {
-      "id": "learner-sample-hoang-nam",
-      "fullName": "Trần Hoàng Nam",
-      "email": "hoangnam.study@gmail.com",
-      "dob": "2002-11-08",
-      "targetBand": 7,
-      "isDemo": false,
-      "createdAt": "2026-11-29T01:27:29.393Z",
-      "lastActiveAt": "2026-12-01T21:27:29.393Z",
-      "activeTopicId": "topic-ai-automation",
-      "topicProgress": {
-        "topic-ai-automation": {
-          "topicId": "topic-ai-automation",
-          "selectedApproachId": "approach-balanced",
-          "stage00ACompleted": true,
-          "stage00B": {
-            "copiedToNotebook": true,
-            "flashcardStatus": {},
-            "flashcardsCompleted": true,
-            "quizPassed100": true,
-            "unmasteredIds": [],
-            "quizAttempts": 2
-          },
-          "unlockedStage": "02",
-          "drafts": {
-            "01": "In recent decades, the proliferation of artificial intelligence has transformed labor markets worldwide. While some argue that automation causes structural unemployment, I believe it offers long-term economic vitality provided that governments invest in workforce reskilling."
-          },
-          "evaluations": {
-            "01": {
-              "stageId": "01",
-              "submittedAt": "2026-12-01T21:27:29.393Z",
-              "learnerText": "In recent decades, the proliferation of artificial intelligence has transformed labor markets worldwide. While some argue that automation causes structural unemployment, I believe it offers long-term economic vitality provided that governments invest in workforce reskilling.",
-              "wordCount": 38,
-              "scores": {
-                "tr": 7,
-                "cc": 7,
-                "lr": 7.5,
-                "gra": 7,
-                "overallBand": 7
-              },
-              "passed": true,
-              "peelLogicScore": {
-                "pointClear": true,
-                "abcChainScore": 8,
-                "exampleRelevant": true,
-                "linkStrong": true,
-                "logicCommentVi": "Mở bài paraphrase sắc nét và nêu rõ lập trường có điều kiện (balanced conditional stance)."
-              },
-              "summaryVi": "Mở bài đạt chuẩn Band 7.0+, sử dụng tốt các collocations mục tiêu như proliferation, structural unemployment và workforce reskilling.",
-              "criteriaFeedback": {
-                "trVi": "Trả lời trực tiếp câu hỏi với quan điểm rõ ràng.",
-                "ccVi": "Mạch liên kết mượt mà bằng cấu trúc tương phản While... provided that...",
-                "lrVi": "Từ vựng học thuật chính xác, tự nhiên.",
-                "graVi": "Câu phức kiểm soát tốt, không lỗi ngữ pháp."
-              },
-              "errors": [],
-              "modelUpgradeEn": "In recent decades, the rapid proliferation of artificial intelligence has fundamentally reshaped global labor markets. Although critics contend that automation triggers structural unemployment, I maintain that it fosters sustainable economic vitality provided governments prioritize continuous workforce reskilling."
-            }
-          },
-          "evaluationHistory": []
-        }
       },
-      "currentBand": 6
-    },
-    {
-      "id": "learner-sample-thao-vy",
-      "fullName": "Lê Thảo Vy",
-      "email": "thaovy.ielts@gmail.com",
-      "dob": "2005-09-20",
-      "currentBand": 5,
-      "targetBand": 6.5,
-      "isDemo": false,
-      "createdAt": "2026-12-01T14:32:42.776Z",
-      "lastActiveAt": "2026-12-01T14:32:42.776Z",
-      "activeTopicId": "topic-ai-automation",
-      "topicProgress": {
-        "topic-ai-automation": {
-          "topicId": "topic-ai-automation",
-          "selectedApproachId": "approach-balanced",
-          "stage00ACompleted": false,
-          "stage00B": {
-            "copiedToNotebook": false,
-            "flashcardStatus": {},
-            "flashcardsCompleted": false,
-            "quizPassed100": false,
-            "unmasteredIds": [],
-            "quizAttempts": 0
-          },
-          "unlockedStage": "00A",
-          "drafts": {},
-          "evaluations": {},
-          "evaluationHistory": []
-        }
-      }
+      "accessStatus": "active",
+      "expiresAt": "",
+      "grantedMonths": 0
     },
     {
       "id": "learner-6237a44b",
       "fullName": "Nguyễn Hoài Nam",
       "email": "thompsonleee1@gmail.com",
-      "dob": "1999-10-10",
-      "currentBand": 4,
-      "targetBand": 5.5,
+      "dob": "2000-01-01",
+      "currentBand": 5.5,
+      "targetBand": 6.5,
       "isDemo": false,
-      "createdAt": "2026-12-02T09:29:49.363Z",
-      "lastActiveAt": "2026-12-02T09:29:49.363Z",
-      "activeTopicId": "t1-pos-neg",
+      "accessStatus": "active",
+      "expiresAt": "",
+      "grantedMonths": 0,
+      "createdAt": "2026-12-02T00:00:00.000Z",
+      "lastActiveAt": "2026-12-02T00:00:00.000Z",
+      "activeTopicId": "topic-ai-automation",
       "topicProgress": {
-        "t1-pos-neg": {
-          "topicId": "t1-pos-neg",
-          "selectedApproachId": "t1pn-negative",
+        "topic-ai-automation": {
+          "topicId": "topic-ai-automation",
+          "selectedApproachId": "approach-balanced",
           "stage00ACompleted": false,
           "stage00B": {
             "copiedToNotebook": false,
@@ -4957,5 +4868,6 @@
       }
     }
   ],
+  "deletedLearners": [],
   "customTopics": []
 }

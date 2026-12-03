@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
+import { AccessGateScreen } from './components/AccessGateScreen';
 import { Header } from './components/Header';
 import { OnboardingSection } from './components/OnboardingSection';
 import { OwnerPortal } from './components/OwnerPortal';
@@ -12,6 +13,7 @@ import { STAGE_SEQUENCE, StageStepper } from './components/StageStepper';
 import { WritingStage } from './components/WritingStage';
 import { BUILTIN_TOPICS } from './data/topics';
 import { auth, googleProvider, OWNER_FIREBASE_EMAIL } from './firebase';
+import { computeEffectiveAccessStatus } from './utils/accessControl';
 import {
   getRequiredTopicsForLevel,
   getTopicForTargetBand,
@@ -20,19 +22,24 @@ import {
 import {
   fetchFirestoreLearner,
   promoteFirestoreLearnerBand,
+  subscribeFirestoreLearner,
   syncFirestoreLearner,
   upsertFirestoreLearnerOnLogin,
 } from './utils/firestoreSync';
 import { isApiUnavailableError, parseJsonResponse } from './utils/safeFetch';
 import {
+  checkLearnerAccessRemote,
   getBasicProgressSignature,
   pushLearnerSummaryToSheet,
 } from './utils/sheetSync';
 import {
   isLocalOwnerToken,
+  localCheckLearnerAccessStatus,
+  localDeleteLearner,
   localLoginLearner,
   localPromoteBand,
   localSyncLearner,
+  localUpsertLearnerSnapshot,
 } from './utils/localLearnerStore';
 import type {
   IELTSTopic,
@@ -86,6 +93,10 @@ export default function App() {
   const [currentStage, setCurrentStage] = useState<StageId>('00A');
   const [authLoading, setAuthLoading] = useState(false);
   const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'synced' | 'error'>('synced');
+  const [accessCheckBusy, setAccessCheckBusy] = useState(false);
+  const [accessCheckNote, setAccessCheckNote] = useState('');
+  const [deletedEvictNotice, setDeletedEvictNotice] = useState('');
+  const [nowTickMs, setNowTickMs] = useState(() => Date.now());
 
   // Owner session held strictly in memory
   const [ownerToken, setOwnerToken] = useState<string | null>(null);
@@ -97,6 +108,33 @@ export default function App() {
   const syncTimeoutRef = useRef<number | null>(null);
   const sheetTimeoutRef = useRef<number | null>(null);
   const lastSheetProgressSigRef = useRef<string>('');
+  const learnerRef = useRef<LearnerProfile | null>(learner);
+  learnerRef.current = learner;
+
+  const forceLogoutDeletedLearner = useCallback(
+    (target?: Pick<LearnerProfile, 'id' | 'email'> | null) => {
+      if (syncTimeoutRef.current) {
+        window.clearTimeout(syncTimeoutRef.current);
+        syncTimeoutRef.current = null;
+      }
+      if (sheetTimeoutRef.current) {
+        window.clearTimeout(sheetTimeoutRef.current);
+        sheetTimeoutRef.current = null;
+      }
+      lastSheetProgressSigRef.current = '';
+      localStorage.removeItem(ACTIVE_LEARNER_STORAGE_KEY);
+      if (target) {
+        localDeleteLearner(target.id, target.email);
+      }
+      setLearner(null);
+      setCurrentStage('00A');
+      setAccessCheckNote('');
+      setDeletedEvictNotice(
+        'Tài khoản học viên của bạn đã bị giáo viên Lê Quốc Thái xóa vĩnh viễn khỏi hệ thống.'
+      );
+    },
+    []
+  );
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (user) => {
@@ -146,6 +184,7 @@ export default function App() {
             if (loginRes.ok) {
               const ld = await parseJsonResponse<{ learner: LearnerProfile }>(loginRes);
               const restored = ld.learner;
+              localUpsertLearnerSnapshot(restored);
               setLearner(restored);
               const activeProg = restored.topicProgress[restored.activeTopicId];
               const initialStage: StageId =
@@ -153,17 +192,24 @@ export default function App() {
                   ? '07'
                   : activeProg?.unlockedStage || '00A';
               setCurrentStage(initialStage);
+            } else if (loginRes.status === 410) {
+              forceLogoutDeletedLearner({ id: savedId, email: '' });
             } else if (loginRes.status === 404) {
               // Check if local fallback knows this ID (static host or server restarted)
               try {
-                const restoredLocal = localLoginLearner({ learnerId: savedId });
-                setLearner(restoredLocal);
-                const activeProg = restoredLocal.topicProgress[restoredLocal.activeTopicId];
-                setCurrentStage(
-                  restoredLocal.isDemo && activeProg?.stage07Report
-                    ? '07'
-                    : activeProg?.unlockedStage || '00A'
-                );
+                const localAccess = localCheckLearnerAccessStatus(savedId);
+                if (localAccess.deleted) {
+                  forceLogoutDeletedLearner({ id: savedId, email: '' });
+                } else {
+                  const restoredLocal = localLoginLearner({ learnerId: savedId });
+                  setLearner(restoredLocal);
+                  const activeProg = restoredLocal.topicProgress[restoredLocal.activeTopicId];
+                  setCurrentStage(
+                    restoredLocal.isDemo && activeProg?.stage07Report
+                      ? '07'
+                      : activeProg?.unlockedStage || '00A'
+                  );
+                }
               } catch {
                 localStorage.removeItem(ACTIVE_LEARNER_STORAGE_KEY);
               }
@@ -173,14 +219,19 @@ export default function App() {
           } catch (err) {
             if (isApiUnavailableError(err)) {
               try {
-                const restoredLocal = localLoginLearner({ learnerId: savedId });
-                setLearner(restoredLocal);
-                const activeProg = restoredLocal.topicProgress[restoredLocal.activeTopicId];
-                setCurrentStage(
-                  restoredLocal.isDemo && activeProg?.stage07Report
-                    ? '07'
-                    : activeProg?.unlockedStage || '00A'
-                );
+                const localAccess = localCheckLearnerAccessStatus(savedId);
+                if (localAccess.deleted) {
+                  forceLogoutDeletedLearner({ id: savedId, email: '' });
+                } else {
+                  const restoredLocal = localLoginLearner({ learnerId: savedId });
+                  setLearner(restoredLocal);
+                  const activeProg = restoredLocal.topicProgress[restoredLocal.activeTopicId];
+                  setCurrentStage(
+                    restoredLocal.isDemo && activeProg?.stage07Report
+                      ? '07'
+                      : activeProg?.unlockedStage || '00A'
+                  );
+                }
               } catch {
                 localStorage.removeItem(ACTIVE_LEARNER_STORAGE_KEY);
               }
@@ -191,7 +242,7 @@ export default function App() {
         // ignore offline startup error
       }
     })();
-  }, []);
+  }, [forceLogoutDeletedLearner]);
 
   const syncLearnerToServer = useCallback(
     (updatedLearner: LearnerProfile) => {
@@ -224,6 +275,10 @@ export default function App() {
               topicProgress: updatedLearner.topicProgress,
             }),
           });
+          if (res.status === 410) {
+            forceLogoutDeletedLearner(updatedLearner);
+            return;
+          }
           if (res.ok) {
             await parseJsonResponse(res);
             syncedSomewhere = true;
@@ -265,12 +320,165 @@ export default function App() {
         }, 1500);
       }
     },
-    [allTopics]
+    [allTopics, forceLogoutDeletedLearner]
   );
+
+  const checkCurrentLearnerAccess = useCallback(
+    async (manual = false) => {
+      const current = learnerRef.current;
+      if (!current || current.isDemo) return;
+      if (manual) {
+        setAccessCheckBusy(true);
+        setAccessCheckNote('');
+      }
+      const nowMs = Date.now();
+      setNowTickMs(nowMs);
+
+      try {
+        const localStatus = localCheckLearnerAccessStatus(current.id, current.email);
+        if (localStatus.deleted) {
+          forceLogoutDeletedLearner(current);
+          return;
+        }
+
+        const remote = await checkLearnerAccessRemote(current.id, current.email);
+        if (remote.checked && remote.deleted) {
+          forceLogoutDeletedLearner(current);
+          return;
+        }
+
+        const resolvedStatus =
+          remote.checked && remote.found && remote.accessStatus
+            ? remote.accessStatus
+            : localStatus.accessStatus || computeEffectiveAccessStatus(current, nowMs);
+        const resolvedExpires =
+          remote.checked && remote.found && remote.expiresAt !== undefined
+            ? remote.expiresAt
+            : localStatus.expiresAt ?? current.expiresAt ?? '';
+        const resolvedMonths =
+          remote.checked && remote.found && remote.grantedMonths !== undefined
+            ? remote.grantedMonths
+            : localStatus.grantedMonths ?? current.grantedMonths ?? 0;
+
+        const eff = computeEffectiveAccessStatus(
+          {
+            isDemo: false,
+            accessStatus: resolvedStatus,
+            expiresAt: resolvedExpires,
+          },
+          nowMs
+        );
+
+        setLearner((prev) => {
+          if (!prev || prev.id !== current.id) return prev;
+          if (
+            prev.accessStatus === eff &&
+            (prev.expiresAt || '') === (resolvedExpires || '') &&
+            (prev.grantedMonths || 0) === resolvedMonths
+          ) {
+            return prev;
+          }
+          const updated: LearnerProfile = {
+            ...prev,
+            accessStatus: eff,
+            expiresAt: resolvedExpires,
+            grantedMonths: resolvedMonths,
+          };
+          localUpsertLearnerSnapshot(updated);
+          return updated;
+        });
+
+        if (manual) {
+          if (eff === 'active') {
+            setAccessCheckNote('');
+          } else if (eff === 'pending') {
+            setAccessCheckNote(
+              'Đã kiểm tra: Hồ sơ của bạn vẫn đang chờ giáo viên Lê Quốc Thái xác nhận kích hoạt.'
+            );
+          } else if (eff === 'expired') {
+            setAccessCheckNote(
+              'Đã kiểm tra: Gói quyền truy cập đã hết hạn. Vui lòng liên hệ giáo viên Lê Quốc Thái để gia hạn thêm.'
+            );
+          } else {
+            setAccessCheckNote(
+              'Đã kiểm tra: Tài khoản hiện đang tạm khóa bởi giáo viên.'
+            );
+          }
+        }
+      } finally {
+        if (manual) {
+          setAccessCheckBusy(false);
+        }
+      }
+    },
+    [forceLogoutDeletedLearner]
+  );
+
+  useEffect(() => {
+    if (!learner || learner.isDemo) return;
+    void checkCurrentLearnerAccess(false);
+
+    const intervalId = window.setInterval(() => {
+      setNowTickMs(Date.now());
+      void checkCurrentLearnerAccess(false);
+    }, 10000);
+
+    const handleVisibleOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        setNowTickMs(Date.now());
+        void checkCurrentLearnerAccess(false);
+      }
+    };
+    window.addEventListener('focus', handleVisibleOrFocus);
+    document.addEventListener('visibilitychange', handleVisibleOrFocus);
+
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', handleVisibleOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibleOrFocus);
+    };
+  }, [learner?.id, learner?.isDemo, checkCurrentLearnerAccess]);
+
+  useEffect(() => {
+    if (!learner || learner.isDemo || !firebaseUser || learner.id !== firebaseUser.uid) {
+      return;
+    }
+    const unsub = subscribeFirestoreLearner(
+      firebaseUser.uid,
+      (cloudUpdated) => {
+        setLearner((prev) => {
+          if (!prev || prev.id !== cloudUpdated.id) return prev;
+          if (
+            prev.accessStatus === cloudUpdated.accessStatus &&
+            (prev.expiresAt || '') === (cloudUpdated.expiresAt || '') &&
+            (prev.grantedMonths || 0) === (cloudUpdated.grantedMonths || 0)
+          ) {
+            return prev;
+          }
+          localUpsertLearnerSnapshot(cloudUpdated);
+          return {
+            ...prev,
+            accessStatus: cloudUpdated.accessStatus,
+            expiresAt: cloudUpdated.expiresAt,
+            grantedMonths: cloudUpdated.grantedMonths,
+            accessUpdatedAt: cloudUpdated.accessUpdatedAt,
+          };
+        });
+      },
+      () => {
+        forceLogoutDeletedLearner(learner);
+      }
+    );
+    return () => unsub();
+  }, [learner?.id, learner?.isDemo, firebaseUser?.uid, forceLogoutDeletedLearner]);
 
   const handleLearnerAuthenticated = (loggedIn: LearnerProfile) => {
     localStorage.setItem(ACTIVE_LEARNER_STORAGE_KEY, loggedIn.id);
+    localUpsertLearnerSnapshot(loggedIn);
     lastSheetProgressSigRef.current = getBasicProgressSignature(loggedIn);
+    setDeletedEvictNotice('');
+    setAccessCheckNote('');
+    setNowTickMs(Date.now());
     setLearner(loggedIn);
     const activeProg = loggedIn.topicProgress[loggedIn.activeTopicId];
     const initialStage: StageId =
@@ -318,8 +526,8 @@ export default function App() {
           body: JSON.stringify({ ...payload, skipWebhook: true }),
         }).catch(() => {});
 
+        await pushLearnerSummaryToSheet(cloudLearner, action, allTopics);
         handleLearnerAuthenticated(cloudLearner);
-        void pushLearnerSummaryToSheet(cloudLearner, action, allTopics);
         return;
       }
 
@@ -337,8 +545,8 @@ export default function App() {
           new Date(data.learner.lastActiveAt).getTime() -
             new Date(data.learner.createdAt).getTime()
         ) < 3000;
+      await pushLearnerSummaryToSheet(data.learner, isNew ? 'register' : 'login', allTopics);
       handleLearnerAuthenticated(data.learner);
-      void pushLearnerSummaryToSheet(data.learner, isNew ? 'register' : 'login', allTopics);
     } catch (err) {
       if (isApiUnavailableError(err)) {
         const localLearner = localLoginLearner(payload);
@@ -347,8 +555,8 @@ export default function App() {
             new Date(localLearner.lastActiveAt).getTime() -
               new Date(localLearner.createdAt).getTime()
           ) < 3000;
+        await pushLearnerSummaryToSheet(localLearner, isNew ? 'register' : 'login', allTopics);
         handleLearnerAuthenticated(localLearner);
-        void pushLearnerSummaryToSheet(localLearner, isNew ? 'register' : 'login', allTopics);
         return;
       }
       throw err;
@@ -540,6 +748,11 @@ export default function App() {
     }
   };
 
+  const effectiveAccessStatus = useMemo(() => {
+    if (!learner) return 'pending' as const;
+    return computeEffectiveAccessStatus(learner, nowTickMs);
+  }, [learner, nowTickMs]);
+
   return (
     <div className="min-h-screen flex flex-col">
       <Header
@@ -568,7 +781,17 @@ export default function App() {
         ) : !learner ? (
           <OnboardingSection
             loading={authLoading}
+            noticeMessage={deletedEvictNotice}
             onLoginSubmit={handleLoginSubmit}
+          />
+        ) : !learner.isDemo && effectiveAccessStatus !== 'active' ? (
+          <AccessGateScreen
+            learner={learner}
+            effectiveStatus={effectiveAccessStatus}
+            checking={accessCheckBusy}
+            lastCheckMessage={accessCheckNote}
+            onCheckAccessNow={() => checkCurrentLearnerAccess(true)}
+            onLogoutLearner={handleLogoutLearner}
           />
         ) : (
           <div className="mx-auto max-w-[1320px] space-y-6 px-4 py-6 sm:px-6">

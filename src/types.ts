@@ -204,6 +204,8 @@ export interface BandLevelRecord {
   }[];
 }
 
+export type LearnerAccessStatus = 'active' | 'pending' | 'expired' | 'locked';
+
 export interface LearnerProfile {
   id: string;
   ownerUid?: string;
@@ -213,6 +215,10 @@ export interface LearnerProfile {
   currentBand: number;
   targetBand: number;
   isDemo?: boolean;
+  accessStatus?: LearnerAccessStatus;
+  expiresAt?: string;
+  grantedMonths?: number;
+  accessUpdatedAt?: string;
   createdAt: string;
   lastActiveAt: string;
   activeTopicId: string;
