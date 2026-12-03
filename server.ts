@@ -1362,7 +1362,7 @@ async function forwardLeadToAppsScript(payload: {
 }
 
 async function callAppsScriptAdminGet(params: {
-  action: 'grant_months' | 'approve' | 'lock' | 'delete';
+  action: 'grant_months' | 'approve' | 'lock' | 'unlock' | 'delete';
   email: string;
   learnerId: string;
   months?: number;
@@ -1720,6 +1720,7 @@ async function startServer() {
           // Sync authoritative Sheet decision when Sheet has explicit teacher action or newer state
           if (
             normalizedSheetStatus === 'locked' ||
+            (normalizedSheetStatus === 'expired' && learner.accessStatus === 'locked') ||
             (normalizedSheetStatus === 'active' && sheetMonths >= localMonths)
           ) {
             learner.accessStatus = normalizedSheetStatus;
@@ -2089,11 +2090,16 @@ async function startServer() {
   app.post('/api/admin/learners/:id/access', requireOwner, async (req, res) => {
     const { id } = req.params;
     const { action, months, learnerSnapshot } = req.body as {
-      action?: 'grant_months' | 'approve' | 'lock';
+      action?: 'grant_months' | 'approve' | 'lock' | 'unlock';
       months?: number;
       learnerSnapshot?: Partial<LearnerProfile>;
     };
-    if (action !== 'grant_months' && action !== 'approve' && action !== 'lock') {
+    if (
+      action !== 'grant_months' &&
+      action !== 'approve' &&
+      action !== 'lock' &&
+      action !== 'unlock'
+    ) {
       res.status(400).json({ error: 'Thao tác phân quyền không hợp lệ.' });
       return;
     }
@@ -2144,6 +2150,9 @@ async function startServer() {
 
     if (action === 'lock') {
       nextStatus = 'locked';
+    } else if (action === 'unlock') {
+      const expMs = nextExpiresAt ? new Date(nextExpiresAt).getTime() : NaN;
+      nextStatus = !Number.isNaN(expMs) && expMs <= Date.now() ? 'expired' : 'active';
     } else if (action === 'approve') {
       nextStatus = 'active';
       const currentExpMs = nextExpiresAt ? new Date(nextExpiresAt).getTime() : NaN;
@@ -2171,7 +2180,7 @@ async function startServer() {
 
     saveDatabase(db);
 
-    await Promise.all([
+    const [sheetGetOk, sheetPostOk] = await Promise.all([
       callAppsScriptAdminGet({
         action,
         email: learner.email,
@@ -2198,7 +2207,7 @@ async function startServer() {
       }),
     ]);
 
-    res.json({ learner });
+    res.json({ learner, sheetSynced: Boolean(sheetGetOk || sheetPostOk) });
   });
 
   app.delete('/api/admin/learners/:id', requireOwner, async (req, res) => {

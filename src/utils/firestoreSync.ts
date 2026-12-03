@@ -583,7 +583,7 @@ export function subscribeFirestoreLearner(
 
 export async function updateFirestoreLearnerAccess(
   learner: LearnerProfile,
-  action: 'grant_months' | 'approve' | 'lock',
+  action: 'grant_months' | 'approve' | 'lock' | 'unlock',
   months?: number
 ): Promise<LearnerProfile> {
   const uid = learner.id;
@@ -596,6 +596,9 @@ export async function updateFirestoreLearnerAccess(
 
   if (action === 'lock') {
     nextStatus = 'locked';
+  } else if (action === 'unlock') {
+    const expMs = nextExpiresAt ? new Date(nextExpiresAt).getTime() : NaN;
+    nextStatus = !Number.isNaN(expMs) && expMs <= Date.now() ? 'expired' : 'active';
   } else if (action === 'approve') {
     nextStatus = 'active';
     const currentExpMs = nextExpiresAt ? new Date(nextExpiresAt).getTime() : NaN;

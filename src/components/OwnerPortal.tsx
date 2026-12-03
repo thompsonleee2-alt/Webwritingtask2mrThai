@@ -318,7 +318,7 @@ function doGet(e) {
   const action = params.action ? String(params.action) : '';
   const ss = SpreadsheetApp.getActiveSpreadsheet();
 
-  if (action === 'grant_months' || action === 'approve' || action === 'lock' || action === 'delete' || action === 'delete_learner') {
+  if (action === 'grant_months' || action === 'approve' || action === 'lock' || action === 'unlock' || action === 'delete' || action === 'delete_learner') {
     const email = String(params.email || '').trim().toLowerCase();
     const learnerId = String(params.learnerId || '').trim();
     const sheet = getOrInitSheet(ss);
@@ -350,6 +350,10 @@ function doGet(e) {
 
     if (action === 'lock') {
       nextStatus = 'locked';
+    } else if (action === 'unlock') {
+      // Khoi phuc quyen hoc & giu nguyen 100% expiresAt + grantedMonths cu
+      const curMs = curExp ? new Date(curExp).getTime() : NaN;
+      nextStatus = (!isNaN(curMs) && curMs <= Date.now()) ? 'expired' : 'active';
     } else if (action === 'approve') {
       nextStatus = 'active';
       const curMs = curExp ? new Date(curExp).getTime() : NaN;
@@ -387,6 +391,7 @@ function doGet(e) {
       .createTextOutput(JSON.stringify({
         ok: true,
         updated: true,
+        status: nextStatus,
         accessStatus: nextStatus,
         expiresAt: nextExp,
         grantedMonths: nextMonths
@@ -412,12 +417,14 @@ function doGet(e) {
     const targetRow = rows[rows.length - 1];
     const colCount = Math.min(sheet.getLastColumn(), HEADERS.length);
     const vals = sheet.getRange(targetRow, 1, 1, colCount).getValues()[0];
+    const resolvedStatus = normalizeSheetStatus(colCount >= 17 ? vals[16] : '');
     return ContentService
       .createTextOutput(JSON.stringify({
         ok: true,
         deleted: false,
         found: true,
-        accessStatus: normalizeSheetStatus(colCount >= 17 ? vals[16] : ''),
+        status: resolvedStatus,
+        accessStatus: resolvedStatus,
         expiresAt: (colCount >= 18 && vals[17]) ? String(vals[17]).trim() : '',
         grantedMonths: (colCount >= 19 && vals[18] !== '') ? Number(vals[18]) : 0
       }))
@@ -965,7 +972,7 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
 
   const handleAccessControl = async (
     target: LearnerProfile,
-    action: 'grant_months' | 'approve' | 'lock',
+    action: 'grant_months' | 'approve' | 'lock' | 'unlock',
     months?: number
   ) => {
     if (target.isDemo) return;
@@ -1004,11 +1011,18 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
               learnerSnapshot: updatedProfile || target,
             }),
           });
-          const data = await parseJsonResponse<{ learner?: LearnerProfile; error?: string }>(res);
+          const data = await parseJsonResponse<{
+            learner?: LearnerProfile;
+            sheetSynced?: boolean;
+            error?: string;
+          }>(res);
           if (!res.ok || !data.learner) {
             throw new Error(data.error || 'Không thể cập nhật quyền truy cập học viên.');
           }
           updatedProfile = data.learner;
+          if (!data.sheetSynced) {
+            await pushAdminAccessUpdateToSheet(updatedProfile, topics, action, months);
+          }
         } catch (err) {
           if (isApiUnavailableError(err)) {
             const localUpdated = localUpdateLearnerAccess(target.id, action, months, target);
@@ -1027,6 +1041,12 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
         const expText = formatAccessDateDDMMYYYY(updatedProfile.expiresAt);
         if (action === 'lock') {
           setAccessFeedback(`Đã khóa tài khoản ${updatedProfile.fullName}.`);
+        } else if (action === 'unlock') {
+          setAccessFeedback(
+            updatedProfile.accessStatus === 'expired'
+              ? `Đã mở khóa tài khoản ${updatedProfile.fullName} (Trạng thái: Hết hạn ${expText || '—'} — cần gia hạn).`
+              : `Đã mở khóa tài khoản ${updatedProfile.fullName} • Giữ nguyên bài làm & hạn${expText ? ` (${expText})` : ''}.`
+          );
         } else if (action === 'approve') {
           setAccessFeedback(
             `Đã xác nhận duyệt học cho ${updatedProfile.fullName} (Hạn ${expText}).`
@@ -1671,14 +1691,25 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
                       >
                         ✓ Xác nhận duyệt học (Mặc định +1 tháng)
                       </button>
-                      <button
-                        type="button"
-                        disabled={isDemoAccount || accessBusy}
-                        onClick={() => void handleAccessControl(selectedLearner, 'lock')}
-                        className="inline-flex items-center justify-center rounded-xl bg-amber-600 px-3 py-2.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-amber-700 disabled:opacity-50 cursor-pointer"
-                      >
-                        🔒 Khóa tài khoản
-                      </button>
+                      {effStatus === 'locked' ? (
+                        <button
+                          type="button"
+                          disabled={isDemoAccount || accessBusy}
+                          onClick={() => void handleAccessControl(selectedLearner, 'unlock')}
+                          className="inline-flex items-center justify-center rounded-xl bg-sky-700 px-3 py-2.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-sky-800 disabled:opacity-50 cursor-pointer"
+                        >
+                          🔓 Mở khóa tài khoản
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={isDemoAccount || accessBusy}
+                          onClick={() => void handleAccessControl(selectedLearner, 'lock')}
+                          className="inline-flex items-center justify-center rounded-xl bg-amber-600 px-3 py-2.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-amber-700 disabled:opacity-50 cursor-pointer"
+                        >
+                          🔒 Khóa tài khoản
+                        </button>
+                      )}
                       <button
                         type="button"
                         disabled={isDemoAccount || accessBusy}

@@ -707,7 +707,7 @@ export function localUpsertLearnerSnapshot(learner: LearnerProfile): void {
 
 export function localUpdateLearnerAccess(
   id: string,
-  action: 'grant_months' | 'approve' | 'lock',
+  action: 'grant_months' | 'approve' | 'lock' | 'unlock',
   months?: number,
   fallbackLearner?: LearnerProfile
 ): LearnerProfile | null {
@@ -727,6 +727,9 @@ export function localUpdateLearnerAccess(
 
   if (action === 'lock') {
     nextStatus = 'locked';
+  } else if (action === 'unlock') {
+    const expMs = nextExpiresAt ? new Date(nextExpiresAt).getTime() : NaN;
+    nextStatus = !Number.isNaN(expMs) && expMs <= Date.now() ? 'expired' : 'active';
   } else if (action === 'approve') {
     nextStatus = 'active';
     const currentExpMs = nextExpiresAt ? new Date(nextExpiresAt).getTime() : NaN;

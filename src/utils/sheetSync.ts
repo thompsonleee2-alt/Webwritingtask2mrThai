@@ -334,7 +334,7 @@ export async function pushSheetEventDirectFallback(
 }
 
 export async function callAppsScriptAdminActionDirect(params: {
-  action: 'grant_months' | 'approve' | 'lock' | 'delete';
+  action: 'grant_months' | 'approve' | 'lock' | 'unlock' | 'delete';
   email: string;
   learnerId: string;
   months?: number;
@@ -401,7 +401,7 @@ export async function callAppsScriptAdminActionDirect(params: {
 export async function pushAdminAccessUpdateToSheet(
   learner: LearnerProfile,
   topics: IELTSTopic[],
-  action: 'grant_months' | 'approve' | 'lock' = 'grant_months',
+  action: 'grant_months' | 'approve' | 'lock' | 'unlock' = 'grant_months',
   months?: number
 ): Promise<void> {
   await callAppsScriptAdminActionDirect({
