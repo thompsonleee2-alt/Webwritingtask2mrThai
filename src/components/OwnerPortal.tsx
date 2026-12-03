@@ -2,13 +2,11 @@ import React, { useEffect, useMemo, useState } from 'react';
 import type { User } from 'firebase/auth';
 import {
   AlertTriangle,
-  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   Clock,
   Cloud,
-  Copy,
   Eye,
   FileSpreadsheet,
   LogOut,
@@ -709,17 +707,6 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
   const [newPromptEn, setNewPromptEn] = useState('');
   const [addingTopic, setAddingTopic] = useState(false);
   const [showScriptCode, setShowScriptCode] = useState(false);
-  const [copiedScript, setCopiedScript] = useState(false);
-
-  const handleCopyScript = async () => {
-    try {
-      await navigator.clipboard.writeText(APPS_SCRIPT_2WAY_CODE);
-      setCopiedScript(true);
-      window.setTimeout(() => setCopiedScript(false), 2500);
-    } catch {
-      setShowScriptCode(true);
-    }
-  };
 
   const isOwnerGoogleConnected = Boolean(
     firebaseUser &&
@@ -1237,17 +1224,6 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
-            onClick={() => {
-              void handleCopyScript();
-              setShowScriptCode(true);
-            }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-950 hover:bg-amber-100 cursor-pointer"
-          >
-            {copiedScript ? <Check className="h-3.5 w-3.5 text-emerald-700" /> : <Copy className="h-3.5 w-3.5 text-amber-700" />}
-            <span>{copiedScript ? 'Đã sao chép Code.gs ✓' : 'Sao chép mã Code.gs 2 chiều'}</span>
-          </button>
-          <button
-            type="button"
             onClick={() => fetchLearners(false)}
             className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-4 py-2.5 text-xs font-bold text-teal-800 hover:bg-teal-100 cursor-pointer"
           >
@@ -1286,21 +1262,13 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
                   Vì vậy học viên đăng nhập ở trình duyệt hoặc máy tính khác chưa tự đổ về bảng Chính chủ.
                 </div>
                 <div className="text-xs font-semibold text-amber-900">
-                  Cách xử lý (1 phút, không cần đổi Secret URL): Bấm <strong>Sao chép mã Code.gs</strong> → dán đè toàn bộ vào{' '}
+                  Cách xử lý (1 phút, không cần đổi Secret URL): Bấm <strong>Xem mã</strong> ở bên phải → sao chép toàn bộ dán đè vào{' '}
                   <span className="font-mono">Code.gs</span> trong Apps Script và nhấn <strong>Lưu (Ctrl+S)</strong> →{' '}
                   <strong>Triển khai → Quản lý triển khai → Chỉnh sửa → Phiên bản mới → Triển khai</strong>.
                 </div>
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={handleCopyScript}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-amber-700 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-amber-800 cursor-pointer"
-              >
-                {copiedScript ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                <span>{copiedScript ? 'Đã sao chép Code.gs ✓' : 'Sao chép mã Code.gs 2 chiều'}</span>
-              </button>
               <button
                 type="button"
                 onClick={() => setShowScriptCode((v) => !v)}
@@ -1376,37 +1344,6 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
               <span>{connectingGoogle ? 'Đang kết nối...' : 'Kết nối thêm Đám mây'}</span>
             </button>
           )}
-        </div>
-      )}
-
-      {showScriptCode && !sheetStatus.needsScriptUpdate && (
-        <div className="space-y-3 rounded-2xl border border-amber-300 bg-amber-50/95 px-5 py-4 text-sm font-medium text-amber-950">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="text-xs font-semibold text-amber-900">
-              Dán đè toàn bộ vào <span className="font-mono font-bold">Code.gs</span> trong Apps Script → nhấn{' '}
-              <strong>Lưu (Ctrl+S)</strong> → <strong>Triển khai → Quản lý triển khai → Chỉnh sửa → Phiên bản mới → Triển khai</strong>.
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={handleCopyScript}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-amber-700 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-amber-800 cursor-pointer"
-              >
-                {copiedScript ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                <span>{copiedScript ? 'Đã sao chép Code.gs ✓' : 'Sao chép mã'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowScriptCode(false)}
-                className="rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-bold text-amber-900 hover:bg-amber-100 cursor-pointer"
-              >
-                Đóng
-              </button>
-            </div>
-          </div>
-          <pre className="max-h-72 overflow-auto rounded-xl border border-amber-200 bg-slate-900 p-4 font-mono text-xs leading-relaxed text-amber-100">
-            {APPS_SCRIPT_2WAY_CODE}
-          </pre>
         </div>
       )}
 
