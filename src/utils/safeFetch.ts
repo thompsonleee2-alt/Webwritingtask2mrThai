@@ -87,6 +87,13 @@ export async function parseJsonResponse<T = Record<string, unknown>>(
 
   // 3. Pre-parse check: non-JSON plain text
   if (!startsLikeJson) {
+    if (res.status === 404) {
+      throw new ApiUnavailableError(
+        'Không tìm thấy máy chủ API chấm điểm AI (/api/* trả về HTTP 404). Liên kết hiện tại đang chạy chế độ tĩnh (không có máy chủ Backend Node.js) — hãy mở lại bằng liên kết Development App đang chạy máy chủ API.',
+        res.status,
+        rawText.slice(0, 200)
+      );
+    }
     throw new ApiUnavailableError(
       res.ok
         ? 'Máy chủ API trả về định dạng văn bản không phải JSON.'
@@ -167,10 +174,12 @@ export async function runAiJob<T>(
       throw new Error(startData.error || fallbackErrorMsg);
     }
   } catch (err) {
-    // If async job start hit empty response / gateway hiccup (and NOT static 200 HTML),
+    // If async job start hit empty response / gateway hiccup (and NOT static 200 HTML or 404 no-backend),
     // attempt one clean fallback directly to the synchronous endpoint.
-    const isStaticSpa200 = err instanceof ApiUnavailableError && err.status === 200 && /HTML/i.test(err.message);
-    if (isApiUnavailableError(err) && !isStaticSpa200 && startStatus !== 400 && startStatus !== 401) {
+    const isNoBackendHost =
+      err instanceof ApiUnavailableError &&
+      (err.status === 404 || (err.status === 200 && /HTML/i.test(err.message)));
+    if (isApiUnavailableError(err) && !isNoBackendHost && startStatus !== 400 && startStatus !== 401) {
       return runSyncFallbackPost<T>(endpoint, payload, fallbackErrorMsg);
     }
     throw err;

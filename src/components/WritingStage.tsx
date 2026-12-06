@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Copy,
   Loader2,
   RefreshCw,
   Send,
@@ -177,6 +178,7 @@ function computeWordOverlapRatio(a: string, b: string): number {
 
 interface LocalFallbackCheck {
   wordCount: number;
+  sentenceCount: number;
   recommendedMinWords: number;
   hasVietnameseDiacritics: boolean;
   matchedVocab: string[];
@@ -189,6 +191,10 @@ function buildLocalFallbackCheck(
   vocabTerms: string[]
 ): LocalFallbackCheck {
   const words = text.trim().split(/\s+/).filter(Boolean);
+  const sentenceCount = text
+    .split(/[.!?]+/)
+    .map((s) => s.trim())
+    .filter((s) => s.split(/\s+/).length >= 3).length;
   const lower = text.toLowerCase();
   const hasVietnameseDiacritics =
     /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(text);
@@ -217,6 +223,7 @@ function buildLocalFallbackCheck(
   const recommendedMinWords = stageId === '05' || stageId === '06' ? 250 : stageId === '02' || stageId === '03' ? 75 : 35;
   return {
     wordCount: words.length,
+    sentenceCount,
     recommendedMinWords,
     hasVietnameseDiacritics,
     matchedVocab,
@@ -243,6 +250,7 @@ export const WritingStage: React.FC<WritingStageProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [apiFallbackReport, setApiFallbackReport] = useState<LocalFallbackCheck | null>(null);
+  const [copiedOwnDraft, setCopiedOwnDraft] = useState(false);
   const [pasteShaking, setPasteShaking] = useState(false);
   const [pasteNotice, setPasteNotice] = useState(false);
   const [showInlineReminder, setShowInlineReminder] = useState(true);
@@ -875,15 +883,30 @@ export const WritingStage: React.FC<WritingStageProps> = ({
               </div>
 
               {apiFallbackReport && (
-                <div className="rounded-xl border border-amber-300 bg-amber-50/90 p-3.5 text-xs text-slate-900 space-y-2">
-                  <div className="font-extrabold uppercase tracking-wider text-amber-950">
-                    Kiểm tra sơ bộ dự phòng (Cục bộ — Bài viết của bạn vẫn được giữ nguyên)
+                <div className="rounded-xl border border-amber-300 bg-amber-50/90 p-3.5 text-xs text-slate-900 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="font-extrabold uppercase tracking-wider text-amber-950">
+                      Kiểm tra sơ bộ dự phòng (Cục bộ — Bài viết của bạn vẫn được giữ nguyên)
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(draft).then(() => {
+                          setCopiedOwnDraft(true);
+                          setTimeout(() => setCopiedOwnDraft(false), 2500);
+                        });
+                      }}
+                      className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-extrabold text-amber-950 hover:bg-amber-100 cursor-pointer"
+                    >
+                      <Copy className="h-3 w-3" />
+                      <span>{copiedOwnDraft ? 'Đã chép bài viết' : 'Sao chép bài vừa viết'}</span>
+                    </button>
                   </div>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
                     <div className="rounded-lg border border-amber-200 bg-white px-3 py-2">
                       <span className="font-bold text-slate-600">Độ dài bài viết: </span>
                       <span className="font-extrabold text-slate-950">
-                        {apiFallbackReport.wordCount} từ
+                        {apiFallbackReport.wordCount} từ ({apiFallbackReport.sentenceCount} câu)
                       </span>{' '}
                       <span className="text-slate-600">
                         (khuyến nghị &ge; {apiFallbackReport.recommendedMinWords} từ)

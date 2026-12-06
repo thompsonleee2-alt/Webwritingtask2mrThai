@@ -33,18 +33,10 @@ import { BUILTIN_TOPICS } from './src/data/topics.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
 const IS_VERCEL = Boolean(process.env.VERCEL);
-const BUNDLED_DB_PATH = path.resolve(process.cwd(), 'data', 'studio-db.json');
-const DATA_DIR = IS_VERCEL ? '/tmp/ielts-studio-data' : path.resolve(process.cwd(), 'data');
+const SOURCE_DATA_DIR = path.resolve(process.cwd(), 'data');
+const SOURCE_DB_PATH = path.resolve(SOURCE_DATA_DIR, 'studio-db.json');
+const DATA_DIR = IS_VERCEL ? '/tmp/ielts-studio-data' : SOURCE_DATA_DIR;
 const DB_PATH = path.resolve(DATA_DIR, 'studio-db.json');
-
-if (IS_VERCEL) {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
-  if (!fs.existsSync(DB_PATH) && fs.existsSync(BUNDLED_DB_PATH)) {
-    fs.copyFileSync(BUNDLED_DB_PATH, DB_PATH);
-  }
-}
 
 const OWNER_EMAIL = 'thompsonleee2@gmail.com';
 const OWNER_NAME = 'Lê Quốc Thái';
@@ -64,6 +56,8 @@ function getAppsScriptWebhookUrl(): string {
 }
 
 function getFirebaseApiKey(): string {
+  const envKey = (process.env.FIREBASE_API_KEY || process.env.VITE_FIREBASE_API_KEY || '').trim();
+  if (envKey) return envKey;
   try {
     const cfgPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
     if (fs.existsSync(cfgPath)) {
@@ -902,6 +896,7 @@ function buildFilledDemoLearner(createdAtOverride?: string): LearnerProfile {
       const lvl3ExtraHours = 4;
 
       return {
+        // 5 Dạng Đề Đã Hoàn Thành Ở Level Trước (Band 5.0 → 6.5)
         't2-pos-neg': makeCompleteProgress({
           topicId: 't2-pos-neg',
           approachId: 't2pn-negative',
@@ -1022,6 +1017,8 @@ function buildFilledDemoLearner(createdAtOverride?: string): LearnerProfile {
             conclusion: 'Tóm lại: Kết hợp chế tài thuế và thói quen mang hộp đựng sẽ giảm mạnh rác nhựa.',
           },
         }),
+
+        // 2 Dạng Bổ Sung Để Đủ 5/5 Dạng Ở Level Hiện Tại (Band 6.5 → 7.5)
         't3-adv-disadv': makeCompleteProgress({
           topicId: 't3-adv-disadv',
           approachId: 't3av-disadvantages',
@@ -1091,17 +1088,50 @@ function seedDatabase(): StudioDatabase {
   };
 }
 
+let inMemoryDbCache: StudioDatabase | null = null;
+
 function ensureDatabase(): StudioDatabase {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+  } catch {
+    // Ignore directory creation errors if running in constrained read-only env
   }
+
   if (!fs.existsSync(DB_PATH)) {
-    const initial = seedDatabase();
-    fs.writeFileSync(DB_PATH, JSON.stringify(initial, null, 2), 'utf8');
+    if (IS_VERCEL && inMemoryDbCache) {
+      saveDatabase(inMemoryDbCache);
+      return inMemoryDbCache;
+    }
+    if (IS_VERCEL && fs.existsSync(SOURCE_DB_PATH)) {
+      try {
+        fs.copyFileSync(SOURCE_DB_PATH, DB_PATH);
+      } catch {
+        // Fallback to reading SOURCE_DB_PATH directly below
+      }
+    }
+    if (!fs.existsSync(DB_PATH) && !IS_VERCEL) {
+      const initial = seedDatabase();
+      saveDatabase(initial);
+      return initial;
+    }
+  }
+
+  const readPath = fs.existsSync(DB_PATH)
+    ? DB_PATH
+    : IS_VERCEL && fs.existsSync(SOURCE_DB_PATH)
+      ? SOURCE_DB_PATH
+      : '';
+
+  if (!readPath) {
+    const initial = inMemoryDbCache || seedDatabase();
+    saveDatabase(initial);
     return initial;
   }
+
   try {
-    const raw = fs.readFileSync(DB_PATH, 'utf8');
+    const raw = fs.readFileSync(readPath, 'utf8');
     const parsed = JSON.parse(raw) as StudioDatabase;
     const rawLearners = Array.isArray(parsed.learners) ? parsed.learners : [];
     let mutated = false;
@@ -1183,24 +1213,35 @@ function ensureDatabase(): StudioDatabase {
       customTopics: Array.isArray(parsed.customTopics) ? parsed.customTopics : [],
     };
 
-    if (mutated) {
+    inMemoryDbCache = result;
+    if (mutated || (IS_VERCEL && readPath !== DB_PATH)) {
       saveDatabase(result);
     }
     return result;
   } catch {
-    const fallback = seedDatabase();
-    fs.writeFileSync(DB_PATH, JSON.stringify(fallback, null, 2), 'utf8');
+    const fallback = inMemoryDbCache || seedDatabase();
+    saveDatabase(fallback);
     return fallback;
   }
 }
 
 function saveDatabase(db: StudioDatabase): void {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+  inMemoryDbCache = db;
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    const serialized = JSON.stringify(db, null, 2);
+    const tmpPath = `${DB_PATH}.tmp`;
+    fs.writeFileSync(tmpPath, serialized, 'utf8');
+    fs.renameSync(tmpPath, DB_PATH);
+  } catch (err) {
+    try {
+      fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2), 'utf8');
+    } catch {
+      console.warn('[DB Save Fallback] Using in-memory DB cache:', err instanceof Error ? err.message : String(err));
+    }
   }
-  const tmpPath = `${DB_PATH}.tmp`;
-  fs.writeFileSync(tmpPath, JSON.stringify(db, null, 2), 'utf8');
-  fs.renameSync(tmpPath, DB_PATH);
 }
 
 function verifyOwnerCredentials(email: string, password: string): boolean {
@@ -1274,9 +1315,12 @@ function requireOwner(req: Request, res: Response, next: NextFunction): void {
 }
 
 function getGeminiClient(): GoogleGenAI {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const rawKey = process.env.GEMINI_API_KEY || '';
+  const apiKey = rawKey.trim().replace(/^["']|["']$/g, '');
   if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
-    throw new Error('GEMINI_API_KEY chưa được cấu hình trong Settings > Secrets.');
+    throw new Error(
+      'GEMINI_API_KEY chưa được cấu hình trong biến môi trường (Vercel Environment Variables hoặc Settings > Secrets).'
+    );
   }
   return new GoogleGenAI({
     apiKey,
@@ -1309,6 +1353,23 @@ function parseGeminiJson<T>(rawText: string | undefined): T {
   return JSON.parse(cleaned) as T;
 }
 
+function withPromiseTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new Error(`timeout:${label} exceeded ${timeoutMs}ms`));
+    }, timeoutMs);
+    promise
+      .then((val) => {
+        clearTimeout(timer);
+        resolve(val);
+      })
+      .catch((err) => {
+        clearTimeout(timer);
+        reject(err);
+      });
+  });
+}
+
 async function generateContentWithFallback(
   ai: GoogleGenAI,
   params: {
@@ -1316,23 +1377,32 @@ async function generateContentWithFallback(
     config: Record<string, unknown>;
   }
 ) {
-  const modelsToTry = [
-    { model: 'gemini-4-hydrogen', thinkingLevel: ThinkingLevel.LOW },
-    { model: 'gemini-3.1-flash-lite', thinkingLevel: ThinkingLevel.LOW },
-  ];
+  const modelsToTry = IS_VERCEL
+    ? [
+        { model: 'gemini-3.1-flash-lite', thinkingLevel: ThinkingLevel.LOW, timeoutMs: 28000 },
+        { model: 'gemini-4-hydrogen', thinkingLevel: ThinkingLevel.LOW, timeoutMs: 25000 },
+      ]
+    : [
+        { model: 'gemini-4-hydrogen', thinkingLevel: ThinkingLevel.LOW, timeoutMs: 45000 },
+        { model: 'gemini-3.1-flash-lite', thinkingLevel: ThinkingLevel.LOW, timeoutMs: 35000 },
+      ];
 
   let lastError: unknown;
   for (let i = 0; i < modelsToTry.length; i++) {
-    const { model, thinkingLevel } = modelsToTry[i];
+    const { model, thinkingLevel, timeoutMs } = modelsToTry[i];
     try {
-      const response = await ai.models.generateContent({
-        model,
-        contents: params.contents,
-        config: {
-          ...params.config,
-          thinkingConfig: { thinkingLevel },
-        },
-      });
+      const response = await withPromiseTimeout(
+        ai.models.generateContent({
+          model,
+          contents: params.contents,
+          config: {
+            ...params.config,
+            thinkingConfig: { thinkingLevel },
+          },
+        }),
+        timeoutMs,
+        model
+      );
       if (response.text && response.text.trim().length > 0) {
         return response;
       }
@@ -1340,21 +1410,24 @@ async function generateContentWithFallback(
     } catch (err) {
       lastError = err;
       const errText = err instanceof Error ? err.message : String(err);
+      if (/API_KEY_INVALID|API key not valid|PERMISSION_DENIED|401|403/i.test(errText)) {
+        throw new Error('GEMINI_API_KEY không hợp lệ hoặc không có quyền truy cập Gemini API.');
+      }
       const isTransient =
         /503|429|UNAVAILABLE|RESOURCE_EXHAUSTED|high demand|overloaded|timeout|empty/i.test(errText);
-      console.warn(`[Gemini Fallback] ${model} failed (${isTransient ? 'transient' : 'error'}):`, errText.slice(0, 180));
-      if (!isTransient && i === 0) {
-        continue;
-      }
+      console.warn(
+        `[Gemini Fallback] ${model} failed (${isTransient ? 'transient' : 'error'}):`,
+        errText.slice(0, 180)
+      );
       if (i < modelsToTry.length - 1) {
-        await new Promise((r) => setTimeout(r, 400));
+        await new Promise((r) => setTimeout(r, 300));
       }
     }
   }
 
   const rawMsg = lastError instanceof Error ? lastError.message : 'Lỗi kết nối Gemini AI.';
-  if (/503|429|UNAVAILABLE|RESOURCE_EXHAUSTED|high demand|overloaded/i.test(rawMsg)) {
-    throw new Error('Máy chủ chấm điểm AI đang quá tải tạm thời. Vui lòng bấm Thử chấm AI lại sau vài giây.');
+  if (/503|429|UNAVAILABLE|RESOURCE_EXHAUSTED|high demand|overloaded|timeout/i.test(rawMsg)) {
+    throw new Error('Máy chủ chấm điểm AI đang quá tải hoặc chậm phản hồi. Vui lòng bấm Thử chấm AI lại sau vài giây.');
   }
   throw lastError instanceof Error ? lastError : new Error(rawMsg);
 }
@@ -1511,554 +1584,529 @@ async function callAppsScriptAdminGet(params: {
   }
 }
 
-const app = express();
-app.use(express.json({ limit: '2mb' }));
+function createApp(): express.Express {
+  const app = express();
+  app.use(express.json({ limit: '2mb' }));
 
-ensureDatabase();
+  // Ensure /api/* responses default to JSON content type
+  app.use('/api', (_req, res, next) => {
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    next();
+  });
 
-// Health check
-app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, system: 'trainers-for-writing-task-02' });
-});
-
-// Custom topics
-app.get('/api/topics/custom', (_req, res) => {
-  const db = ensureDatabase();
-  res.json({ topics: db.customTopics });
-});
-
-// Learner quick list for Quick Re-login cards
-app.get('/api/learners/quick-list', (_req, res) => {
-  const db = ensureDatabase();
-  const summaries = [...db.learners]
-    .sort((a, b) => new Date(b.lastActiveAt).getTime() - new Date(a.lastActiveAt).getTime())
-    .map(summarizeLearner);
-  res.json({ learners: summaries });
-});
-
-// Learner login / register / quick re-login
-app.post('/api/learners/login', (req, res) => {
-  const { fullName, email, dob, currentBand, targetBand, learnerId, skipWebhook } = req.body as {
-    fullName?: string;
-    email?: string;
-    dob?: string;
-    currentBand?: number;
-    targetBand?: number;
-    learnerId?: string;
-    skipWebhook?: boolean;
-  };
-
-  const db = ensureDatabase();
-
-  if (learnerId) {
-    const deletedList = db.deletedLearners || [];
-    if (deletedList.some((d) => d.id === learnerId)) {
-      res.status(410).json({ error: 'Hồ sơ học viên này đã bị giáo viên xóa vĩnh viễn.', deleted: true });
-      return;
-    }
-    const found = db.learners.find((l) => l.id === learnerId);
-    if (!found) {
-      res.status(404).json({ error: 'Không tìm thấy hồ sơ học viên này.' });
-      return;
-    }
-    found.lastActiveAt = new Date().toISOString();
-    saveDatabase(db);
-    res.json({ learner: found });
-    return;
+  // Ensure DB exists on startup (wrapped safely for serverless)
+  try {
+    ensureDatabase();
+  } catch (err) {
+    console.warn('[Startup DB Warning]', err instanceof Error ? err.message : String(err));
   }
 
-  const cleanName = typeof fullName === 'string' ? fullName.trim() : '';
-  const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
-  const cleanDob = typeof dob === 'string' ? dob.trim() : '';
-  const cleanCurrentBand = Math.min(8.5, normalizeIeltsBand(Number(currentBand) || 5.5));
-  const maxAllowedTarget = getMaxAllowedTargetBand(cleanCurrentBand);
-  const parsedTarget = normalizeIeltsBand(Number(targetBand) || Math.min(9.0, cleanCurrentBand + 1.0));
+  // Health check
+  app.get('/api/health', (_req, res) => {
+    res.json({ ok: true, system: 'trainers-for-writing-task-02' });
+  });
 
-  if (!cleanName || !cleanEmail || !cleanDob) {
-    res.status(400).json({ error: 'Vui lòng nhập đầy đủ Họ tên, Gmail và Ngày sinh.' });
-    return;
-  }
+  // Custom topics
+  app.get('/api/topics/custom', (_req, res) => {
+    const db = ensureDatabase();
+    res.json({ topics: db.customTopics });
+  });
 
-  if (parsedTarget <= cleanCurrentBand || parsedTarget > maxAllowedTarget) {
-    res.status(400).json({
-      error: `Từ Band hiện tại ${cleanCurrentBand.toFixed(1)}, bạn chỉ được đặt Band mục tiêu từ ${(cleanCurrentBand + 0.5).toFixed(1)} đến tối đa ${maxAllowedTarget.toFixed(1)}.`,
-    });
-    return;
-  }
+  // Learner quick list for Quick Re-login cards
+  app.get('/api/learners/quick-list', (_req, res) => {
+    const db = ensureDatabase();
+    const summaries = [...db.learners]
+      .sort((a, b) => new Date(b.lastActiveAt).getTime() - new Date(a.lastActiveAt).getTime())
+      .map(summarizeLearner);
+    res.json({ learners: summaries });
+  });
 
-  const existing = db.learners.find((l) => l.email.toLowerCase() === cleanEmail);
-  if (existing) {
-    const existingCurrent = normalizeIeltsBand(existing.currentBand);
-    const existingTarget = normalizeIeltsBand(existing.targetBand);
-    const wantsHigherLevel =
-      cleanCurrentBand > existingCurrent || parsedTarget > existingTarget;
+  // Learner login / register / quick re-login
+  app.post('/api/learners/login', (req, res) => {
+    const { fullName, email, dob, currentBand, targetBand, learnerId, skipWebhook } = req.body as {
+      fullName?: string;
+      email?: string;
+      dob?: string;
+      currentBand?: number;
+      targetBand?: number;
+      learnerId?: string;
+      skipWebhook?: boolean;
+    };
 
-    if (wantsHigherLevel) {
-      const requiredTopics = getRequiredTopicsForLevel(BUILTIN_TOPICS, existingTarget);
-      const mastery = evaluateAllTopicsBandMastery(existing, requiredTopics);
-      const hasPassedStage08 = Object.values(existing.topicProgress || {}).some(
-        (p) => Boolean(p?.stage08Review?.passed90)
-      );
-      if (!mastery.allTypesMetBand || !hasPassedStage08) {
-        res.status(400).json({
-          error: `Không thể tăng level cho hồ sơ ${existing.email}: bạn mới đạt ${mastery.completedCount}/${mastery.totalCount} dạng bài ở mốc Band ${existingCurrent.toFixed(1)} → ${existingTarget.toFixed(1)}. Hãy nhập đúng mốc Band hiện tại (${existingCurrent.toFixed(1)} → ${existingTarget.toFixed(1)}) để đăng nhập học tiếp.`,
-        });
+    const db = ensureDatabase();
+
+    if (learnerId) {
+      const deletedList = db.deletedLearners || [];
+      if (deletedList.some((d) => d.id === learnerId)) {
+        res.status(410).json({ error: 'Hồ sơ học viên này đã bị giáo viên xóa vĩnh viễn.', deleted: true });
         return;
       }
+      const found = db.learners.find((l) => l.id === learnerId);
+      if (!found) {
+        res.status(404).json({ error: 'Không tìm thấy hồ sơ học viên này.' });
+        return;
+      }
+      found.lastActiveAt = new Date().toISOString();
+      saveDatabase(db);
+      res.json({ learner: found });
+      return;
     }
 
-    existing.fullName = cleanName;
-    existing.dob = cleanDob;
-    if (!existing.accessStatus || String(existing.accessStatus).toLowerCase() === 'approved') {
-      existing.accessStatus = 'active';
+    const cleanName = typeof fullName === 'string' ? fullName.trim() : '';
+    const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    const cleanDob = typeof dob === 'string' ? dob.trim() : '';
+    const cleanCurrentBand = Math.min(8.5, normalizeIeltsBand(Number(currentBand) || 5.5));
+    const maxAllowedTarget = getMaxAllowedTargetBand(cleanCurrentBand);
+    const parsedTarget = normalizeIeltsBand(Number(targetBand) || Math.min(9.0, cleanCurrentBand + 1.0));
+
+    if (!cleanName || !cleanEmail || !cleanDob) {
+      res.status(400).json({ error: 'Vui lòng nhập đầy đủ Họ tên, Gmail và Ngày sinh.' });
+      return;
     }
-    existing.lastActiveAt = new Date().toISOString();
-    saveDatabase(db);
-    if (!skipWebhook) {
-      void forwardLeadToAppsScript({
-        action: 'login',
-        fullName: existing.fullName,
-        email: existing.email,
-        dob: existing.dob,
-        currentBand: existing.currentBand,
-        targetBand: existing.targetBand,
-        learnerId: existing.id,
+
+    if (parsedTarget <= cleanCurrentBand || parsedTarget > maxAllowedTarget) {
+      res.status(400).json({
+        error: `Từ Band hiện tại ${cleanCurrentBand.toFixed(1)}, bạn chỉ được đặt Band mục tiêu từ ${(cleanCurrentBand + 0.5).toFixed(1)} đến tối đa ${maxAllowedTarget.toFixed(1)}.`,
       });
+      return;
     }
-    res.json({ learner: existing });
-    return;
-  }
 
-  const now = new Date().toISOString();
-  const firstTopic = getRequiredTopicsForLevel(BUILTIN_TOPICS, parsedTarget)[0] || BUILTIN_TOPICS[0];
-  const newLearner: LearnerProfile = {
-    id: `learner-${crypto.randomUUID().slice(0, 8)}`,
-    fullName: cleanName,
-    email: cleanEmail,
-    dob: cleanDob,
-    currentBand: cleanCurrentBand,
-    targetBand: parsedTarget,
-    isDemo: false,
-    accessStatus: 'pending',
-    expiresAt: '',
-    grantedMonths: 0,
-    accessUpdatedAt: now,
-    createdAt: now,
-    lastActiveAt: now,
-    activeTopicId: firstTopic.id,
-    topicProgress: {
-      [firstTopic.id]: createInitialTopicProgress(
-        firstTopic.id,
-        firstTopic.approaches[0]?.id || ''
-      ),
-    },
-  };
-  if (Array.isArray(db.deletedLearners) && db.deletedLearners.length > 0) {
-    db.deletedLearners = db.deletedLearners.filter(
-      (d) => d.email.toLowerCase() !== cleanEmail
-    );
-  }
-  db.learners.push(newLearner);
-  saveDatabase(db);
-  if (!skipWebhook) {
-    void forwardLeadToAppsScript({
-      action: 'register',
-      fullName: newLearner.fullName,
-      email: newLearner.email,
-      dob: newLearner.dob,
-      currentBand: newLearner.currentBand,
-      targetBand: newLearner.targetBand,
-      learnerId: newLearner.id,
+    const existing = db.learners.find((l) => l.email.toLowerCase() === cleanEmail);
+    if (existing) {
+      const existingCurrent = normalizeIeltsBand(existing.currentBand);
+      const existingTarget = normalizeIeltsBand(existing.targetBand);
+      const wantsHigherLevel =
+        cleanCurrentBand > existingCurrent || parsedTarget > existingTarget;
+
+      if (wantsHigherLevel) {
+        const requiredTopics = getRequiredTopicsForLevel(BUILTIN_TOPICS, existingTarget);
+        const mastery = evaluateAllTopicsBandMastery(existing, requiredTopics);
+        const hasPassedStage08 = Object.values(existing.topicProgress || {}).some(
+          (p) => Boolean(p?.stage08Review?.passed90)
+        );
+        if (!mastery.allTypesMetBand || !hasPassedStage08) {
+          res.status(400).json({
+            error: `Không thể tăng level cho hồ sơ ${existing.email}: bạn mới đạt ${mastery.completedCount}/${mastery.totalCount} dạng bài ở mốc Band ${existingCurrent.toFixed(1)} → ${existingTarget.toFixed(1)}. Hãy nhập đúng mốc Band hiện tại (${existingCurrent.toFixed(1)} → ${existingTarget.toFixed(1)}) để đăng nhập học tiếp.`,
+          });
+          return;
+        }
+      }
+
+      existing.fullName = cleanName;
+      existing.dob = cleanDob;
+      if (!existing.accessStatus || String(existing.accessStatus).toLowerCase() === 'approved') {
+        existing.accessStatus = 'active';
+      }
+      existing.lastActiveAt = new Date().toISOString();
+      saveDatabase(db);
+      if (!skipWebhook) {
+        void forwardLeadToAppsScript({
+          action: 'login',
+          fullName: existing.fullName,
+          email: existing.email,
+          dob: existing.dob,
+          currentBand: existing.currentBand,
+          targetBand: existing.targetBand,
+          learnerId: existing.id,
+        });
+      }
+      res.json({ learner: existing });
+      return;
+    }
+
+    const now = new Date().toISOString();
+    const firstTopic = getRequiredTopicsForLevel(BUILTIN_TOPICS, parsedTarget)[0] || BUILTIN_TOPICS[0];
+    const newLearner: LearnerProfile = {
+      id: `learner-${crypto.randomUUID().slice(0, 8)}`,
+      fullName: cleanName,
+      email: cleanEmail,
+      dob: cleanDob,
+      currentBand: cleanCurrentBand,
+      targetBand: parsedTarget,
+      isDemo: false,
       accessStatus: 'pending',
       expiresAt: '',
       grantedMonths: 0,
-    });
-  }
-  res.json({ learner: newLearner });
-});
-
-// Demo profile loader
-app.post('/api/learners/demo', (req, res) => {
-  const db = ensureDatabase();
-  const forceReset = Boolean((req.body as { reset?: boolean } | undefined)?.reset);
-  let idx = db.learners.findIndex(
-    (l) => l.isDemo || l.id === 'learner-demo-thanh-nam' || l.id === 'learner-demo-minh-anh'
-  );
-  if (idx < 0) {
-    const seeded = buildFilledDemoLearner();
-    db.learners.unshift(seeded);
-    idx = 0;
-  } else {
-    const existing = db.learners[idx];
-    const progAi = existing.topicProgress?.['topic-ai-automation'];
-    const progEnv = existing.topicProgress?.['topic-env-tax'];
-    const progEdu = existing.topicProgress?.['topic-edu-practical'];
-    const progT3Adv = existing.topicProgress?.['t3-adv-disadv'];
-    const progT3Cs = existing.topicProgress?.['t3-cause-sol'];
-    const progT2Pn = existing.topicProgress?.['t2-pos-neg'];
-    const progT2Cs = existing.topicProgress?.['t2-cause-sol'];
-    const isBaseDemoBand =
-      normalizeIeltsBand(existing.targetBand || 7.5) === 7.5 &&
-      normalizeIeltsBand(existing.currentBand || 6.5) === 6.5;
-    if (
-      forceReset ||
-      existing.fullName !== 'Nguyễn Thành Nam' ||
-      (isBaseDemoBand &&
-        (Object.keys(progAi?.evaluations || {}).length < 6 ||
-          !progAi?.stage07Report ||
-          !progAi?.stage06Brainstorm ||
-          !progEnv?.evaluations?.['06'] ||
-          !progEdu?.evaluations?.['06'] ||
-          !progT3Adv?.evaluations?.['06'] ||
-          !progT3Cs?.evaluations?.['06'] ||
-          !progT2Pn?.evaluations?.['06'] ||
-          !progT2Cs?.evaluations?.['06'] ||
-          !existing.levelHistory?.length))
-    ) {
-      db.learners[idx] = buildFilledDemoLearner(existing.createdAt);
-    }
-  }
-  const demo = db.learners[idx];
-  demo.lastActiveAt = new Date().toISOString();
-  saveDatabase(db);
-  res.json({ learner: demo });
-});
-
-// Auto-sync learner progress
-app.put('/api/learners/:id/sync', (req, res) => {
-  const { id } = req.params;
-  const { activeTopicId, topicProgress } = req.body as {
-    activeTopicId?: string;
-    topicProgress?: Record<string, TopicProgress>;
-  };
-
-  const db = ensureDatabase();
-  if ((db.deletedLearners || []).some((d) => d.id === id)) {
-    res.status(410).json({ error: 'Tài khoản đã bị giáo viên xóa vĩnh viễn.', deleted: true });
-    return;
-  }
-  const learner = db.learners.find((l) => l.id === id);
-  if (!learner) {
-    res.status(404).json({ error: 'Không tìm thấy học viên để đồng bộ.' });
-    return;
-  }
-
-  if (typeof activeTopicId === 'string' && activeTopicId.trim()) {
-    learner.activeTopicId = activeTopicId.trim();
-  }
-  if (topicProgress && typeof topicProgress === 'object') {
-    learner.topicProgress = topicProgress;
-  }
-  learner.lastActiveAt = new Date().toISOString();
-  saveDatabase(db);
-  res.json({ syncedAt: learner.lastActiveAt, learner });
-});
-
-// Learner access status polling endpoint
-app.get('/api/learners/:id/access-status', async (req, res) => {
-  const { id } = req.params;
-  const emailQuery = typeof req.query.email === 'string' ? req.query.email.trim().toLowerCase() : '';
-  const db = ensureDatabase();
-
-  const isDeletedLocal = (db.deletedLearners || []).some(
-    (d) => d.id === id || (emailQuery && d.email.toLowerCase() === emailQuery)
-  );
-  if (isDeletedLocal) {
-    res.json({ deleted: true, found: false });
-    return;
-  }
-
-  const learner = db.learners.find(
-    (l) => l.id === id || (emailQuery && l.email.toLowerCase() === emailQuery)
-  );
-
-  const webhookUrl = getAppsScriptWebhookUrl();
-  if (webhookUrl && (emailQuery || learner?.email)) {
-    try {
-      const targetEmail = emailQuery || learner?.email || '';
-      const sep = webhookUrl.includes('?') ? '&' : '?';
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 5000);
-      const sheetRes = await fetch(
-        `${webhookUrl}${sep}action=check_access&learnerId=${encodeURIComponent(id)}&email=${encodeURIComponent(targetEmail)}&t=${Date.now()}`,
-        { redirect: 'follow', headers: { Accept: 'application/json' }, signal: controller.signal }
+      accessUpdatedAt: now,
+      createdAt: now,
+      lastActiveAt: now,
+      activeTopicId: firstTopic.id,
+      topicProgress: {
+        [firstTopic.id]: createInitialTopicProgress(
+          firstTopic.id,
+          firstTopic.approaches[0]?.id || ''
+        ),
+      },
+    };
+    if (Array.isArray(db.deletedLearners) && db.deletedLearners.length > 0) {
+      db.deletedLearners = db.deletedLearners.filter(
+        (d) => d.email.toLowerCase() !== cleanEmail
       );
-      clearTimeout(timer);
-      const sheetData = (await sheetRes.json()) as {
-        deleted?: boolean;
-        explicitDeleted?: boolean;
-        found?: boolean;
-        accessStatus?: string;
-        status?: string;
-        expiresAt?: string;
-        grantedMonths?: number;
-      };
-      const confirmedDeletedFromSheet = Boolean(sheetData.explicitDeleted);
-
-      if (confirmedDeletedFromSheet) {
-        if (learner) {
-          db.deletedLearners = [
-            ...(db.deletedLearners || []),
-            { id, email: targetEmail, deletedAt: new Date().toISOString() },
-          ].slice(-200);
-          db.learners = db.learners.filter(
-            (l) => l.id !== id && (!targetEmail || l.email.toLowerCase() !== targetEmail.toLowerCase())
-          );
-          saveDatabase(db);
-        }
-        res.json({ deleted: true, found: false });
-        return;
-      }
-      const rawSheetAccess = String(sheetData.accessStatus ?? sheetData.status ?? '')
-        .trim()
-        .toLowerCase();
-      const validStatuses: LearnerAccessStatus[] = ['active', 'pending', 'expired', 'locked'];
-      const normalizedSheetStatus: LearnerAccessStatus =
-        !rawSheetAccess || rawSheetAccess === 'approved'
-          ? 'active'
-          : validStatuses.includes(rawSheetAccess as LearnerAccessStatus)
-            ? (rawSheetAccess as LearnerAccessStatus)
-            : 'active';
-
-      if (sheetData.found && learner && !learner.isDemo) {
-        const sheetMonths = Math.max(0, Number(sheetData.grantedMonths) || 0);
-        const localMonths = learner.grantedMonths || 0;
-        if (
-          normalizedSheetStatus === 'locked' ||
-          (normalizedSheetStatus === 'expired' && learner.accessStatus === 'locked') ||
-          (normalizedSheetStatus === 'active' && sheetMonths >= localMonths)
-        ) {
-          learner.accessStatus = normalizedSheetStatus;
-          if (sheetData.expiresAt) learner.expiresAt = sheetData.expiresAt;
-          if (sheetMonths >= localMonths) learner.grantedMonths = sheetMonths;
-          saveDatabase(db);
-        }
-      } else if (sheetData.found && !learner) {
-        const effStatus = computeEffectiveAccessStatus({
-          isDemo: false,
-          accessStatus: normalizedSheetStatus,
-          expiresAt: sheetData.expiresAt || '',
-        });
-        res.json({
-          deleted: false,
-          found: true,
-          accessStatus: effStatus,
-          expiresAt: sheetData.expiresAt || '',
-          grantedMonths: Number(sheetData.grantedMonths) || 0,
-        });
-        return;
-      }
-    } catch {
-      // Ignore transient sheet network error and return local DB status below
     }
-  }
-
-  if (!learner) {
-    res.json({ deleted: false, found: false });
-    return;
-  }
-
-  const eff = computeEffectiveAccessStatus(learner);
-  if (eff === 'expired' && learner.accessStatus !== 'expired' && !learner.isDemo) {
-    learner.accessStatus = 'expired';
+    db.learners.push(newLearner);
     saveDatabase(db);
-  }
-
-  res.json({
-    deleted: false,
-    found: true,
-    accessStatus: eff,
-    expiresAt: learner.expiresAt || '',
-    grantedMonths: learner.grantedMonths || 0,
+    if (!skipWebhook) {
+      void forwardLeadToAppsScript({
+        action: 'register',
+        fullName: newLearner.fullName,
+        email: newLearner.email,
+        dob: newLearner.dob,
+        currentBand: newLearner.currentBand,
+        targetBand: newLearner.targetBand,
+        learnerId: newLearner.id,
+        accessStatus: 'pending',
+        expiresAt: '',
+        grantedMonths: 0,
+      });
+    }
+    res.json({ learner: newLearner });
   });
-});
 
-// Stage 08 Band Promotion / Continue Practice
-app.put('/api/learners/:id/band', (req, res) => {
-  const { id } = req.params;
-  const { decision, newTargetBand, scorePercent } = req.body as {
-    decision?: 'stay' | 'level_up';
-    newTargetBand?: number;
-    scorePercent?: number;
-  };
+  // Demo profile loader (always returns the fully populated realistic 2-level Demo learner)
+  app.post('/api/learners/demo', (req, res) => {
+    const db = ensureDatabase();
+    const forceReset = Boolean((req.body as { reset?: boolean } | undefined)?.reset);
+    let idx = db.learners.findIndex(
+      (l) => l.isDemo || l.id === 'learner-demo-thanh-nam' || l.id === 'learner-demo-minh-anh'
+    );
+    if (idx < 0) {
+      const seeded = buildFilledDemoLearner();
+      db.learners.unshift(seeded);
+      idx = 0;
+    } else {
+      const existing = db.learners[idx];
+      const progAi = existing.topicProgress?.['topic-ai-automation'];
+      const progEnv = existing.topicProgress?.['topic-env-tax'];
+      const progEdu = existing.topicProgress?.['topic-edu-practical'];
+      const progT3Adv = existing.topicProgress?.['t3-adv-disadv'];
+      const progT3Cs = existing.topicProgress?.['t3-cause-sol'];
+      const progT2Pn = existing.topicProgress?.['t2-pos-neg'];
+      const progT2Cs = existing.topicProgress?.['t2-cause-sol'];
+      const isBaseDemoBand =
+        normalizeIeltsBand(existing.targetBand || 7.5) === 7.5 &&
+        normalizeIeltsBand(existing.currentBand || 6.5) === 6.5;
+      if (
+        forceReset ||
+        existing.fullName !== 'Nguyễn Thành Nam' ||
+        (isBaseDemoBand &&
+          (Object.keys(progAi?.evaluations || {}).length < 6 ||
+            !progAi?.stage07Report ||
+            !progAi?.stage06Brainstorm ||
+            !progEnv?.evaluations?.['06'] ||
+            !progEdu?.evaluations?.['06'] ||
+            !progT3Adv?.evaluations?.['06'] ||
+            !progT3Cs?.evaluations?.['06'] ||
+            !progT2Pn?.evaluations?.['06'] ||
+            !progT2Cs?.evaluations?.['06'] ||
+            !existing.levelHistory?.length))
+      ) {
+        db.learners[idx] = buildFilledDemoLearner(existing.createdAt);
+      }
+    }
+    const demo = db.learners[idx];
+    demo.lastActiveAt = new Date().toISOString();
+    saveDatabase(db);
+    res.json({ learner: demo });
+  });
 
-  const db = ensureDatabase();
-  const learner = db.learners.find((l) => l.id === id);
-  if (!learner) {
-    res.status(404).json({ error: 'Không tìm thấy hồ sơ học viên.' });
-    return;
-  }
+  // Auto-sync learner progress
+  app.put('/api/learners/:id/sync', (req, res) => {
+    const { id } = req.params;
+    const { activeTopicId, topicProgress } = req.body as {
+      activeTopicId?: string;
+      topicProgress?: Record<string, TopicProgress>;
+    };
 
-  const activeProg = learner.topicProgress[learner.activeTopicId];
-  if (decision === 'stay') {
-    if (activeProg) {
-      activeProg.stage08Review = {
-        completedAt: new Date().toISOString(),
-        lastScorePercent: Number(scorePercent) || activeProg.stage08Review?.lastScorePercent || 100,
-        passed90: true,
-        attempts: (activeProg.stage08Review?.attempts || 0) + 1,
-        decision: 'stay',
-      };
+    const db = ensureDatabase();
+    if ((db.deletedLearners || []).some((d) => d.id === id)) {
+      res.status(410).json({ error: 'Tài khoản đã bị giáo viên xóa vĩnh viễn.', deleted: true });
+      return;
+    }
+    const learner = db.learners.find((l) => l.id === id);
+    if (!learner) {
+      res.status(404).json({ error: 'Không tìm thấy học viên để đồng bộ.' });
+      return;
+    }
+
+    if (typeof activeTopicId === 'string' && activeTopicId.trim()) {
+      learner.activeTopicId = activeTopicId.trim();
+    }
+    if (topicProgress && typeof topicProgress === 'object') {
+      learner.topicProgress = topicProgress;
     }
     learner.lastActiveAt = new Date().toISOString();
     saveDatabase(db);
-    res.json({ learner });
-    return;
-  }
+    res.json({ syncedAt: learner.lastActiveAt, learner });
+  });
 
-  if (decision === 'level_up') {
-    const requiredTopics = getRequiredTopicsForLevel(BUILTIN_TOPICS, learner.targetBand);
-    const mastery = evaluateAllTopicsBandMastery(learner, requiredTopics);
-    if (!mastery.allTypesMetBand) {
-      const pendingDetails = mastery.items
-        .filter((item) => !item.metTargetBand)
-        .map(
-          (item) =>
-            `${item.questionTypeVi} (${item.missingRequirementsVi[0] || 'chưa đạt yêu cầu'})`
-        )
-        .join('; ');
-      res.status(400).json({
-        error: `Chưa thể chuyển level: Phải làm đủ ${mastery.totalCount}/${mastery.totalCount} dạng bài và đạt tối thiểu Band ${mastery.targetBand.toFixed(1)} (hiện đạt ${mastery.completedCount}/${mastery.totalCount}). Còn thiếu: ${pendingDetails}.`,
-      });
+  // Learner access status polling endpoint (checks server DB + Apps Script check_access)
+  app.get('/api/learners/:id/access-status', async (req, res) => {
+    const { id } = req.params;
+    const emailQuery = typeof req.query.email === 'string' ? req.query.email.trim().toLowerCase() : '';
+    const db = ensureDatabase();
+
+    const isDeletedLocal = (db.deletedLearners || []).some(
+      (d) => d.id === id || (emailQuery && d.email.toLowerCase() === emailQuery)
+    );
+    if (isDeletedLocal) {
+      res.json({ deleted: true, found: false });
       return;
     }
 
-    const passedStage08 = Boolean(activeProg?.stage08Review?.passed90) || Number(scorePercent) > 90;
-    if (!passedStage08) {
-      res.status(400).json({
-        error: 'Cần đạt trên 90% ở bài kiểm tra tổng hợp Giai đoạn 08 trước khi mở khóa nâng Band.',
-      });
-      return;
-    }
+    const learner = db.learners.find(
+      (l) => l.id === id || (emailQuery && l.email.toLowerCase() === emailQuery)
+    );
 
-    const achievedBand = Math.min(8.5, normalizeIeltsBand(learner.targetBand));
-    const maxAllowed = getMaxAllowedTargetBand(achievedBand);
-    const requestedTarget = normalizeIeltsBand(Number(newTargetBand) || Math.min(9.0, achievedBand + 0.5));
-
-    if (requestedTarget <= achievedBand || requestedTarget > maxAllowed) {
-      res.status(400).json({
-        error: `Sau khi đạt Band ${achievedBand.toFixed(1)}, bạn chỉ được nâng mục tiêu lên trong khoảng ${(achievedBand + 0.5).toFixed(1)} – ${maxAllowed.toFixed(1)}.`,
-      });
-      return;
-    }
-
-    const prevTierKey = getBandTierProfile(achievedBand).tierKey;
-    const nextTierKey = getBandTierProfile(requestedTarget).tierKey;
-    const nextLevelTopics = getRequiredTopicsForLevel(BUILTIN_TOPICS, requestedTarget);
-
-    const levelRecord: BandLevelRecord = {
-      fromBand: normalizeIeltsBand(learner.currentBand),
-      toBand: achievedBand,
-      tierKey: prevTierKey,
-      completedAt: new Date().toISOString(),
-      stage08ScorePercent:
-        Number(scorePercent) || activeProg?.stage08Review?.lastScorePercent || 94,
-      completedTopics: mastery.items.map((item) => ({
-        topicId: item.topicId,
-        questionTypeVi: item.questionTypeVi,
-        titleVi: item.titleVi,
-        examSourceVi: item.examSourceVi,
-        achievedBand: item.achievedBand ?? achievedBand,
-      })),
-    };
-    learner.levelHistory = [...(learner.levelHistory || []), levelRecord];
-
-    if (activeProg) {
-      activeProg.stage08Review = {
-        completedAt: new Date().toISOString(),
-        lastScorePercent:
-          Number(scorePercent) || activeProg.stage08Review?.lastScorePercent || 94,
-        passed90: true,
-        attempts: Math.max(1, activeProg.stage08Review?.attempts || 1),
-        decision: 'level_up',
-        promotedToBand: requestedTarget,
-      };
-    }
-
-    learner.currentBand = achievedBand;
-    learner.targetBand = requestedTarget;
-
-    if (prevTierKey === nextTierKey) {
-      nextLevelTopics.forEach((tTopic) => {
-        learner.topicProgress[tTopic.id] = createInitialTopicProgress(
-          tTopic.id,
-          tTopic.approaches[0]?.id || ''
+    // Also query Apps Script check_access if configured so teacher updates on another origin propagate immediately
+    const webhookUrl = getAppsScriptWebhookUrl();
+    if (webhookUrl && (emailQuery || learner?.email)) {
+      try {
+        const targetEmail = emailQuery || learner?.email || '';
+        const sep = webhookUrl.includes('?') ? '&' : '?';
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5000);
+        const sheetRes = await fetch(
+          `${webhookUrl}${sep}action=check_access&learnerId=${encodeURIComponent(id)}&email=${encodeURIComponent(targetEmail)}&t=${Date.now()}`,
+          { redirect: 'follow', headers: { Accept: 'application/json' }, signal: controller.signal }
         );
-      });
-    } else {
-      nextLevelTopics.forEach((tTopic) => {
-        if (!learner.topicProgress[tTopic.id]) {
+        clearTimeout(timer);
+        const sheetData = (await sheetRes.json()) as {
+          deleted?: boolean;
+          explicitDeleted?: boolean;
+          found?: boolean;
+          accessStatus?: string;
+          status?: string;
+          expiresAt?: string;
+          grantedMonths?: number;
+        };
+        const confirmedDeletedFromSheet = Boolean(sheetData.explicitDeleted);
+
+        if (confirmedDeletedFromSheet) {
+          if (learner) {
+            db.deletedLearners = [
+              ...(db.deletedLearners || []),
+              { id, email: targetEmail, deletedAt: new Date().toISOString() },
+            ].slice(-200);
+            db.learners = db.learners.filter(
+              (l) => l.id !== id && (!targetEmail || l.email.toLowerCase() !== targetEmail.toLowerCase())
+            );
+            saveDatabase(db);
+          }
+          res.json({ deleted: true, found: false });
+          return;
+        }
+        const rawSheetAccess = String(sheetData.accessStatus ?? sheetData.status ?? '')
+          .trim()
+          .toLowerCase();
+        const validStatuses: LearnerAccessStatus[] = ['active', 'pending', 'expired', 'locked'];
+        const normalizedSheetStatus: LearnerAccessStatus =
+          !rawSheetAccess || rawSheetAccess === 'approved'
+            ? 'active'
+            : validStatuses.includes(rawSheetAccess as LearnerAccessStatus)
+              ? (rawSheetAccess as LearnerAccessStatus)
+              : 'active';
+
+        if (sheetData.found && learner && !learner.isDemo) {
+          const sheetMonths = Math.max(0, Number(sheetData.grantedMonths) || 0);
+          const localMonths = learner.grantedMonths || 0;
+          // Sync authoritative Sheet decision when Sheet has explicit teacher action or newer state
+          if (
+            normalizedSheetStatus === 'locked' ||
+            (normalizedSheetStatus === 'expired' && learner.accessStatus === 'locked') ||
+            (normalizedSheetStatus === 'active' && sheetMonths >= localMonths)
+          ) {
+            learner.accessStatus = normalizedSheetStatus;
+            if (sheetData.expiresAt) learner.expiresAt = sheetData.expiresAt;
+            if (sheetMonths >= localMonths) learner.grantedMonths = sheetMonths;
+            saveDatabase(db);
+          }
+        } else if (sheetData.found && !learner) {
+          const effStatus = computeEffectiveAccessStatus({
+            isDemo: false,
+            accessStatus: normalizedSheetStatus,
+            expiresAt: sheetData.expiresAt || '',
+          });
+          res.json({
+            deleted: false,
+            found: true,
+            accessStatus: effStatus,
+            expiresAt: sheetData.expiresAt || '',
+            grantedMonths: Number(sheetData.grantedMonths) || 0,
+          });
+          return;
+        }
+      } catch {
+        // Ignore transient sheet network error and return local DB status below
+      }
+    }
+
+    if (!learner) {
+      res.json({ deleted: false, found: false });
+      return;
+    }
+
+    const eff = computeEffectiveAccessStatus(learner);
+    if (eff === 'expired' && learner.accessStatus !== 'expired' && !learner.isDemo) {
+      learner.accessStatus = 'expired';
+      saveDatabase(db);
+    }
+
+    res.json({
+      deleted: false,
+      found: true,
+      accessStatus: eff,
+      expiresAt: learner.expiresAt || '',
+      grantedMonths: learner.grantedMonths || 0,
+    });
+  });
+
+  // Stage 08 Band Promotion / Continue Practice
+  app.put('/api/learners/:id/band', (req, res) => {
+    const { id } = req.params;
+    const { decision, newTargetBand, scorePercent } = req.body as {
+      decision?: 'stay' | 'level_up';
+      newTargetBand?: number;
+      scorePercent?: number;
+    };
+
+    const db = ensureDatabase();
+    const learner = db.learners.find((l) => l.id === id);
+    if (!learner) {
+      res.status(404).json({ error: 'Không tìm thấy hồ sơ học viên.' });
+      return;
+    }
+
+    const activeProg = learner.topicProgress[learner.activeTopicId];
+    if (decision === 'stay') {
+      if (activeProg) {
+        activeProg.stage08Review = {
+          completedAt: new Date().toISOString(),
+          lastScorePercent: Number(scorePercent) || activeProg.stage08Review?.lastScorePercent || 100,
+          passed90: true,
+          attempts: (activeProg.stage08Review?.attempts || 0) + 1,
+          decision: 'stay',
+        };
+      }
+      learner.lastActiveAt = new Date().toISOString();
+      saveDatabase(db);
+      res.json({ learner });
+      return;
+    }
+
+    if (decision === 'level_up') {
+      const requiredTopics = getRequiredTopicsForLevel(BUILTIN_TOPICS, learner.targetBand);
+      const mastery = evaluateAllTopicsBandMastery(learner, requiredTopics);
+      if (!mastery.allTypesMetBand) {
+        const pendingDetails = mastery.items
+          .filter((item) => !item.metTargetBand)
+          .map(
+            (item) =>
+              `${item.questionTypeVi} (${item.missingRequirementsVi[0] || 'chưa đạt yêu cầu'})`
+          )
+          .join('; ');
+        res.status(400).json({
+          error: `Chưa thể chuyển level: Phải làm đủ ${mastery.totalCount}/${mastery.totalCount} dạng bài và đạt tối thiểu Band ${mastery.targetBand.toFixed(1)} (hiện đạt ${mastery.completedCount}/${mastery.totalCount}). Còn thiếu: ${pendingDetails}.`,
+        });
+        return;
+      }
+
+      const passedStage08 = Boolean(activeProg?.stage08Review?.passed90) || Number(scorePercent) > 90;
+      if (!passedStage08) {
+        res.status(400).json({
+          error: 'Cần đạt trên 90% ở bài kiểm tra tổng hợp Giai đoạn 08 trước khi mở khóa nâng Band.',
+        });
+        return;
+      }
+
+      const achievedBand = Math.min(8.5, normalizeIeltsBand(learner.targetBand));
+      const maxAllowed = getMaxAllowedTargetBand(achievedBand);
+      const requestedTarget = normalizeIeltsBand(Number(newTargetBand) || Math.min(9.0, achievedBand + 0.5));
+
+      if (requestedTarget <= achievedBand || requestedTarget > maxAllowed) {
+        res.status(400).json({
+          error: `Sau khi đạt Band ${achievedBand.toFixed(1)}, bạn chỉ được nâng mục tiêu lên trong khoảng ${(achievedBand + 0.5).toFixed(1)} – ${maxAllowed.toFixed(1)}.`,
+        });
+        return;
+      }
+
+      const prevTierKey = getBandTierProfile(achievedBand).tierKey;
+      const nextTierKey = getBandTierProfile(requestedTarget).tierKey;
+      const nextLevelTopics = getRequiredTopicsForLevel(BUILTIN_TOPICS, requestedTarget);
+
+      const levelRecord: BandLevelRecord = {
+        fromBand: normalizeIeltsBand(learner.currentBand),
+        toBand: achievedBand,
+        tierKey: prevTierKey,
+        completedAt: new Date().toISOString(),
+        stage08ScorePercent:
+          Number(scorePercent) || activeProg?.stage08Review?.lastScorePercent || 94,
+        completedTopics: mastery.items.map((item) => ({
+          topicId: item.topicId,
+          questionTypeVi: item.questionTypeVi,
+          titleVi: item.titleVi,
+          examSourceVi: item.examSourceVi,
+          achievedBand: item.achievedBand ?? achievedBand,
+        })),
+      };
+      learner.levelHistory = [...(learner.levelHistory || []), levelRecord];
+
+      if (activeProg) {
+        activeProg.stage08Review = {
+          completedAt: new Date().toISOString(),
+          lastScorePercent:
+            Number(scorePercent) || activeProg.stage08Review?.lastScorePercent || 94,
+          passed90: true,
+          attempts: Math.max(1, activeProg.stage08Review?.attempts || 1),
+          decision: 'level_up',
+          promotedToBand: requestedTarget,
+        };
+      }
+
+      learner.currentBand = achievedBand;
+      learner.targetBand = requestedTarget;
+
+      if (prevTierKey === nextTierKey) {
+        // Same Band tier (e.g. 8.0 -> 8.5): reset this tier's 5 topics so learner practices to higher target
+        nextLevelTopics.forEach((tTopic) => {
           learner.topicProgress[tTopic.id] = createInitialTopicProgress(
             tTopic.id,
             tTopic.approaches[0]?.id || ''
           );
-        }
-      });
-    }
-
-    if (nextLevelTopics[0]) {
-      learner.activeTopicId = nextLevelTopics[0].id;
-    }
-
-    learner.lastActiveAt = new Date().toISOString();
-    saveDatabase(db);
-    res.json({ learner });
-    return;
-  }
-
-  res.status(400).json({ error: 'Lựa chọn lộ trình Band không hợp lệ.' });
-});
-
-// Owner authentication
-app.post('/api/admin/login', (req, res) => {
-  const { email, password } = req.body as { email?: string; password?: string };
-  if (typeof email !== 'string' || typeof password !== 'string') {
-    res.status(400).json({ error: 'Thiếu email hoặc mật khẩu định danh.' });
-    return;
-  }
-  if (!verifyOwnerCredentials(email, password)) {
-    res.status(401).json({ error: 'Email hoặc mật khẩu định danh Chính chủ không chính xác.' });
-    return;
-  }
-  const token = createOwnerToken();
-  res.json({
-    token,
-    owner: {
-      fullName: OWNER_NAME,
-      email: 'Thompsonleee2@gmail.com',
-      role: 'owner',
-    },
-  });
-});
-
-// Owner authentication via verified Firebase Google ID token
-app.post('/api/admin/firebase-login', async (req, res) => {
-  const { idToken } = req.body as { idToken?: string };
-  const apiKey = getFirebaseApiKey();
-  if (!idToken || typeof idToken !== 'string' || !apiKey) {
-    res.status(400).json({ error: 'Thiếu mã xác thực Google Chính chủ.' });
-    return;
-  }
-  try {
-    const verifyRes = await fetch(
-      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ idToken }),
+        });
+      } else {
+        // Advanced to a higher Band tier with 5 fresh topics: preserve completed history & initialize new tier
+        nextLevelTopics.forEach((tTopic) => {
+          if (!learner.topicProgress[tTopic.id]) {
+            learner.topicProgress[tTopic.id] = createInitialTopicProgress(
+              tTopic.id,
+              tTopic.approaches[0]?.id || ''
+            );
+          }
+        });
       }
-    );
-    if (!verifyRes.ok) {
-      res.status(401).json({ error: 'Phiên đăng nhập Google Chính chủ không hợp lệ.' });
+
+      if (nextLevelTopics[0]) {
+        learner.activeTopicId = nextLevelTopics[0].id;
+      }
+
+      learner.lastActiveAt = new Date().toISOString();
+      saveDatabase(db);
+      res.json({ learner });
       return;
     }
-    const data = (await verifyRes.json()) as {
-      users?: Array<{ email?: string; emailVerified?: boolean }>;
-    };
-    const user = data.users?.[0];
-    const verifiedEmail = (user?.email || '').trim().toLowerCase();
-    if (!user?.emailVerified || verifiedEmail !== OWNER_EMAIL) {
-      res.status(403).json({ error: 'Tài khoản Google này không phải email Chính chủ.' });
+
+    res.status(400).json({ error: 'Lựa chọn lộ trình Band không hợp lệ.' });
+  });
+
+  // Owner authentication
+  app.post('/api/admin/login', (req, res) => {
+    const { email, password } = req.body as { email?: string; password?: string };
+    if (typeof email !== 'string' || typeof password !== 'string') {
+      res.status(400).json({ error: 'Thiếu email hoặc mật khẩu định danh.' });
+      return;
+    }
+    if (!verifyOwnerCredentials(email, password)) {
+      res.status(401).json({ error: 'Email hoặc mật khẩu định danh Chính chủ không chính xác.' });
       return;
     }
     const token = createOwnerToken();
@@ -2070,377 +2118,425 @@ app.post('/api/admin/firebase-login', async (req, res) => {
         role: 'owner',
       },
     });
-  } catch {
-    res.status(502).json({ error: 'Không thể xác minh tài khoản Google Chính chủ lúc này.' });
-  }
-});
+  });
 
-app.post('/api/admin/logout', (req, res) => {
-  const auth = req.headers.authorization || '';
-  const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
-  if (token) {
-    revokedTokens.add(token);
-  }
-  res.json({ ok: true });
-});
-
-app.post('/api/learners/sheet-sync', async (req, res) => {
-  const body = req.body as Record<string, unknown>;
-  let forwarded = false;
-  if (body && typeof body.email === 'string' && typeof body.fullName === 'string') {
-    forwarded = await forwardLeadToAppsScript({
-      action:
-        body.action === 'register' || body.action === 'login' ? body.action : 'progress',
-      fullName: body.fullName,
-      email: body.email,
-      dob: String(body.dob || ''),
-      currentBand: Number(body.currentBand) || 5.5,
-      targetBand: Number(body.targetBand) || 6.5,
-      learnerId: String(body.learnerId || ''),
-      timestamp: typeof body.timestamp === 'string' ? body.timestamp : undefined,
-      activeTopicId: typeof body.activeTopicId === 'string' ? body.activeTopicId : undefined,
-      activeTopicTitle:
-        typeof body.activeTopicTitle === 'string' ? body.activeTopicTitle : undefined,
-      unlockedStage: typeof body.unlockedStage === 'string' ? body.unlockedStage : undefined,
-      quizPassed100: Boolean(body.quizPassed100),
-      completedEvalCount: Number(body.completedEvalCount) || 0,
-      latestOverallBand:
-        typeof body.latestOverallBand === 'number' ? body.latestOverallBand : null,
-      stageSummary: typeof body.stageSummary === 'string' ? body.stageSummary : '',
-      accessStatus:
-        body.accessStatus === 'active' ||
-        body.accessStatus === 'pending' ||
-        body.accessStatus === 'expired' ||
-        body.accessStatus === 'locked'
-          ? body.accessStatus
-          : undefined,
-      expiresAt: typeof body.expiresAt === 'string' ? body.expiresAt : undefined,
-      grantedMonths: typeof body.grantedMonths === 'number' ? body.grantedMonths : undefined,
-    });
-  }
-  res.json({ ok: true, forwarded });
-});
-
-app.get('/api/admin/learners', requireOwner, (_req, res) => {
-  const db = ensureDatabase();
-  let mutated = false;
-  const nowMs = Date.now();
-  db.learners.forEach((l) => {
-    if (!l.isDemo && l.accessStatus === 'active' && l.expiresAt) {
-      const expMs = new Date(l.expiresAt).getTime();
-      if (!Number.isNaN(expMs) && expMs <= nowMs) {
-        l.accessStatus = 'expired';
-        mutated = true;
+  // Owner authentication via verified Firebase Google ID token
+  app.post('/api/admin/firebase-login', async (req, res) => {
+    const { idToken } = req.body as { idToken?: string };
+    const apiKey = getFirebaseApiKey();
+    if (!idToken || typeof idToken !== 'string' || !apiKey) {
+      res.status(400).json({ error: 'Thiếu mã xác thực Google Chính chủ.' });
+      return;
+    }
+    try {
+      const verifyRes = await fetch(
+        `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idToken }),
+        }
+      );
+      if (!verifyRes.ok) {
+        res.status(401).json({ error: 'Phiên đăng nhập Google Chính chủ không hợp lệ.' });
+        return;
       }
+      const data = (await verifyRes.json()) as {
+        users?: Array<{ email?: string; emailVerified?: boolean }>;
+      };
+      const user = data.users?.[0];
+      const verifiedEmail = (user?.email || '').trim().toLowerCase();
+      if (!user?.emailVerified || verifiedEmail !== OWNER_EMAIL) {
+        res.status(403).json({ error: 'Tài khoản Google này không phải email Chính chủ.' });
+        return;
+      }
+      const token = createOwnerToken();
+      res.json({
+        token,
+        owner: {
+          fullName: OWNER_NAME,
+          email: 'Thompsonleee2@gmail.com',
+          role: 'owner',
+        },
+      });
+    } catch {
+      res.status(502).json({ error: 'Không thể xác minh tài khoản Google Chính chủ lúc này.' });
     }
   });
-  if (mutated) saveDatabase(db);
-  const learners = [...db.learners].sort(
-    (a, b) => new Date(b.lastActiveAt).getTime() - new Date(a.lastActiveAt).getTime()
-  );
-  res.json({
-    learners,
-    deletedLearners: db.deletedLearners || [],
-    customTopics: db.customTopics,
-  });
-});
 
-app.get('/api/admin/sheet-learners', requireOwner, async (_req, res) => {
-  const webhookUrl = getAppsScriptWebhookUrl();
-  if (!webhookUrl) {
-    res.json({ configured: false, needsScriptUpdate: false, fetchFailed: false, learners: [] });
-    return;
-  }
-  try {
-    const sep = webhookUrl.includes('?') ? '&' : '?';
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8000);
-    const response = await fetch(`${webhookUrl}${sep}action=list&t=${Date.now()}`, {
-      redirect: 'follow',
-      headers: { Accept: 'application/json' },
-      signal: controller.signal,
+  app.post('/api/admin/logout', (req, res) => {
+    const auth = req.headers.authorization || '';
+    const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+    if (token) {
+      revokedTokens.add(token);
+    }
+    res.json({ ok: true });
+  });
+
+  // Push lightweight progress summary to Apps Script when server webhook env var is set
+  app.post('/api/learners/sheet-sync', async (req, res) => {
+    const body = req.body as Record<string, unknown>;
+    let forwarded = false;
+    if (body && typeof body.email === 'string' && typeof body.fullName === 'string') {
+      forwarded = await forwardLeadToAppsScript({
+        action:
+          body.action === 'register' || body.action === 'login' ? body.action : 'progress',
+        fullName: body.fullName,
+        email: body.email,
+        dob: String(body.dob || ''),
+        currentBand: Number(body.currentBand) || 5.5,
+        targetBand: Number(body.targetBand) || 6.5,
+        learnerId: String(body.learnerId || ''),
+        timestamp: typeof body.timestamp === 'string' ? body.timestamp : undefined,
+        activeTopicId: typeof body.activeTopicId === 'string' ? body.activeTopicId : undefined,
+        activeTopicTitle:
+          typeof body.activeTopicTitle === 'string' ? body.activeTopicTitle : undefined,
+        unlockedStage: typeof body.unlockedStage === 'string' ? body.unlockedStage : undefined,
+        quizPassed100: Boolean(body.quizPassed100),
+        completedEvalCount: Number(body.completedEvalCount) || 0,
+        latestOverallBand:
+          typeof body.latestOverallBand === 'number' ? body.latestOverallBand : null,
+        stageSummary: typeof body.stageSummary === 'string' ? body.stageSummary : '',
+        accessStatus:
+          body.accessStatus === 'active' ||
+          body.accessStatus === 'pending' ||
+          body.accessStatus === 'expired' ||
+          body.accessStatus === 'locked'
+            ? body.accessStatus
+            : undefined,
+        expiresAt: typeof body.expiresAt === 'string' ? body.expiresAt : undefined,
+        grantedMonths: typeof body.grantedMonths === 'number' ? body.grantedMonths : undefined,
+      });
+    }
+    res.json({ ok: true, forwarded });
+  });
+
+  app.get('/api/admin/learners', requireOwner, (_req, res) => {
+    const db = ensureDatabase();
+    let mutated = false;
+    const nowMs = Date.now();
+    db.learners.forEach((l) => {
+      if (!l.isDemo && l.accessStatus === 'active' && l.expiresAt) {
+        const expMs = new Date(l.expiresAt).getTime();
+        if (!Number.isNaN(expMs) && expMs <= nowMs) {
+          l.accessStatus = 'expired';
+          mutated = true;
+        }
+      }
     });
-    clearTimeout(timer);
-    const text = await response.text();
-    const parsed = JSON.parse(text) as {
-      learners?: unknown[];
-      deletedEmails?: string[];
-      deletedIds?: string[];
-    };
-    if (Array.isArray(parsed.learners)) {
-      res.json({
-        configured: true,
-        needsScriptUpdate: false,
-        fetchFailed: false,
-        learners: parsed.learners,
-        deletedEmails: Array.isArray(parsed.deletedEmails) ? parsed.deletedEmails : [],
-        deletedIds: Array.isArray(parsed.deletedIds) ? parsed.deletedIds : [],
-      });
-    } else {
-      res.json({
-        configured: true,
-        needsScriptUpdate: true,
-        fetchFailed: false,
-        learners: [],
-      });
-    }
-  } catch {
-    res.json({ configured: true, needsScriptUpdate: false, fetchFailed: true, learners: [] });
-  }
-});
-
-app.post('/api/admin/learners/:id/access', requireOwner, async (req, res) => {
-  const { id } = req.params;
-  const { action, months, learnerSnapshot } = req.body as {
-    action?: 'grant_months' | 'approve' | 'lock' | 'unlock';
-    months?: number;
-    learnerSnapshot?: Partial<LearnerProfile>;
-  };
-  if (
-    action !== 'grant_months' &&
-    action !== 'approve' &&
-    action !== 'lock' &&
-    action !== 'unlock'
-  ) {
-    res.status(400).json({ error: 'Thao tác phân quyền không hợp lệ.' });
-    return;
-  }
-
-  const db = ensureDatabase();
-  let learner = db.learners.find(
-    (l) =>
-      l.id === id ||
-      (learnerSnapshot?.email &&
-        l.email.toLowerCase() === learnerSnapshot.email.trim().toLowerCase())
-  );
-
-  if (!learner && learnerSnapshot?.email) {
-    const firstTopic = BUILTIN_TOPICS[0];
-    learner = {
-      id,
-      fullName: learnerSnapshot.fullName || learnerSnapshot.email,
-      email: learnerSnapshot.email.trim().toLowerCase(),
-      dob: learnerSnapshot.dob || '',
-      currentBand: Number(learnerSnapshot.currentBand) || 5.5,
-      targetBand: Number(learnerSnapshot.targetBand) || 6.5,
-      isDemo: false,
-      accessStatus: learnerSnapshot.accessStatus || 'pending',
-      expiresAt: learnerSnapshot.expiresAt || '',
-      grantedMonths: Number(learnerSnapshot.grantedMonths) || 0,
-      createdAt: learnerSnapshot.createdAt || new Date().toISOString(),
-      lastActiveAt: learnerSnapshot.lastActiveAt || new Date().toISOString(),
-      activeTopicId: learnerSnapshot.activeTopicId || firstTopic.id,
-      topicProgress: learnerSnapshot.topicProgress || {
-        [firstTopic.id]: createInitialTopicProgress(
-          firstTopic.id,
-          firstTopic.approaches[0]?.id || ''
-        ),
-      },
-    };
-    db.learners.push(learner);
-  }
-
-  if (!learner) {
-    res.status(404).json({ error: 'Không tìm thấy học viên.' });
-    return;
-  }
-
-  const nowIso = new Date().toISOString();
-  let nextStatus: LearnerAccessStatus = 'active';
-  let nextExpiresAt = learner.expiresAt || '';
-  let nextGrantedMonths = learner.grantedMonths || 0;
-
-  if (action === 'lock') {
-    nextStatus = 'locked';
-  } else if (action === 'unlock') {
-    const expMs = nextExpiresAt ? new Date(nextExpiresAt).getTime() : NaN;
-    nextStatus = !Number.isNaN(expMs) && expMs <= Date.now() ? 'expired' : 'active';
-  } else if (action === 'approve') {
-    nextStatus = 'active';
-    const currentExpMs = nextExpiresAt ? new Date(nextExpiresAt).getTime() : NaN;
-    if (Number.isNaN(currentExpMs) || currentExpMs <= Date.now()) {
-      nextExpiresAt = addMonthsToAccessExpiry(undefined, 1);
-      nextGrantedMonths += 1;
-    }
-  } else if (action === 'grant_months') {
-    const addM = Math.max(1, Math.min(12, Math.floor(Number(months) || 1)));
-    nextStatus = 'active';
-    nextExpiresAt = addMonthsToAccessExpiry(nextExpiresAt, addM);
-    nextGrantedMonths += addM;
-  }
-
-  learner.accessStatus = nextStatus;
-  learner.expiresAt = nextExpiresAt;
-  learner.grantedMonths = nextGrantedMonths;
-  learner.accessUpdatedAt = nowIso;
-
-  if (Array.isArray(db.deletedLearners)) {
-    db.deletedLearners = db.deletedLearners.filter(
-      (d) => d.id !== learner!.id && d.email.toLowerCase() !== learner!.email.toLowerCase()
+    if (mutated) saveDatabase(db);
+    const learners = [...db.learners].sort(
+      (a, b) => new Date(b.lastActiveAt).getTime() - new Date(a.lastActiveAt).getTime()
     );
-  }
-
-  saveDatabase(db);
-
-  const [sheetGetOk, sheetPostOk] = await Promise.all([
-    callAppsScriptAdminGet({
-      action,
-      email: learner.email,
-      learnerId: learner.id,
-      months: action === 'grant_months' ? Math.max(1, Math.min(12, Math.floor(Number(months) || 1))) : undefined,
-      expiresAt: learner.expiresAt,
-      grantedMonths: learner.grantedMonths,
-    }),
-    forwardLeadToAppsScript({
-      action: 'admin_access',
-      fullName: learner.fullName,
-      email: learner.email,
-      dob: learner.dob,
-      currentBand: learner.currentBand,
-      targetBand: learner.targetBand,
-      learnerId: learner.id,
-      timestamp: learner.lastActiveAt,
-      activeTopicId: learner.activeTopicId,
-      unlockedStage: learner.topicProgress[learner.activeTopicId]?.unlockedStage || '00A',
-      quizPassed100: Boolean(learner.topicProgress[learner.activeTopicId]?.stage00B?.quizPassed100),
-      accessStatus: learner.accessStatus,
-      expiresAt: learner.expiresAt,
-      grantedMonths: learner.grantedMonths,
-    }),
-  ]);
-
-  res.json({ learner, sheetSynced: Boolean(sheetGetOk || sheetPostOk) });
-});
-
-app.delete('/api/admin/learners/:id', requireOwner, async (req, res) => {
-  const { id } = req.params;
-  const emailParam = typeof req.query.email === 'string' ? req.query.email.trim().toLowerCase() : '';
-  const db = ensureDatabase();
-  const target = db.learners.find(
-    (l) => l.id === id || (emailParam && l.email.toLowerCase() === emailParam)
-  );
-  const resolvedEmail = (target?.email || emailParam).trim().toLowerCase();
-
-  db.learners = db.learners.filter(
-    (l) => l.id !== id && (!resolvedEmail || l.email.toLowerCase() !== resolvedEmail)
-  );
-
-  const nextDeleted = db.deletedLearners || [];
-  if (!nextDeleted.some((d) => d.id === id || (resolvedEmail && d.email.toLowerCase() === resolvedEmail))) {
-    nextDeleted.push({
-      id,
-      email: resolvedEmail,
-      deletedAt: new Date().toISOString(),
+    res.json({
+      learners,
+      deletedLearners: db.deletedLearners || [],
+      customTopics: db.customTopics,
     });
-  }
-  db.deletedLearners = nextDeleted.slice(-200);
-  saveDatabase(db);
-
-  await Promise.all([
-    callAppsScriptAdminGet({
-      action: 'delete',
-      email: resolvedEmail,
-      learnerId: id,
-    }),
-    forwardLeadToAppsScript({
-      action: 'delete_learner',
-      fullName: target?.fullName || '',
-      email: resolvedEmail,
-      dob: target?.dob || '',
-      currentBand: target?.currentBand || 5.5,
-      targetBand: target?.targetBand || 6.5,
-      learnerId: id,
-    }),
-  ]);
-
-  res.json({ ok: true, deletedId: id, deletedEmail: resolvedEmail });
-});
-
-app.post('/api/admin/learners/:id/reset-stage', requireOwner, (req, res) => {
-  const { id } = req.params;
-  const { topicId, targetStage } = req.body as { topicId?: string; targetStage?: StageId };
-  const db = ensureDatabase();
-  const learner = db.learners.find((l) => l.id === id);
-  if (!learner) {
-    res.status(404).json({ error: 'Không tìm thấy học viên.' });
-    return;
-  }
-  const tId = topicId || learner.activeTopicId;
-  if (learner.topicProgress[tId] && targetStage) {
-    learner.topicProgress[tId].unlockedStage = targetStage;
-    if (targetStage === '00A') {
-      learner.topicProgress[tId].stage00ACompleted = false;
-    }
-    saveDatabase(db);
-  }
-  res.json({ learner });
-});
-
-app.post('/api/admin/topics', requireOwner, (req, res) => {
-  const { topic } = req.body as { topic?: IELTSTopic };
-  if (!topic || !topic.id || !topic.promptEn) {
-    res.status(400).json({ error: 'Dữ liệu đề bài không hợp lệ.' });
-    return;
-  }
-  const db = ensureDatabase();
-  const idx = db.customTopics.findIndex((t) => t.id === topic.id);
-  if (idx >= 0) {
-    db.customTopics[idx] = { ...topic, isCustom: true };
-  } else {
-    db.customTopics.push({ ...topic, isCustom: true });
-  }
-  saveDatabase(db);
-  res.json({ topic: { ...topic, isCustom: true } });
-});
-
-app.get('/api/ai/jobs/:jobId', (req, res) => {
-  const job = aiJobs.get(req.params.jobId);
-  if (!job) {
-    res.status(404).json({ error: 'Tác vụ chấm điểm AI đã hết hạn hoặc không tồn tại.' });
-    return;
-  }
-  res.json({
-    status: job.status,
-    result: job.status === 'done' ? job.result : undefined,
-    error: job.status === 'error' ? job.error : undefined,
   });
-});
 
-// Gemini AI: Evaluate Writing Stage 01..06
-app.post('/api/ai/evaluate-writing', async (req, res) => {
-  try {
-    const {
-      promptEn,
-      stageId,
-      stageTitle,
-      approachTitleVi,
-      vietnameseScaffold,
-      learnerText,
-      targetVocabTerms,
-      targetBand,
-    } = req.body as {
-      promptEn: string;
-      stageId: WritingStageId;
-      stageTitle: string;
-      approachTitleVi: string;
-      vietnameseScaffold: string;
-      learnerText: string;
-      targetVocabTerms: string[];
-      targetBand: number;
-    };
-
-    const cleanText = typeof learnerText === 'string' ? learnerText.trim() : '';
-    if (!cleanText || cleanText.split(/\s+/).length < 15) {
-      res.status(400).json({
-        error: 'Bài viết quá ngắn (tối thiểu 15 từ) để giám khảo IELTS có thể chấm điểm chính xác.',
+  app.get('/api/admin/sheet-learners', requireOwner, async (_req, res) => {
+    const webhookUrl = getAppsScriptWebhookUrl();
+    if (!webhookUrl) {
+      res.json({ configured: false, needsScriptUpdate: false, fetchFailed: false, learners: [] });
+      return;
+    }
+    try {
+      const sep = webhookUrl.includes('?') ? '&' : '?';
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
+      const response = await fetch(`${webhookUrl}${sep}action=list&t=${Date.now()}`, {
+        redirect: 'follow',
+        headers: { Accept: 'application/json' },
+        signal: controller.signal,
       });
+      clearTimeout(timer);
+      const text = await response.text();
+      const parsed = JSON.parse(text) as {
+        learners?: unknown[];
+        deletedEmails?: string[];
+        deletedIds?: string[];
+      };
+      if (Array.isArray(parsed.learners)) {
+        res.json({
+          configured: true,
+          needsScriptUpdate: false,
+          fetchFailed: false,
+          learners: parsed.learners,
+          deletedEmails: Array.isArray(parsed.deletedEmails) ? parsed.deletedEmails : [],
+          deletedIds: Array.isArray(parsed.deletedIds) ? parsed.deletedIds : [],
+        });
+      } else {
+        res.json({
+          configured: true,
+          needsScriptUpdate: true,
+          fetchFailed: false,
+          learners: [],
+        });
+      }
+    } catch {
+      res.json({ configured: true, needsScriptUpdate: false, fetchFailed: true, learners: [] });
+    }
+  });
+
+  app.post('/api/admin/learners/:id/access', requireOwner, async (req, res) => {
+    const { id } = req.params;
+    const { action, months, learnerSnapshot } = req.body as {
+      action?: 'grant_months' | 'approve' | 'lock' | 'unlock';
+      months?: number;
+      learnerSnapshot?: Partial<LearnerProfile>;
+    };
+    if (
+      action !== 'grant_months' &&
+      action !== 'approve' &&
+      action !== 'lock' &&
+      action !== 'unlock'
+    ) {
+      res.status(400).json({ error: 'Thao tác phân quyền không hợp lệ.' });
       return;
     }
 
-    const wordCount = cleanText.split(/\s+/).filter(Boolean).length;
-    const runTask = async () => {
-      const ai = getGeminiClient();
-      const normalizedTargetBand = normalizeIeltsBand(targetBand || 7.0);
+    const db = ensureDatabase();
+    let learner = db.learners.find(
+      (l) =>
+        l.id === id ||
+        (learnerSnapshot?.email &&
+          l.email.toLowerCase() === learnerSnapshot.email.trim().toLowerCase())
+    );
+
+    if (!learner && learnerSnapshot?.email) {
+      const firstTopic = BUILTIN_TOPICS[0];
+      learner = {
+        id,
+        fullName: learnerSnapshot.fullName || learnerSnapshot.email,
+        email: learnerSnapshot.email.trim().toLowerCase(),
+        dob: learnerSnapshot.dob || '',
+        currentBand: Number(learnerSnapshot.currentBand) || 5.5,
+        targetBand: Number(learnerSnapshot.targetBand) || 6.5,
+        isDemo: false,
+        accessStatus: learnerSnapshot.accessStatus || 'pending',
+        expiresAt: learnerSnapshot.expiresAt || '',
+        grantedMonths: Number(learnerSnapshot.grantedMonths) || 0,
+        createdAt: learnerSnapshot.createdAt || new Date().toISOString(),
+        lastActiveAt: learnerSnapshot.lastActiveAt || new Date().toISOString(),
+        activeTopicId: learnerSnapshot.activeTopicId || firstTopic.id,
+        topicProgress: learnerSnapshot.topicProgress || {
+          [firstTopic.id]: createInitialTopicProgress(
+            firstTopic.id,
+            firstTopic.approaches[0]?.id || ''
+          ),
+        },
+      };
+      db.learners.push(learner);
+    }
+
+    if (!learner) {
+      res.status(404).json({ error: 'Không tìm thấy học viên.' });
+      return;
+    }
+
+    const nowIso = new Date().toISOString();
+    let nextStatus: LearnerAccessStatus = 'active';
+    let nextExpiresAt = learner.expiresAt || '';
+    let nextGrantedMonths = learner.grantedMonths || 0;
+
+    if (action === 'lock') {
+      nextStatus = 'locked';
+    } else if (action === 'unlock') {
+      const expMs = nextExpiresAt ? new Date(nextExpiresAt).getTime() : NaN;
+      nextStatus = !Number.isNaN(expMs) && expMs <= Date.now() ? 'expired' : 'active';
+    } else if (action === 'approve') {
+      nextStatus = 'active';
+      const currentExpMs = nextExpiresAt ? new Date(nextExpiresAt).getTime() : NaN;
+      if (Number.isNaN(currentExpMs) || currentExpMs <= Date.now()) {
+        nextExpiresAt = addMonthsToAccessExpiry(undefined, 1);
+        nextGrantedMonths += 1;
+      }
+    } else if (action === 'grant_months') {
+      const addM = Math.max(1, Math.min(12, Math.floor(Number(months) || 1)));
+      nextStatus = 'active';
+      nextExpiresAt = addMonthsToAccessExpiry(nextExpiresAt, addM);
+      nextGrantedMonths += addM;
+    }
+
+    learner.accessStatus = nextStatus;
+    learner.expiresAt = nextExpiresAt;
+    learner.grantedMonths = nextGrantedMonths;
+    learner.accessUpdatedAt = nowIso;
+
+    if (Array.isArray(db.deletedLearners)) {
+      db.deletedLearners = db.deletedLearners.filter(
+        (d) => d.id !== learner!.id && d.email.toLowerCase() !== learner!.email.toLowerCase()
+      );
+    }
+
+    saveDatabase(db);
+
+    const [sheetGetOk, sheetPostOk] = await Promise.all([
+      callAppsScriptAdminGet({
+        action,
+        email: learner.email,
+        learnerId: learner.id,
+        months: action === 'grant_months' ? Math.max(1, Math.min(12, Math.floor(Number(months) || 1))) : undefined,
+        expiresAt: learner.expiresAt,
+        grantedMonths: learner.grantedMonths,
+      }),
+      forwardLeadToAppsScript({
+        action: 'admin_access',
+        fullName: learner.fullName,
+        email: learner.email,
+        dob: learner.dob,
+        currentBand: learner.currentBand,
+        targetBand: learner.targetBand,
+        learnerId: learner.id,
+        timestamp: learner.lastActiveAt,
+        activeTopicId: learner.activeTopicId,
+        unlockedStage: learner.topicProgress[learner.activeTopicId]?.unlockedStage || '00A',
+        quizPassed100: Boolean(learner.topicProgress[learner.activeTopicId]?.stage00B?.quizPassed100),
+        accessStatus: learner.accessStatus,
+        expiresAt: learner.expiresAt,
+        grantedMonths: learner.grantedMonths,
+      }),
+    ]);
+
+    res.json({ learner, sheetSynced: Boolean(sheetGetOk || sheetPostOk) });
+  });
+
+  app.delete('/api/admin/learners/:id', requireOwner, async (req, res) => {
+    const { id } = req.params;
+    const emailParam = typeof req.query.email === 'string' ? req.query.email.trim().toLowerCase() : '';
+    const db = ensureDatabase();
+    const target = db.learners.find(
+      (l) => l.id === id || (emailParam && l.email.toLowerCase() === emailParam)
+    );
+    const resolvedEmail = (target?.email || emailParam).trim().toLowerCase();
+
+    db.learners = db.learners.filter(
+      (l) => l.id !== id && (!resolvedEmail || l.email.toLowerCase() !== resolvedEmail)
+    );
+
+    const nextDeleted = db.deletedLearners || [];
+    if (!nextDeleted.some((d) => d.id === id || (resolvedEmail && d.email.toLowerCase() === resolvedEmail))) {
+      nextDeleted.push({
+        id,
+        email: resolvedEmail,
+        deletedAt: new Date().toISOString(),
+      });
+    }
+    db.deletedLearners = nextDeleted.slice(-200);
+    saveDatabase(db);
+
+    await Promise.all([
+      callAppsScriptAdminGet({
+        action: 'delete',
+        email: resolvedEmail,
+        learnerId: id,
+      }),
+      forwardLeadToAppsScript({
+        action: 'delete_learner',
+        fullName: target?.fullName || '',
+        email: resolvedEmail,
+        dob: target?.dob || '',
+        currentBand: target?.currentBand || 5.5,
+        targetBand: target?.targetBand || 6.5,
+        learnerId: id,
+      }),
+    ]);
+
+    res.json({ ok: true, deletedId: id, deletedEmail: resolvedEmail });
+  });
+
+  app.post('/api/admin/learners/:id/reset-stage', requireOwner, (req, res) => {
+    const { id } = req.params;
+    const { topicId, targetStage } = req.body as { topicId?: string; targetStage?: StageId };
+    const db = ensureDatabase();
+    const learner = db.learners.find((l) => l.id === id);
+    if (!learner) {
+      res.status(404).json({ error: 'Không tìm thấy học viên.' });
+      return;
+    }
+    const tId = topicId || learner.activeTopicId;
+    if (learner.topicProgress[tId] && targetStage) {
+      learner.topicProgress[tId].unlockedStage = targetStage;
+      if (targetStage === '00A') {
+        learner.topicProgress[tId].stage00ACompleted = false;
+      }
+      saveDatabase(db);
+    }
+    res.json({ learner });
+  });
+
+  app.post('/api/admin/topics', requireOwner, (req, res) => {
+    const { topic } = req.body as { topic?: IELTSTopic };
+    if (!topic || !topic.id || !topic.promptEn) {
+      res.status(400).json({ error: 'Dữ liệu đề bài không hợp lệ.' });
+      return;
+    }
+    const db = ensureDatabase();
+    const idx = db.customTopics.findIndex((t) => t.id === topic.id);
+    if (idx >= 0) {
+      db.customTopics[idx] = { ...topic, isCustom: true };
+    } else {
+      db.customTopics.push({ ...topic, isCustom: true });
+    }
+    saveDatabase(db);
+    res.json({ topic: { ...topic, isCustom: true } });
+  });
+
+  app.get('/api/ai/jobs/:jobId', (req, res) => {
+    if (IS_VERCEL) {
+      res.status(400).json({
+        error: 'Chế độ tác vụ nền trong RAM không áp dụng trên Vercel Serverless; vui lòng gọi trực tiếp API.',
+      });
+      return;
+    }
+    const job = aiJobs.get(req.params.jobId);
+    if (!job) {
+      res.status(404).json({ error: 'Tác vụ chấm điểm AI đã hết hạn hoặc không tồn tại.' });
+      return;
+    }
+    res.json({
+      status: job.status,
+      result: job.status === 'done' ? job.result : undefined,
+      error: job.status === 'error' ? job.error : undefined,
+    });
+  });
+
+  // Gemini AI: Evaluate Writing Stage 01..06
+  app.post('/api/ai/evaluate-writing', async (req, res) => {
+    try {
+      const {
+        promptEn,
+        stageId,
+        stageTitle,
+        approachTitleVi,
+        vietnameseScaffold,
+        learnerText,
+        targetVocabTerms,
+        targetBand,
+      } = req.body as {
+        promptEn: string;
+        stageId: WritingStageId;
+        stageTitle: string;
+        approachTitleVi: string;
+        vietnameseScaffold: string;
+        learnerText: string;
+        targetVocabTerms: string[];
+        targetBand: number;
+      };
+
+      const cleanText = typeof learnerText === 'string' ? learnerText.trim() : '';
+      if (!cleanText || cleanText.split(/\s+/).length < 15) {
+        res.status(400).json({
+          error: 'Bài viết quá ngắn (tối thiểu 15 từ) để giám khảo IELTS có thể chấm điểm chính xác.',
+        });
+        return;
+      }
+
+      const wordCount = cleanText.split(/\s+/).filter(Boolean).length;
+      const runTask = async () => {
+        const ai = getGeminiClient();
+        const normalizedTargetBand = normalizeIeltsBand(targetBand || 7.0);
       const tierProfile = getBandTierProfile(normalizedTargetBand);
       const minCriterionPass = getMinCriterionScoreForTarget(normalizedTargetBand);
 
@@ -2456,12 +2552,12 @@ Evaluate the learner's English writing strictly against official IELTS Writing T
 CRITICAL GRADING RULES:
 1. A learner ONLY passes this stage if ALL FOUR criteria (TR, CC, LR, GRA) reach at least ${minCriterionPass.toFixed(1)} (and Overall Band reaches at least ${normalizedTargetBand <= 6.0 ? normalizedTargetBand.toFixed(1) : '6.5'}).
 2. Calibrate Lexical Resource & Grammatical Range feedback to the learner's Target Band ${normalizedTargetBand.toFixed(1)} (${tierProfile.titleVi}):
-  - Expected Lexis: ${tierProfile.lexicalNoteVi}
-  - Expected Grammar: ${tierProfile.grammarNoteVi}
+   - Expected Lexis: ${tierProfile.lexicalNoteVi}
+   - Expected Grammar: ${tierProfile.grammarNoteVi}
 3. Be fair, realistic, and encouraging, never rubber-stamping weak work:
-  - If there is Vietnamese text left untranslated, severe grammar breakdowns, off-topic claims, or missing PEEL A->B->C causal logic (jumping from A straight to C without explaining mechanism B), score the affected criterion below ${minCriterionPass.toFixed(1)}.
-  - For Stage 05 or 06, if total length is far under 220 words, TR and CC must be below ${minCriterionPass.toFixed(1)}.
-  - If the paragraph/essay is written in clear, natural academic English, follows the PEEL + A->B->C causal steps, uses target collocations appropriately, and has only minor slips, award 5.0 to 8.5 appropriately calibrated to Target Band ${normalizedTargetBand.toFixed(1)}.
+   - If there is Vietnamese text left untranslated, severe grammar breakdowns, off-topic claims, or missing PEEL A->B->C causal logic (jumping from A straight to C without explaining mechanism B), score the affected criterion below ${minCriterionPass.toFixed(1)}.
+   - For Stage 05 or 06, if total length is far under 220 words, TR and CC must be below ${minCriterionPass.toFixed(1)}.
+   - If the paragraph/essay is written in clear, natural academic English, follows the PEEL + A->B->C causal steps, uses target collocations appropriately, and has only minor slips, award 5.0 to 8.5 appropriately calibrated to Target Band ${normalizedTargetBand.toFixed(1)}.
 4. Provide all coaching explanations, summary, error analyses, and improvement principles in natural, clear Vietnamese (keeping English examples/quotes in English).
 5. Extract 1 to 5 concrete errors or upgrade opportunities into the "errors" array with exact quotes from the learner's text, errorGroup ('TR' | 'CC' | 'LR' | 'GRA' | 'Logic A→B→C'), Band ${Math.max(7.5, normalizedTargetBand).toFixed(1)} corrected versions, and memorable improvement principles.`;
 
@@ -2578,183 +2674,183 @@ ${cleanText}
         };
       });
 
-      const evaluation: StageEvaluation = {
-        stageId,
-        submittedAt: new Date().toISOString(),
-        learnerText: cleanText,
-        wordCount,
-        scores: { tr, cc, lr, gra, overallBand },
-        passed,
-        peelLogicScore: parsed.peelLogicScore || {
-          pointClear: true,
-          abcChainScore: 70,
-          exampleRelevant: true,
-          linkStrong: true,
-          logicCommentVi: 'Đã ghi nhận cấu trúc lập luận PEEL.',
-        },
-        summaryVi: parsed.summaryVi || 'Đã hoàn tất chấm điểm bài viết.',
-        criteriaFeedback: parsed.criteriaFeedback || {
-          trVi: 'Đã đánh giá mức độ trả lời đề bài.',
-          ccVi: 'Đã đánh giá tính mạch lạc và liên kết.',
-          lrVi: 'Đã đánh giá vốn từ vựng học thuật.',
-          graVi: 'Đã đánh giá độ chính xác và đa dạng ngữ pháp.',
-        },
-        errors: normalizedErrors,
-        modelUpgradeEn: parsed.modelUpgradeEn || cleanText,
+        const evaluation: StageEvaluation = {
+          stageId,
+          submittedAt: new Date().toISOString(),
+          learnerText: cleanText,
+          wordCount,
+          scores: { tr, cc, lr, gra, overallBand },
+          passed,
+          peelLogicScore: parsed.peelLogicScore || {
+            pointClear: true,
+            abcChainScore: 70,
+            exampleRelevant: true,
+            linkStrong: true,
+            logicCommentVi: 'Đã ghi nhận cấu trúc lập luận PEEL.',
+          },
+          summaryVi: parsed.summaryVi || 'Đã hoàn tất chấm điểm bài viết.',
+          criteriaFeedback: parsed.criteriaFeedback || {
+            trVi: 'Đã đánh giá mức độ trả lời đề bài.',
+            ccVi: 'Đã đánh giá tính mạch lạc và liên kết.',
+            lrVi: 'Đã đánh giá vốn từ vựng học thuật.',
+            graVi: 'Đã đánh giá độ chính xác và đa dạng ngữ pháp.',
+          },
+          errors: normalizedErrors,
+          modelUpgradeEn: parsed.modelUpgradeEn || cleanText,
+        };
+
+        return { evaluation };
       };
 
-      return { evaluation };
-    };
+      if (!IS_VERCEL && (req.query.async === '1' || req.headers['x-async-job'] === '1')) {
+        const jobId = createAsyncAiJob(runTask);
+        res.status(202).json({ jobId });
+        return;
+      }
 
-    if (!IS_VERCEL && (req.query.async === '1' || req.headers['x-async-job'] === '1')) {
-      const jobId = createAsyncAiJob(runTask);
-      res.status(202).json({ jobId });
-      return;
+      res.json(await runTask());
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : 'Lỗi khi chấm bài bằng Gemini AI.';
+      console.error('[AI Evaluate Error]', error);
+      res.status(500).json({ error: msg });
     }
+  });
 
-    res.json(await runTask());
-  } catch (error) {
-    const msg = error instanceof Error ? error.message : 'Lỗi khi chấm bài bằng Gemini AI.';
-    console.error('[AI Evaluate Error]', error);
-    res.status(500).json({ error: msg });
-  }
-});
+  // Gemini AI: Generate Stage 07 Comprehensive Diagnostic Report (2 Comparative Tables)
+  app.post('/api/ai/generate-report', async (req, res) => {
+    try {
+      const { learnerName, targetBand, topicTitleVi, promptEn, evaluations } = req.body as {
+        learnerName: string;
+        targetBand: number;
+        topicTitleVi: string;
+        promptEn: string;
+        evaluations: StageEvaluation[];
+      };
 
-// Gemini AI: Generate Stage 07 Comprehensive Diagnostic Report (2 Comparative Tables)
-app.post('/api/ai/generate-report', async (req, res) => {
-  try {
-    const { learnerName, targetBand, topicTitleVi, promptEn, evaluations } = req.body as {
-      learnerName: string;
-      targetBand: number;
-      topicTitleVi: string;
-      promptEn: string;
-      evaluations: StageEvaluation[];
-    };
+      if (!Array.isArray(evaluations) || evaluations.length === 0) {
+        res.status(400).json({ error: 'Cần ít nhất 1 bài nộp đã chấm điểm để tổng hợp báo cáo Giai đoạn 07.' });
+        return;
+      }
 
-    if (!Array.isArray(evaluations) || evaluations.length === 0) {
-      res.status(400).json({ error: 'Cần ít nhất 1 bài nộp đã chấm điểm để tổng hợp báo cáo Giai đoạn 07.' });
-      return;
-    }
+      const runTask = async () => {
+        const ai = getGeminiClient();
 
-    const runTask = async () => {
-      const ai = getGeminiClient();
+        const condensedHistory = evaluations.map((ev) => ({
+          stageId: ev.stageId,
+          scores: ev.scores,
+          learnerText: ev.learnerText,
+          errors: ev.errors,
+        }));
 
-      const condensedHistory = evaluations.map((ev) => ({
-        stageId: ev.stageId,
-        scores: ev.scores,
-        learnerText: ev.learnerText,
-        errors: ev.errors,
-      }));
-
-      const response = await generateContentWithFallback(ai, {
-        contents: `Learner: ${learnerName} (Target Band ${targetBand})
+        const response = await generateContentWithFallback(ai, {
+          contents: `Learner: ${learnerName} (Target Band ${targetBand})
 Topic: ${topicTitleVi} (${promptEn})
 Submissions across stages 01-06:
 ${JSON.stringify(condensedHistory, null, 2)}`,
-        config: {
-          systemInstruction: `You are an IELTS Writing Task 2 Senior Examiner synthesizing Stage 07 Diagnostic Report in Vietnamese (with English sentence quotes and Band 7.5+ English rewrites).
+          config: {
+            systemInstruction: `You are an IELTS Writing Task 2 Senior Examiner synthesizing Stage 07 Diagnostic Report in Vietnamese (with English sentence quotes and Band 7.5+ English rewrites).
 Produce:
 1. overallSummaryVi: holistic review of the learner's progression from Stage 01 to Stage 06.
 2. strengthsVi: 3 concrete strengths observed.
 3. nextPrioritiesVi: 3 focused priorities to reach or exceed Target Band.
 4. table1Errors (Bảng 1 — Nhóm lỗi & Trích dẫn câu sai): 5 to 8 rows extracting real error patterns across TR, CC, LR, GRA, Logic A→B→C directly quoting from the learner's submissions.
 5. table2Upgrades (Bảng 2 — Câu sửa chuẩn Band 7.5+ & Nguyên tắc cải thiện): corresponding 5 to 8 rows pairing each original sentence with an elevated Band 7.5+ version and a clear Vietnamese takeaway rule.`,
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: Type.OBJECT,
-            properties: {
-              overallSummaryVi: { type: Type.STRING },
-              strengthsVi: { type: Type.ARRAY, items: { type: Type.STRING } },
-              nextPrioritiesVi: { type: Type.ARRAY, items: { type: Type.STRING } },
-              table1Errors: {
-                type: Type.ARRAY,
-                items: {
-                  type: Type.OBJECT,
-                  properties: {
-                    stt: { type: Type.INTEGER },
-                    stageLabel: { type: Type.STRING },
-                    errorCategory: { type: Type.STRING },
-                    studentQuote: { type: Type.STRING },
-                    rootCauseVi: { type: Type.STRING },
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: Type.OBJECT,
+              properties: {
+                overallSummaryVi: { type: Type.STRING },
+                strengthsVi: { type: Type.ARRAY, items: { type: Type.STRING } },
+                nextPrioritiesVi: { type: Type.ARRAY, items: { type: Type.STRING } },
+                table1Errors: {
+                  type: Type.ARRAY,
+                  items: {
+                    type: Type.OBJECT,
+                    properties: {
+                      stt: { type: Type.INTEGER },
+                      stageLabel: { type: Type.STRING },
+                      errorCategory: { type: Type.STRING },
+                      studentQuote: { type: Type.STRING },
+                      rootCauseVi: { type: Type.STRING },
+                    },
+                    required: ['stt', 'stageLabel', 'errorCategory', 'studentQuote', 'rootCauseVi'],
                   },
-                  required: ['stt', 'stageLabel', 'errorCategory', 'studentQuote', 'rootCauseVi'],
+                },
+                table2Upgrades: {
+                  type: Type.ARRAY,
+                  items: {
+                    type: Type.OBJECT,
+                    properties: {
+                      stt: { type: Type.INTEGER },
+                      originalSentence: { type: Type.STRING },
+                      band75Sentence: { type: Type.STRING },
+                      improvementPrincipleVi: { type: Type.STRING },
+                    },
+                    required: ['stt', 'originalSentence', 'band75Sentence', 'improvementPrincipleVi'],
+                  },
                 },
               },
-              table2Upgrades: {
-                type: Type.ARRAY,
-                items: {
-                  type: Type.OBJECT,
-                  properties: {
-                    stt: { type: Type.INTEGER },
-                    originalSentence: { type: Type.STRING },
-                    band75Sentence: { type: Type.STRING },
-                    improvementPrincipleVi: { type: Type.STRING },
-                  },
-                  required: ['stt', 'originalSentence', 'band75Sentence', 'improvementPrincipleVi'],
-                },
-              },
+              required: [
+                'overallSummaryVi',
+                'strengthsVi',
+                'nextPrioritiesVi',
+                'table1Errors',
+                'table2Upgrades',
+              ],
             },
-            required: [
-              'overallSummaryVi',
-              'strengthsVi',
-              'nextPrioritiesVi',
-              'table1Errors',
-              'table2Upgrades',
-            ],
           },
-        },
-      });
+        });
 
-      const parsed = parseGeminiJson<Record<string, unknown>>(response.text);
-      return {
-        report: {
-          generatedAt: new Date().toISOString(),
-          ...parsed,
-        },
-      };
-    };
-
-    if (!IS_VERCEL && (req.query.async === '1' || req.headers['x-async-job'] === '1')) {
-      const jobId = createAsyncAiJob(runTask);
-      res.status(202).json({ jobId });
-      return;
-    }
-
-    res.json(await runTask());
-  } catch (error) {
-    const msg = error instanceof Error ? error.message : 'Lỗi khi tổng hợp báo cáo Giai đoạn 07.';
-    console.error('[AI Report Error]', error);
-    res.status(500).json({ error: msg });
-  }
-});
-
-// Gemini AI: Check Stage 08 Random Idea Translation
-app.post('/api/ai/check-idea-translation', async (req, res) => {
-  try {
-    const { promptEn, vietnameseIdea, learnerTranslationEn, targetVocabTerms, targetBand } =
-      req.body as {
-        promptEn?: string;
-        vietnameseIdea?: string;
-        learnerTranslationEn?: string;
-        targetVocabTerms?: string[];
-        targetBand?: number;
+        const parsed = parseGeminiJson<Record<string, unknown>>(response.text);
+        return {
+          report: {
+            generatedAt: new Date().toISOString(),
+            ...parsed,
+          },
+        };
       };
 
-    const cleanInput = typeof learnerTranslationEn === 'string' ? learnerTranslationEn.trim() : '';
-    if (!vietnameseIdea || cleanInput.split(/\s+/).filter(Boolean).length < 6) {
-      res.status(400).json({
-        error: 'Vui lòng nhập bản dịch tiếng Anh đầy đủ (tối thiểu 6 từ) cho ý tưởng này.',
-      });
-      return;
+      if (!IS_VERCEL && (req.query.async === '1' || req.headers['x-async-job'] === '1')) {
+        const jobId = createAsyncAiJob(runTask);
+        res.status(202).json({ jobId });
+        return;
+      }
+
+      res.json(await runTask());
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : 'Lỗi khi tổng hợp báo cáo Giai đoạn 07.';
+      console.error('[AI Report Error]', error);
+      res.status(500).json({ error: msg });
     }
+  });
 
-    const runTask = async () => {
-      const ai = getGeminiClient();
-      const normalizedTarget = normalizeIeltsBand(Number(targetBand) || 7.0);
-      const tierProfile = getBandTierProfile(normalizedTarget);
+  // Gemini AI: Check Stage 08 Random Idea Translation
+  app.post('/api/ai/check-idea-translation', async (req, res) => {
+    try {
+      const { promptEn, vietnameseIdea, learnerTranslationEn, targetVocabTerms, targetBand } =
+        req.body as {
+          promptEn?: string;
+          vietnameseIdea?: string;
+          learnerTranslationEn?: string;
+          targetVocabTerms?: string[];
+          targetBand?: number;
+        };
 
-      const response = await generateContentWithFallback(ai, {
-        contents: `Topic Prompt: "${promptEn || ''}"
+      const cleanInput = typeof learnerTranslationEn === 'string' ? learnerTranslationEn.trim() : '';
+      if (!vietnameseIdea || cleanInput.split(/\s+/).filter(Boolean).length < 6) {
+        res.status(400).json({
+          error: 'Vui lòng nhập bản dịch tiếng Anh đầy đủ (tối thiểu 6 từ) cho ý tưởng này.',
+        });
+        return;
+      }
+
+      const runTask = async () => {
+        const ai = getGeminiClient();
+        const normalizedTarget = normalizeIeltsBand(Number(targetBand) || 7.0);
+        const tierProfile = getBandTierProfile(normalizedTarget);
+
+        const response = await generateContentWithFallback(ai, {
+          contents: `Topic Prompt: "${promptEn || ''}"
 Target Band: ${normalizedTarget.toFixed(1)} (${tierProfile.titleVi})
 Recommended Vocab Pool: ${(targetVocabTerms || []).slice(0, 15).join(', ')}
 Vietnamese PEEL Idea to translate:
@@ -2762,310 +2858,322 @@ Vietnamese PEEL Idea to translate:
 
 Learner's English Translation:
 "${cleanInput}"`,
-        config: {
-          systemInstruction: `You are an IELTS Writing Task 2 Examiner grading a focused Vietnamese-to-English idea translation in Stage 08 Mastery Review.
+          config: {
+            systemInstruction: `You are an IELTS Writing Task 2 Examiner grading a focused Vietnamese-to-English idea translation in Stage 08 Mastery Review.
 Score accuracy of meaning, academic lexical choice for Band ${normalizedTarget.toFixed(1)}, and grammatical control on a percentage scale 0-100.
 - Award >= 85 if the meaning is faithfully conveyed in clear, natural academic English appropriate for Band ${normalizedTarget.toFixed(1)} with at most minor slips.
 - Award 60-84 if understandable but overly informal, missing key causal links, or containing noticeable grammar/collocation errors.
 - Award < 60 if untranslated Vietnamese remains, meaning is distorted, or grammar breaks down.
 Return concise Vietnamese feedback and one model Band ${normalizedTarget.toFixed(1)}+ English sentence.`,
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: Type.OBJECT,
-            properties: {
-              scorePercent: { type: Type.NUMBER },
-              passed: { type: Type.BOOLEAN },
-              feedbackVi: { type: Type.STRING },
-              modelAnswerEn: { type: Type.STRING },
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: Type.OBJECT,
+              properties: {
+                scorePercent: { type: Type.NUMBER },
+                passed: { type: Type.BOOLEAN },
+                feedbackVi: { type: Type.STRING },
+                modelAnswerEn: { type: Type.STRING },
+              },
+              required: ['scorePercent', 'passed', 'feedbackVi', 'modelAnswerEn'],
             },
-            required: ['scorePercent', 'passed', 'feedbackVi', 'modelAnswerEn'],
           },
-        },
-      });
+        });
 
-      const parsed = parseGeminiJson<{
-        scorePercent: number;
-        passed: boolean;
-        feedbackVi: string;
-        modelAnswerEn: string;
-      }>(response.text);
-      const clampedScore = Math.max(0, Math.min(100, Math.round(parsed.scorePercent || 0)));
+        const parsed = parseGeminiJson<{
+          scorePercent: number;
+          passed: boolean;
+          feedbackVi: string;
+          modelAnswerEn: string;
+        }>(response.text);
+        const clampedScore = Math.max(0, Math.min(100, Math.round(parsed.scorePercent || 0)));
 
-      return {
-        result: {
-          scorePercent: clampedScore,
-          passed: clampedScore >= 80,
-          feedbackVi: parsed.feedbackVi,
-          modelAnswerEn: parsed.modelAnswerEn,
-        },
+        return {
+          result: {
+            scorePercent: clampedScore,
+            passed: clampedScore >= 80,
+            feedbackVi: parsed.feedbackVi,
+            modelAnswerEn: parsed.modelAnswerEn,
+          },
+        };
       };
-    };
 
-    if (!IS_VERCEL && (req.query.async === '1' || req.headers['x-async-job'] === '1')) {
-      const jobId = createAsyncAiJob(runTask);
-      res.status(202).json({ jobId });
-      return;
+      if (!IS_VERCEL && (req.query.async === '1' || req.headers['x-async-job'] === '1')) {
+        const jobId = createAsyncAiJob(runTask);
+        res.status(202).json({ jobId });
+        return;
+      }
+
+      res.json(await runTask());
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : 'Lỗi khi chấm câu dịch ý tưởng.';
+      console.error('[AI Check Idea Translation Error]', error);
+      res.status(500).json({ error: msg });
     }
+  });
 
-    res.json(await runTask());
-  } catch (error) {
-    const msg = error instanceof Error ? error.message : 'Lỗi khi chấm câu dịch ý tưởng.';
-    console.error('[AI Check Idea Translation Error]', error);
-    res.status(500).json({ error: msg });
-  }
-});
+  // Gemini AI: Generate a Custom Topic Pack (Owner or Learner can add any IELTS Task 2 prompt)
+  app.post('/api/ai/generate-topic', async (req, res) => {
+    try {
+      const { promptEn, targetBand } = req.body as { promptEn?: string; targetBand?: number };
+      if (!promptEn || promptEn.trim().length < 20) {
+        res.status(400).json({ error: 'Vui lòng nhập đề bài IELTS Writing Task 2 đầy đủ bằng tiếng Anh.' });
+        return;
+      }
 
-// Gemini AI: Generate a Custom Topic Pack
-app.post('/api/ai/generate-topic', async (req, res) => {
-  try {
-    const { promptEn, targetBand } = req.body as { promptEn?: string; targetBand?: number };
-    if (!promptEn || promptEn.trim().length < 20) {
-      res.status(400).json({ error: 'Vui lòng nhập đề bài IELTS Writing Task 2 đầy đủ bằng tiếng Anh.' });
-      return;
-    }
-
-    const runTask = async () => {
-      const normalizedBand = normalizeIeltsBand(Number(targetBand) || 7.5);
-      const tierProfile = getBandTierProfile(normalizedBand);
-      const ai = getGeminiClient();
-      const response = await generateContentWithFallback(ai, {
-        contents: `Generate a complete bilingual PEEL + Logical Thinking (A → B → C) training module calibrated up to Band 9.0 (learner starting target: Band ${normalizedBand.toFixed(1)}) for this IELTS Writing Task 2 prompt:
+      const runTask = async () => {
+        const normalizedBand = normalizeIeltsBand(Number(targetBand) || 7.5);
+        const tierProfile = getBandTierProfile(normalizedBand);
+        const ai = getGeminiClient();
+        const response = await generateContentWithFallback(ai, {
+          contents: `Generate a complete bilingual PEEL + Logical Thinking (A → B → C) training module calibrated up to Band 9.0 (learner starting target: Band ${normalizedBand.toFixed(1)}) for this IELTS Writing Task 2 prompt:
 "${promptEn.trim()}"`,
-        config: {
-          systemInstruction: `You are an IELTS Writing curriculum architect creating a structured training module for Vietnamese learners using the PEEL + Logical Thinking (A → B → C) method.
+          config: {
+            systemInstruction: `You are an IELTS Writing curriculum architect creating a structured training module for Vietnamese learners using the PEEL + Logical Thinking (A → B → C) method.
 Include:
 - Bilingual prompt breakdown, 4 keywords, 3 common pitfalls in Vietnamese.
 - Background knowledge in Vietnamese (title, summary, 3 keyFacts).
 - EXACTLY 30 tiered high-value items in vocabList (collocations, phrasal verbs, prepositional phrases, academic patterns) with accurate IPA, pos ('n' | 'v' | 'adj' | 'phr' | 'phrasal v' | 'prep phr' | 'pattern'), meaningVi, exampleEn, exampleVi:
-  - Items 1–20: Core B2/C1 vocabulary for Band 6.0–6.5.
-  - Items 21–25: Advanced C1 collocations & prepositional phrases for Band 7.0–7.5.
-  - Items 26–30: Sophisticated C2 nominalizations, hedging & idiomatic academic phrases for Band 8.0–9.0.
+  * Items 1–20: Core B2/C1 vocabulary for Band 6.0–6.5.
+  * Items 21–25: Advanced C1 collocations & prepositional phrases for Band 7.0–7.5.
+  * Items 26–30: Sophisticated C2 nominalizations, hedging & idiomatic academic phrases for Band 8.0–9.0.
 - 2 distinct approaches (each with Vietnamese PEEL outline including explicit causeA, mechanismB, outcomeC, default templateFrames calibrated for ${tierProfile.tierKey}, bandTemplates with frames for '6.0-6.5', '7.0-7.5', and '8.0-9.0', and Vietnamese translationScaffolds for stages 01, 02, 03, 04, 05).
 - A fresh related independentPromptEn & independentPromptVi for Stage 06.`,
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: Type.OBJECT,
-            properties: {
-              categoryVi: { type: Type.STRING },
-              questionTypeVi: { type: Type.STRING },
-              titleVi: { type: Type.STRING },
-              promptVi: { type: Type.STRING },
-              keywords: { type: Type.ARRAY, items: { type: Type.STRING } },
-              pitfallsVi: { type: Type.ARRAY, items: { type: Type.STRING } },
-              backgroundKnowledgeVi: {
-                type: Type.OBJECT,
-                properties: {
-                  title: { type: Type.STRING },
-                  summary: { type: Type.STRING },
-                  keyFacts: { type: Type.ARRAY, items: { type: Type.STRING } },
-                },
-                required: ['title', 'summary', 'keyFacts'],
-              },
-              vocabList: {
-                type: Type.ARRAY,
-                items: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: Type.OBJECT,
+              properties: {
+                categoryVi: { type: Type.STRING },
+                questionTypeVi: { type: Type.STRING },
+                titleVi: { type: Type.STRING },
+                promptVi: { type: Type.STRING },
+                keywords: { type: Type.ARRAY, items: { type: Type.STRING } },
+                pitfallsVi: { type: Type.ARRAY, items: { type: Type.STRING } },
+                backgroundKnowledgeVi: {
                   type: Type.OBJECT,
                   properties: {
-                    term: { type: Type.STRING },
-                    ipa: { type: Type.STRING },
-                    pos: { type: Type.STRING },
-                    meaningVi: { type: Type.STRING },
-                    exampleEn: { type: Type.STRING },
-                    exampleVi: { type: Type.STRING },
+                    title: { type: Type.STRING },
+                    summary: { type: Type.STRING },
+                    keyFacts: { type: Type.ARRAY, items: { type: Type.STRING } },
                   },
-                  required: ['term', 'ipa', 'pos', 'meaningVi', 'exampleEn', 'exampleVi'],
+                  required: ['title', 'summary', 'keyFacts'],
                 },
-              },
-              approaches: {
-                type: Type.ARRAY,
-                items: {
-                  type: Type.OBJECT,
-                  properties: {
-                    titleVi: { type: Type.STRING },
-                    stanceEn: { type: Type.STRING },
-                    stanceVi: { type: Type.STRING },
-                    introVi: { type: Type.STRING },
-                    body1: {
-                      type: Type.OBJECT,
-                      properties: {
-                        pointVi: { type: Type.STRING },
-                        explainChain: {
-                          type: Type.OBJECT,
-                          properties: {
-                            causeA: { type: Type.STRING },
-                            mechanismB: { type: Type.STRING },
-                            outcomeC: { type: Type.STRING },
-                          },
-                          required: ['causeA', 'mechanismB', 'outcomeC'],
-                        },
-                        exampleVi: { type: Type.STRING },
-                        linkVi: { type: Type.STRING },
-                      },
-                      required: ['pointVi', 'explainChain', 'exampleVi', 'linkVi'],
+                vocabList: {
+                  type: Type.ARRAY,
+                  items: {
+                    type: Type.OBJECT,
+                    properties: {
+                      term: { type: Type.STRING },
+                      ipa: { type: Type.STRING },
+                      pos: { type: Type.STRING },
+                      meaningVi: { type: Type.STRING },
+                      exampleEn: { type: Type.STRING },
+                      exampleVi: { type: Type.STRING },
                     },
-                    body2: {
-                      type: Type.OBJECT,
-                      properties: {
-                        pointVi: { type: Type.STRING },
-                        explainChain: {
-                          type: Type.OBJECT,
-                          properties: {
-                            causeA: { type: Type.STRING },
-                            mechanismB: { type: Type.STRING },
-                            outcomeC: { type: Type.STRING },
-                          },
-                          required: ['causeA', 'mechanismB', 'outcomeC'],
-                        },
-                        exampleVi: { type: Type.STRING },
-                        linkVi: { type: Type.STRING },
-                      },
-                      required: ['pointVi', 'explainChain', 'exampleVi', 'linkVi'],
-                    },
-                    conclusionVi: { type: Type.STRING },
-                    templateFrames: {
-                      type: Type.OBJECT,
-                      properties: {
-                        intro: { type: Type.STRING },
-                        body1: { type: Type.STRING },
-                        body2: { type: Type.STRING },
-                        conclusion: { type: Type.STRING },
-                      },
-                      required: ['intro', 'body1', 'body2', 'conclusion'],
-                    },
-                    bandTemplates: {
-                      type: Type.OBJECT,
-                      properties: {
-                        '6.0-6.5': {
-                          type: Type.OBJECT,
-                          properties: {
-                            intro: { type: Type.STRING },
-                            body1: { type: Type.STRING },
-                            body2: { type: Type.STRING },
-                            conclusion: { type: Type.STRING },
-                          },
-                          required: ['intro', 'body1', 'body2', 'conclusion'],
-                        },
-                        '7.0-7.5': {
-                          type: Type.OBJECT,
-                          properties: {
-                            intro: { type: Type.STRING },
-                            body1: { type: Type.STRING },
-                            body2: { type: Type.STRING },
-                            conclusion: { type: Type.STRING },
-                          },
-                          required: ['intro', 'body1', 'body2', 'conclusion'],
-                        },
-                        '8.0-9.0': {
-                          type: Type.OBJECT,
-                          properties: {
-                            intro: { type: Type.STRING },
-                            body1: { type: Type.STRING },
-                            body2: { type: Type.STRING },
-                            conclusion: { type: Type.STRING },
-                          },
-                          required: ['intro', 'body1', 'body2', 'conclusion'],
-                        },
-                      },
-                      required: ['6.0-6.5', '7.0-7.5', '8.0-9.0'],
-                    },
-                    translationScaffolds: {
-                      type: Type.OBJECT,
-                      properties: {
-                        '01': { type: Type.STRING },
-                        '02': { type: Type.STRING },
-                        '03': { type: Type.STRING },
-                        '04': { type: Type.STRING },
-                        '05': { type: Type.STRING },
-                      },
-                      required: ['01', '02', '03', '04', '05'],
-                    },
+                    required: ['term', 'ipa', 'pos', 'meaningVi', 'exampleEn', 'exampleVi'],
                   },
-                  required: [
-                    'titleVi',
-                    'stanceEn',
-                    'stanceVi',
-                    'introVi',
-                    'body1',
-                    'body2',
-                    'conclusionVi',
-                    'templateFrames',
-                    'bandTemplates',
-                    'translationScaffolds',
-                  ],
                 },
+                approaches: {
+                  type: Type.ARRAY,
+                  items: {
+                    type: Type.OBJECT,
+                    properties: {
+                      titleVi: { type: Type.STRING },
+                      stanceEn: { type: Type.STRING },
+                      stanceVi: { type: Type.STRING },
+                      introVi: { type: Type.STRING },
+                      body1: {
+                        type: Type.OBJECT,
+                        properties: {
+                          pointVi: { type: Type.STRING },
+                          explainChain: {
+                            type: Type.OBJECT,
+                            properties: {
+                              causeA: { type: Type.STRING },
+                              mechanismB: { type: Type.STRING },
+                              outcomeC: { type: Type.STRING },
+                            },
+                            required: ['causeA', 'mechanismB', 'outcomeC'],
+                          },
+                          exampleVi: { type: Type.STRING },
+                          linkVi: { type: Type.STRING },
+                        },
+                        required: ['pointVi', 'explainChain', 'exampleVi', 'linkVi'],
+                      },
+                      body2: {
+                        type: Type.OBJECT,
+                        properties: {
+                          pointVi: { type: Type.STRING },
+                          explainChain: {
+                            type: Type.OBJECT,
+                            properties: {
+                              causeA: { type: Type.STRING },
+                              mechanismB: { type: Type.STRING },
+                              outcomeC: { type: Type.STRING },
+                            },
+                            required: ['causeA', 'mechanismB', 'outcomeC'],
+                          },
+                          exampleVi: { type: Type.STRING },
+                          linkVi: { type: Type.STRING },
+                        },
+                        required: ['pointVi', 'explainChain', 'exampleVi', 'linkVi'],
+                      },
+                      conclusionVi: { type: Type.STRING },
+                      templateFrames: {
+                        type: Type.OBJECT,
+                        properties: {
+                          intro: { type: Type.STRING },
+                          body1: { type: Type.STRING },
+                          body2: { type: Type.STRING },
+                          conclusion: { type: Type.STRING },
+                        },
+                        required: ['intro', 'body1', 'body2', 'conclusion'],
+                      },
+                      bandTemplates: {
+                        type: Type.OBJECT,
+                        properties: {
+                          '6.0-6.5': {
+                            type: Type.OBJECT,
+                            properties: {
+                              intro: { type: Type.STRING },
+                              body1: { type: Type.STRING },
+                              body2: { type: Type.STRING },
+                              conclusion: { type: Type.STRING },
+                            },
+                            required: ['intro', 'body1', 'body2', 'conclusion'],
+                          },
+                          '7.0-7.5': {
+                            type: Type.OBJECT,
+                            properties: {
+                              intro: { type: Type.STRING },
+                              body1: { type: Type.STRING },
+                              body2: { type: Type.STRING },
+                              conclusion: { type: Type.STRING },
+                            },
+                            required: ['intro', 'body1', 'body2', 'conclusion'],
+                          },
+                          '8.0-9.0': {
+                            type: Type.OBJECT,
+                            properties: {
+                              intro: { type: Type.STRING },
+                              body1: { type: Type.STRING },
+                              body2: { type: Type.STRING },
+                              conclusion: { type: Type.STRING },
+                            },
+                            required: ['intro', 'body1', 'body2', 'conclusion'],
+                          },
+                        },
+                        required: ['6.0-6.5', '7.0-7.5', '8.0-9.0'],
+                      },
+                      translationScaffolds: {
+                        type: Type.OBJECT,
+                        properties: {
+                          '01': { type: Type.STRING },
+                          '02': { type: Type.STRING },
+                          '03': { type: Type.STRING },
+                          '04': { type: Type.STRING },
+                          '05': { type: Type.STRING },
+                        },
+                        required: ['01', '02', '03', '04', '05'],
+                      },
+                    },
+                    required: [
+                      'titleVi',
+                      'stanceEn',
+                      'stanceVi',
+                      'introVi',
+                      'body1',
+                      'body2',
+                      'conclusionVi',
+                      'templateFrames',
+                      'bandTemplates',
+                      'translationScaffolds',
+                    ],
+                  },
+                },
+                independentPromptEn: { type: Type.STRING },
+                independentPromptVi: { type: Type.STRING },
               },
-              independentPromptEn: { type: Type.STRING },
-              independentPromptVi: { type: Type.STRING },
+              required: [
+                'categoryVi',
+                'questionTypeVi',
+                'titleVi',
+                'promptVi',
+                'keywords',
+                'pitfallsVi',
+                'backgroundKnowledgeVi',
+                'vocabList',
+                'approaches',
+                'independentPromptEn',
+                'independentPromptVi',
+              ],
             },
-            required: [
-              'categoryVi',
-              'questionTypeVi',
-              'titleVi',
-              'promptVi',
-              'keywords',
-              'pitfallsVi',
-              'backgroundKnowledgeVi',
-              'vocabList',
-              'approaches',
-              'independentPromptEn',
-              'independentPromptVi',
-            ],
           },
-        },
-      });
+        });
 
-      const generated = parseGeminiJson<Omit<IELTSTopic, 'id' | 'promptEn' | 'isCustom'>>(response.text);
-      const topicId = `topic-custom-${crypto.randomUUID().slice(0, 6)}`;
-      const fullTopic: IELTSTopic = {
-        id: topicId,
-        promptEn: promptEn.trim(),
-        isCustom: true,
-        ...generated,
-        vocabList: (generated.vocabList || []).map((v, idx) => ({
-          ...v,
-          id: `${topicId}-v${idx + 1}`,
-          stt: idx + 1,
-        })),
-        approaches: (generated.approaches || []).map((a, idx) => ({
-          ...a,
-          id: `${topicId}-app-${idx + 1}`,
-        })),
+        const generated = parseGeminiJson<Omit<IELTSTopic, 'id' | 'promptEn' | 'isCustom'>>(response.text);
+        const topicId = `topic-custom-${crypto.randomUUID().slice(0, 6)}`;
+        const fullTopic: IELTSTopic = {
+          id: topicId,
+          promptEn: promptEn.trim(),
+          isCustom: true,
+          ...generated,
+          vocabList: (generated.vocabList || []).map((v, idx) => ({
+            ...v,
+            id: `${topicId}-v${idx + 1}`,
+            stt: idx + 1,
+          })),
+          approaches: (generated.approaches || []).map((a, idx) => ({
+            ...a,
+            id: `${topicId}-app-${idx + 1}`,
+          })),
+        };
+
+        const db = ensureDatabase();
+        db.customTopics.push(fullTopic);
+        saveDatabase(db);
+        return { topic: fullTopic };
       };
 
-      const db = ensureDatabase();
-      db.customTopics.push(fullTopic);
-      saveDatabase(db);
-      return { topic: fullTopic };
-    };
+      if (!IS_VERCEL && (req.query.async === '1' || req.headers['x-async-job'] === '1')) {
+        const jobId = createAsyncAiJob(runTask);
+        res.status(202).json({ jobId });
+        return;
+      }
 
-    if (!IS_VERCEL && (req.query.async === '1' || req.headers['x-async-job'] === '1')) {
-      const jobId = createAsyncAiJob(runTask);
-      res.status(202).json({ jobId });
-      return;
+      res.json(await runTask());
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : 'Lỗi khi tạo đề bài mới bằng Gemini AI.';
+      console.error('[AI Topic Error]', error);
+      res.status(500).json({ error: msg });
     }
+  });
 
-    res.json(await runTask());
-  } catch (error) {
-    const msg = error instanceof Error ? error.message : 'Lỗi khi tạo đề bài mới bằng Gemini AI.';
-    console.error('[AI Topic Error]', error);
-    res.status(500).json({ error: msg });
-  }
-});
+  // Ensure unknown /api/* routes and /api errors always return JSON (never HTML/plain text)
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'API endpoint không tồn tại hoặc chưa được cấu hình.' });
+  });
 
-// Ensure unknown /api/* routes and /api errors always return JSON
-app.use('/api', (_req, res) => {
-  res.status(404).json({ error: 'API endpoint không tồn tại hoặc chưa được cấu hình.' });
-});
+  app.use('/api', (err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    const status =
+      typeof err === 'object' && err !== null && 'status' in err && typeof (err as { status?: number }).status === 'number'
+        ? (err as { status: number }).status
+        : 500;
+    const msg = err instanceof Error ? err.message : 'Lỗi máy chủ API không xác định.';
+    console.error('[API Error Middleware]', err);
+    if (!res.headersSent) {
+      res.status(status).json({ error: msg });
+    }
+  });
 
-app.use('/api', (err: unknown, _req: Request, res: Response, _next: NextFunction) => {
-  const msg = err instanceof Error ? err.message : 'Lỗi máy chủ API không xác định.';
-  console.error('[API Error Middleware]', err);
-  if (!res.headersSent) {
-    res.status(500).json({ error: msg });
-  }
-});
+  return app;
+}
 
-async function startServer() {
+const app = createApp();
+export { app };
+export default app;
+
+async function startLocalServer() {
+  // Vite Dev Middleware or Static Production Build (disabled on Vercel Serverless)
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
@@ -3081,23 +3189,19 @@ async function startServer() {
       if (fs.existsSync(indexHtml)) {
         res.sendFile(indexHtml);
       } else {
-        res.status(404).send('Production build not found. Run npm run build first.');
+        res.status(404).json({ error: 'Production build not found. Run npm run build first.' });
       }
     });
   }
 
-  if (!IS_VERCEL) {
-    app.listen(PORT, '0.0.0.0', () => {
-      console.log(`IELTS Writing Task 2 Guided Studio listening on http://0.0.0.0:${PORT}`);
-    });
-  }
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`IELTS Writing Task 2 Guided Studio listening on http://0.0.0.0:${PORT}`);
+  });
 }
 
 if (!IS_VERCEL) {
-  startServer().catch((err) => {
+  startLocalServer().catch((err) => {
     console.error('Failed to start server:', err);
     process.exit(1);
   });
 }
-
-export default app;
