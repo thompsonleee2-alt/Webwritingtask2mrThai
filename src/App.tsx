@@ -26,7 +26,7 @@ import {
   syncFirestoreLearner,
   upsertFirestoreLearnerOnLogin,
 } from './utils/firestoreSync';
-import { isApiUnavailableError, parseJsonResponse } from './utils/safeFetch';
+import { isApiUnavailableError, parseJsonResponse, runAiJob } from './utils/safeFetch';
 import {
   checkLearnerAccessRemote,
   getBasicProgressSignature,
@@ -669,13 +669,12 @@ export default function App() {
   };
 
   const handleGenerateCustomTopic = async (promptEn: string) => {
-    const res = await fetch('/api/ai/generate-topic', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ promptEn, targetBand: learner?.targetBand ?? 7.5 }),
-    });
-    const data = await parseJsonResponse<{ topic?: IELTSTopic; error?: string }>(res);
-    if (!res.ok || !data.topic) {
+    const data = await runAiJob<{ topic?: IELTSTopic; error?: string }>(
+      '/api/ai/generate-topic',
+      { promptEn, targetBand: learner?.targetBand ?? 7.5 },
+      'Không thể tạo đề bài mới.'
+    );
+    if (!data.topic) {
       throw new Error(data.error || 'Không thể tạo đề bài mới.');
     }
     const created = data.topic;

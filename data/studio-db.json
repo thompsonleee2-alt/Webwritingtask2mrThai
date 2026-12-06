@@ -4866,6 +4866,41 @@
           "evaluationHistory": []
         }
       }
+    },
+    {
+      "id": "learner-65cee8ac",
+      "fullName": "tester03",
+      "email": "tester03@gmail.com",
+      "dob": "1999-01-01",
+      "currentBand": 5.5,
+      "targetBand": 6.5,
+      "isDemo": false,
+      "accessStatus": "active",
+      "expiresAt": "2027-01-06T10:04:36.135Z",
+      "grantedMonths": 1,
+      "accessUpdatedAt": "2026-12-06T10:15:45.667Z",
+      "createdAt": "2026-12-06T10:15:45.667Z",
+      "lastActiveAt": "2026-12-06T10:16:06.993Z",
+      "activeTopicId": "t2-pos-neg",
+      "topicProgress": {
+        "t2-pos-neg": {
+          "topicId": "t2-pos-neg",
+          "selectedApproachId": "t2pn-negative",
+          "stage00ACompleted": true,
+          "stage00B": {
+            "copiedToNotebook": true,
+            "flashcardStatus": {},
+            "flashcardsCompleted": true,
+            "quizPassed100": false,
+            "unmasteredIds": [],
+            "quizAttempts": 0
+          },
+          "unlockedStage": "00B",
+          "drafts": {},
+          "evaluations": {},
+          "evaluationHistory": []
+        }
+      }
     }
   ],
   "deletedLearners": [],

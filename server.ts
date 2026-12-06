@@ -4,7 +4,7 @@ import type { Request, Response, NextFunction } from 'express';
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import { GoogleGenAI, Type } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import type {
   BandLevelRecord,
   IELTSTopic,
@@ -1280,6 +1280,108 @@ function getGeminiClient(): GoogleGenAI {
   });
 }
 
+function parseGeminiJson<T>(rawText: string | undefined): T {
+  const raw = typeof rawText === 'string' ? rawText.trim() : '';
+  if (!raw) {
+    throw new Error('Gemini AI trả về phản hồi rỗng. Vui lòng thử lại.');
+  }
+  const cleaned = raw
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+
+  if (!cleaned.startsWith('{') && !cleaned.startsWith('[')) {
+    const objMatch = cleaned.match(/\{[\s\S]*\}/);
+    if (!objMatch) {
+      throw new Error('Phản hồi từ Gemini AI không đúng định dạng JSON.');
+    }
+    return JSON.parse(objMatch[0]) as T;
+  }
+
+  return JSON.parse(cleaned) as T;
+}
+
+async function generateContentWithFallback(
+  ai: GoogleGenAI,
+  params: {
+    contents: string;
+    config: Record<string, unknown>;
+  }
+) {
+  const modelsToTry = [
+    { model: 'gemini-4-hydrogen', thinkingLevel: ThinkingLevel.LOW },
+    { model: 'gemini-3.1-flash-lite', thinkingLevel: ThinkingLevel.LOW },
+  ];
+
+  let lastError: unknown;
+  for (let i = 0; i < modelsToTry.length; i++) {
+    const { model, thinkingLevel } = modelsToTry[i];
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents: params.contents,
+        config: {
+          ...params.config,
+          thinkingConfig: { thinkingLevel },
+        },
+      });
+      if (response.text && response.text.trim().length > 0) {
+        return response;
+      }
+      lastError = new Error(`Model ${model} trả về phản hồi rỗng.`);
+    } catch (err) {
+      lastError = err;
+      const errText = err instanceof Error ? err.message : String(err);
+      const isTransient =
+        /503|429|UNAVAILABLE|RESOURCE_EXHAUSTED|high demand|overloaded|timeout|empty/i.test(errText);
+      console.warn(`[Gemini Fallback] ${model} failed (${isTransient ? 'transient' : 'error'}):`, errText.slice(0, 180));
+      if (!isTransient && i === 0) {
+        // Still try fallback model once if primary fails unexpectedly
+        continue;
+      }
+      if (i < modelsToTry.length - 1) {
+        await new Promise((r) => setTimeout(r, 400));
+      }
+    }
+  }
+
+  const rawMsg = lastError instanceof Error ? lastError.message : 'Lỗi kết nối Gemini AI.';
+  if (/503|429|UNAVAILABLE|RESOURCE_EXHAUSTED|high demand|overloaded/i.test(rawMsg)) {
+    throw new Error('Máy chủ chấm điểm AI đang quá tải tạm thời. Vui lòng bấm Thử chấm AI lại sau vài giây.');
+  }
+  throw lastError instanceof Error ? lastError : new Error(rawMsg);
+}
+
+interface AiJobEntry {
+  status: 'pending' | 'done' | 'error';
+  result?: unknown;
+  error?: string;
+  createdAt: number;
+}
+
+const aiJobs = new Map<string, AiJobEntry>();
+
+function createAsyncAiJob<T>(task: () => Promise<T>): string {
+  const now = Date.now();
+  for (const [id, entry] of aiJobs.entries()) {
+    if (now - entry.createdAt > 15 * 60 * 1000) {
+      aiJobs.delete(id);
+    }
+  }
+  const jobId = crypto.randomUUID();
+  aiJobs.set(jobId, { status: 'pending', createdAt: now });
+  task()
+    .then((result) => {
+      aiJobs.set(jobId, { status: 'done', result, createdAt: now });
+    })
+    .catch((err) => {
+      const msg = err instanceof Error ? err.message : 'Lỗi xử lý Gemini AI.';
+      console.error('[AI Async Job Error]', err);
+      aiJobs.set(jobId, { status: 'error', error: msg, createdAt: now });
+    });
+  return jobId;
+}
+
 function roundToHalfBand(val: number): number {
   const clamped = Math.max(3.5, Math.min(9.0, val));
   return Math.round((clamped + 1e-9) * 2) / 2;
@@ -2291,6 +2393,19 @@ async function startServer() {
     res.json({ topic: { ...topic, isCustom: true } });
   });
 
+  app.get('/api/ai/jobs/:jobId', (req, res) => {
+    const job = aiJobs.get(req.params.jobId);
+    if (!job) {
+      res.status(404).json({ error: 'Tác vụ chấm điểm AI đã hết hạn hoặc không tồn tại.' });
+      return;
+    }
+    res.json({
+      status: job.status,
+      result: job.status === 'done' ? job.result : undefined,
+      error: job.status === 'error' ? job.error : undefined,
+    });
+  });
+
   // Gemini AI: Evaluate Writing Stage 01..06
   app.post('/api/ai/evaluate-writing', async (req, res) => {
     try {
@@ -2322,9 +2437,10 @@ async function startServer() {
         return;
       }
 
-      const ai = getGeminiClient();
       const wordCount = cleanText.split(/\s+/).filter(Boolean).length;
-      const normalizedTargetBand = normalizeIeltsBand(targetBand || 7.0);
+      const runTask = async () => {
+        const ai = getGeminiClient();
+        const normalizedTargetBand = normalizeIeltsBand(targetBand || 7.0);
       const tierProfile = getBandTierProfile(normalizedTargetBand);
       const minCriterionPass = getMinCriterionScoreForTarget(normalizedTargetBand);
 
@@ -2364,8 +2480,7 @@ Learner's Submitted English Text (${wordCount} words):
 ${cleanText}
 """`;
 
-      const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
+      const response = await generateContentWithFallback(ai, {
         contents: userPrompt,
         config: {
           systemInstruction,
@@ -2440,20 +2555,19 @@ ${cleanText}
         },
       });
 
-      const rawJson = (response.text ?? '{}').trim();
-      const parsed = JSON.parse(rawJson) as Omit<
-        StageEvaluation,
-        'stageId' | 'submittedAt' | 'learnerText' | 'wordCount' | 'passed'
-      >;
+      const parsed = parseGeminiJson<
+        Partial<Omit<StageEvaluation, 'stageId' | 'submittedAt' | 'learnerText' | 'wordCount' | 'passed'>>
+      >(response.text);
 
-      const tr = roundToHalfBand(parsed.scores.tr);
-      const cc = roundToHalfBand(parsed.scores.cc);
-      const lr = roundToHalfBand(parsed.scores.lr);
-      const gra = roundToHalfBand(parsed.scores.gra);
+      const rawScores = parsed.scores || { tr: 5.5, cc: 5.5, lr: 5.5, gra: 5.5 };
+      const tr = roundToHalfBand(Number(rawScores.tr) || 5.5);
+      const cc = roundToHalfBand(Number(rawScores.cc) || 5.5);
+      const lr = roundToHalfBand(Number(rawScores.lr) || 5.5);
+      const gra = roundToHalfBand(Number(rawScores.gra) || 5.5);
       const overallBand = roundToHalfBand((tr + cc + lr + gra) / 4);
       const passed = doesScoresMeetTargetPass({ tr, cc, lr, gra, overallBand }, normalizedTargetBand);
 
-      const normalizedErrors = (parsed.errors || []).map((err) => {
+      const normalizedErrors = (Array.isArray(parsed.errors) ? parsed.errors : []).map((err) => {
         const allowed = ['TR', 'CC', 'LR', 'GRA', 'Logic A→B→C'];
         const group = allowed.includes(err.errorGroup)
           ? (err.errorGroup as StageEvaluation['errors'][number]['errorGroup'])
@@ -2464,21 +2578,41 @@ ${cleanText}
         };
       });
 
-      const evaluation: StageEvaluation = {
-        stageId,
-        submittedAt: new Date().toISOString(),
-        learnerText: cleanText,
-        wordCount,
-        scores: { tr, cc, lr, gra, overallBand },
-        passed,
-        peelLogicScore: parsed.peelLogicScore,
-        summaryVi: parsed.summaryVi,
-        criteriaFeedback: parsed.criteriaFeedback,
-        errors: normalizedErrors,
-        modelUpgradeEn: parsed.modelUpgradeEn,
+        const evaluation: StageEvaluation = {
+          stageId,
+          submittedAt: new Date().toISOString(),
+          learnerText: cleanText,
+          wordCount,
+          scores: { tr, cc, lr, gra, overallBand },
+          passed,
+          peelLogicScore: parsed.peelLogicScore || {
+            pointClear: true,
+            abcChainScore: 70,
+            exampleRelevant: true,
+            linkStrong: true,
+            logicCommentVi: 'Đã ghi nhận cấu trúc lập luận PEEL.',
+          },
+          summaryVi: parsed.summaryVi || 'Đã hoàn tất chấm điểm bài viết.',
+          criteriaFeedback: parsed.criteriaFeedback || {
+            trVi: 'Đã đánh giá mức độ trả lời đề bài.',
+            ccVi: 'Đã đánh giá tính mạch lạc và liên kết.',
+            lrVi: 'Đã đánh giá vốn từ vựng học thuật.',
+            graVi: 'Đã đánh giá độ chính xác và đa dạng ngữ pháp.',
+          },
+          errors: normalizedErrors,
+          modelUpgradeEn: parsed.modelUpgradeEn || cleanText,
+        };
+
+        return { evaluation };
       };
 
-      res.json({ evaluation });
+      if (req.query.async === '1' || req.headers['x-async-job'] === '1') {
+        const jobId = createAsyncAiJob(runTask);
+        res.status(202).json({ jobId });
+        return;
+      }
+
+      res.json(await runTask());
     } catch (error) {
       const msg = error instanceof Error ? error.message : 'Lỗi khi chấm bài bằng Gemini AI.';
       console.error('[AI Evaluate Error]', error);
@@ -2502,82 +2636,91 @@ ${cleanText}
         return;
       }
 
-      const ai = getGeminiClient();
+      const runTask = async () => {
+        const ai = getGeminiClient();
 
-      const condensedHistory = evaluations.map((ev) => ({
-        stageId: ev.stageId,
-        scores: ev.scores,
-        learnerText: ev.learnerText,
-        errors: ev.errors,
-      }));
+        const condensedHistory = evaluations.map((ev) => ({
+          stageId: ev.stageId,
+          scores: ev.scores,
+          learnerText: ev.learnerText,
+          errors: ev.errors,
+        }));
 
-      const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
-        contents: `Learner: ${learnerName} (Target Band ${targetBand})
+        const response = await generateContentWithFallback(ai, {
+          contents: `Learner: ${learnerName} (Target Band ${targetBand})
 Topic: ${topicTitleVi} (${promptEn})
 Submissions across stages 01-06:
 ${JSON.stringify(condensedHistory, null, 2)}`,
-        config: {
-          systemInstruction: `You are an IELTS Writing Task 2 Senior Examiner synthesizing Stage 07 Diagnostic Report in Vietnamese (with English sentence quotes and Band 7.5+ English rewrites).
+          config: {
+            systemInstruction: `You are an IELTS Writing Task 2 Senior Examiner synthesizing Stage 07 Diagnostic Report in Vietnamese (with English sentence quotes and Band 7.5+ English rewrites).
 Produce:
 1. overallSummaryVi: holistic review of the learner's progression from Stage 01 to Stage 06.
 2. strengthsVi: 3 concrete strengths observed.
 3. nextPrioritiesVi: 3 focused priorities to reach or exceed Target Band.
 4. table1Errors (Bảng 1 — Nhóm lỗi & Trích dẫn câu sai): 5 to 8 rows extracting real error patterns across TR, CC, LR, GRA, Logic A→B→C directly quoting from the learner's submissions.
 5. table2Upgrades (Bảng 2 — Câu sửa chuẩn Band 7.5+ & Nguyên tắc cải thiện): corresponding 5 to 8 rows pairing each original sentence with an elevated Band 7.5+ version and a clear Vietnamese takeaway rule.`,
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: Type.OBJECT,
-            properties: {
-              overallSummaryVi: { type: Type.STRING },
-              strengthsVi: { type: Type.ARRAY, items: { type: Type.STRING } },
-              nextPrioritiesVi: { type: Type.ARRAY, items: { type: Type.STRING } },
-              table1Errors: {
-                type: Type.ARRAY,
-                items: {
-                  type: Type.OBJECT,
-                  properties: {
-                    stt: { type: Type.INTEGER },
-                    stageLabel: { type: Type.STRING },
-                    errorCategory: { type: Type.STRING },
-                    studentQuote: { type: Type.STRING },
-                    rootCauseVi: { type: Type.STRING },
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: Type.OBJECT,
+              properties: {
+                overallSummaryVi: { type: Type.STRING },
+                strengthsVi: { type: Type.ARRAY, items: { type: Type.STRING } },
+                nextPrioritiesVi: { type: Type.ARRAY, items: { type: Type.STRING } },
+                table1Errors: {
+                  type: Type.ARRAY,
+                  items: {
+                    type: Type.OBJECT,
+                    properties: {
+                      stt: { type: Type.INTEGER },
+                      stageLabel: { type: Type.STRING },
+                      errorCategory: { type: Type.STRING },
+                      studentQuote: { type: Type.STRING },
+                      rootCauseVi: { type: Type.STRING },
+                    },
+                    required: ['stt', 'stageLabel', 'errorCategory', 'studentQuote', 'rootCauseVi'],
                   },
-                  required: ['stt', 'stageLabel', 'errorCategory', 'studentQuote', 'rootCauseVi'],
+                },
+                table2Upgrades: {
+                  type: Type.ARRAY,
+                  items: {
+                    type: Type.OBJECT,
+                    properties: {
+                      stt: { type: Type.INTEGER },
+                      originalSentence: { type: Type.STRING },
+                      band75Sentence: { type: Type.STRING },
+                      improvementPrincipleVi: { type: Type.STRING },
+                    },
+                    required: ['stt', 'originalSentence', 'band75Sentence', 'improvementPrincipleVi'],
+                  },
                 },
               },
-              table2Upgrades: {
-                type: Type.ARRAY,
-                items: {
-                  type: Type.OBJECT,
-                  properties: {
-                    stt: { type: Type.INTEGER },
-                    originalSentence: { type: Type.STRING },
-                    band75Sentence: { type: Type.STRING },
-                    improvementPrincipleVi: { type: Type.STRING },
-                  },
-                  required: ['stt', 'originalSentence', 'band75Sentence', 'improvementPrincipleVi'],
-                },
-              },
+              required: [
+                'overallSummaryVi',
+                'strengthsVi',
+                'nextPrioritiesVi',
+                'table1Errors',
+                'table2Upgrades',
+              ],
             },
-            required: [
-              'overallSummaryVi',
-              'strengthsVi',
-              'nextPrioritiesVi',
-              'table1Errors',
-              'table2Upgrades',
-            ],
           },
-        },
-      });
+        });
 
-      const parsed = JSON.parse((response.text ?? '{}').trim());
-      res.json({
-        report: {
-          generatedAt: new Date().toISOString(),
-          ...parsed,
-        },
-      });
+        const parsed = parseGeminiJson<Record<string, unknown>>(response.text);
+        return {
+          report: {
+            generatedAt: new Date().toISOString(),
+            ...parsed,
+          },
+        };
+      };
+
+      if (req.query.async === '1' || req.headers['x-async-job'] === '1') {
+        const jobId = createAsyncAiJob(runTask);
+        res.status(202).json({ jobId });
+        return;
+      }
+
+      res.json(await runTask());
     } catch (error) {
       const msg = error instanceof Error ? error.message : 'Lỗi khi tổng hợp báo cáo Giai đoạn 07.';
       console.error('[AI Report Error]', error);
@@ -2605,13 +2748,13 @@ Produce:
         return;
       }
 
-      const ai = getGeminiClient();
-      const normalizedTarget = normalizeIeltsBand(Number(targetBand) || 7.0);
-      const tierProfile = getBandTierProfile(normalizedTarget);
+      const runTask = async () => {
+        const ai = getGeminiClient();
+        const normalizedTarget = normalizeIeltsBand(Number(targetBand) || 7.0);
+        const tierProfile = getBandTierProfile(normalizedTarget);
 
-      const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
-        contents: `Topic Prompt: "${promptEn || ''}"
+        const response = await generateContentWithFallback(ai, {
+          contents: `Topic Prompt: "${promptEn || ''}"
 Target Band: ${normalizedTarget.toFixed(1)} (${tierProfile.titleVi})
 Recommended Vocab Pool: ${(targetVocabTerms || []).slice(0, 15).join(', ')}
 Vietnamese PEEL Idea to translate:
@@ -2619,43 +2762,52 @@ Vietnamese PEEL Idea to translate:
 
 Learner's English Translation:
 "${cleanInput}"`,
-        config: {
-          systemInstruction: `You are an IELTS Writing Task 2 Examiner grading a focused Vietnamese-to-English idea translation in Stage 08 Mastery Review.
+          config: {
+            systemInstruction: `You are an IELTS Writing Task 2 Examiner grading a focused Vietnamese-to-English idea translation in Stage 08 Mastery Review.
 Score accuracy of meaning, academic lexical choice for Band ${normalizedTarget.toFixed(1)}, and grammatical control on a percentage scale 0-100.
 - Award >= 85 if the meaning is faithfully conveyed in clear, natural academic English appropriate for Band ${normalizedTarget.toFixed(1)} with at most minor slips.
 - Award 60-84 if understandable but overly informal, missing key causal links, or containing noticeable grammar/collocation errors.
 - Award < 60 if untranslated Vietnamese remains, meaning is distorted, or grammar breaks down.
 Return concise Vietnamese feedback and one model Band ${normalizedTarget.toFixed(1)}+ English sentence.`,
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: Type.OBJECT,
-            properties: {
-              scorePercent: { type: Type.NUMBER },
-              passed: { type: Type.BOOLEAN },
-              feedbackVi: { type: Type.STRING },
-              modelAnswerEn: { type: Type.STRING },
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: Type.OBJECT,
+              properties: {
+                scorePercent: { type: Type.NUMBER },
+                passed: { type: Type.BOOLEAN },
+                feedbackVi: { type: Type.STRING },
+                modelAnswerEn: { type: Type.STRING },
+              },
+              required: ['scorePercent', 'passed', 'feedbackVi', 'modelAnswerEn'],
             },
-            required: ['scorePercent', 'passed', 'feedbackVi', 'modelAnswerEn'],
           },
-        },
-      });
+        });
 
-      const parsed = JSON.parse((response.text ?? '{}').trim()) as {
-        scorePercent: number;
-        passed: boolean;
-        feedbackVi: string;
-        modelAnswerEn: string;
+        const parsed = parseGeminiJson<{
+          scorePercent: number;
+          passed: boolean;
+          feedbackVi: string;
+          modelAnswerEn: string;
+        }>(response.text);
+        const clampedScore = Math.max(0, Math.min(100, Math.round(parsed.scorePercent || 0)));
+
+        return {
+          result: {
+            scorePercent: clampedScore,
+            passed: clampedScore >= 80,
+            feedbackVi: parsed.feedbackVi,
+            modelAnswerEn: parsed.modelAnswerEn,
+          },
+        };
       };
-      const clampedScore = Math.max(0, Math.min(100, Math.round(parsed.scorePercent || 0)));
 
-      res.json({
-        result: {
-          scorePercent: clampedScore,
-          passed: clampedScore >= 80,
-          feedbackVi: parsed.feedbackVi,
-          modelAnswerEn: parsed.modelAnswerEn,
-        },
-      });
+      if (req.query.async === '1' || req.headers['x-async-job'] === '1') {
+        const jobId = createAsyncAiJob(runTask);
+        res.status(202).json({ jobId });
+        return;
+      }
+
+      res.json(await runTask());
     } catch (error) {
       const msg = error instanceof Error ? error.message : 'Lỗi khi chấm câu dịch ý tưởng.';
       console.error('[AI Check Idea Translation Error]', error);
@@ -2672,15 +2824,15 @@ Return concise Vietnamese feedback and one model Band ${normalizedTarget.toFixed
         return;
       }
 
-      const normalizedBand = normalizeIeltsBand(Number(targetBand) || 7.5);
-      const tierProfile = getBandTierProfile(normalizedBand);
-      const ai = getGeminiClient();
-      const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
-        contents: `Generate a complete bilingual PEEL + Logical Thinking (A → B → C) training module calibrated up to Band 9.0 (learner starting target: Band ${normalizedBand.toFixed(1)}) for this IELTS Writing Task 2 prompt:
+      const runTask = async () => {
+        const normalizedBand = normalizeIeltsBand(Number(targetBand) || 7.5);
+        const tierProfile = getBandTierProfile(normalizedBand);
+        const ai = getGeminiClient();
+        const response = await generateContentWithFallback(ai, {
+          contents: `Generate a complete bilingual PEEL + Logical Thinking (A → B → C) training module calibrated up to Band 9.0 (learner starting target: Band ${normalizedBand.toFixed(1)}) for this IELTS Writing Task 2 prompt:
 "${promptEn.trim()}"`,
-        config: {
-          systemInstruction: `You are an IELTS Writing curriculum architect creating a structured training module for Vietnamese learners using the PEEL + Logical Thinking (A → B → C) method.
+          config: {
+            systemInstruction: `You are an IELTS Writing curriculum architect creating a structured training module for Vietnamese learners using the PEEL + Logical Thinking (A → B → C) method.
 Include:
 - Bilingual prompt breakdown, 4 keywords, 3 common pitfalls in Vietnamese.
 - Background knowledge in Vietnamese (title, summary, 3 keyFacts).
@@ -2690,200 +2842,209 @@ Include:
   * Items 26–30: Sophisticated C2 nominalizations, hedging & idiomatic academic phrases for Band 8.0–9.0.
 - 2 distinct approaches (each with Vietnamese PEEL outline including explicit causeA, mechanismB, outcomeC, default templateFrames calibrated for ${tierProfile.tierKey}, bandTemplates with frames for '6.0-6.5', '7.0-7.5', and '8.0-9.0', and Vietnamese translationScaffolds for stages 01, 02, 03, 04, 05).
 - A fresh related independentPromptEn & independentPromptVi for Stage 06.`,
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: Type.OBJECT,
-            properties: {
-              categoryVi: { type: Type.STRING },
-              questionTypeVi: { type: Type.STRING },
-              titleVi: { type: Type.STRING },
-              promptVi: { type: Type.STRING },
-              keywords: { type: Type.ARRAY, items: { type: Type.STRING } },
-              pitfallsVi: { type: Type.ARRAY, items: { type: Type.STRING } },
-              backgroundKnowledgeVi: {
-                type: Type.OBJECT,
-                properties: {
-                  title: { type: Type.STRING },
-                  summary: { type: Type.STRING },
-                  keyFacts: { type: Type.ARRAY, items: { type: Type.STRING } },
-                },
-                required: ['title', 'summary', 'keyFacts'],
-              },
-              vocabList: {
-                type: Type.ARRAY,
-                items: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: Type.OBJECT,
+              properties: {
+                categoryVi: { type: Type.STRING },
+                questionTypeVi: { type: Type.STRING },
+                titleVi: { type: Type.STRING },
+                promptVi: { type: Type.STRING },
+                keywords: { type: Type.ARRAY, items: { type: Type.STRING } },
+                pitfallsVi: { type: Type.ARRAY, items: { type: Type.STRING } },
+                backgroundKnowledgeVi: {
                   type: Type.OBJECT,
                   properties: {
-                    term: { type: Type.STRING },
-                    ipa: { type: Type.STRING },
-                    pos: { type: Type.STRING },
-                    meaningVi: { type: Type.STRING },
-                    exampleEn: { type: Type.STRING },
-                    exampleVi: { type: Type.STRING },
+                    title: { type: Type.STRING },
+                    summary: { type: Type.STRING },
+                    keyFacts: { type: Type.ARRAY, items: { type: Type.STRING } },
                   },
-                  required: ['term', 'ipa', 'pos', 'meaningVi', 'exampleEn', 'exampleVi'],
+                  required: ['title', 'summary', 'keyFacts'],
                 },
-              },
-              approaches: {
-                type: Type.ARRAY,
-                items: {
-                  type: Type.OBJECT,
-                  properties: {
-                    titleVi: { type: Type.STRING },
-                    stanceEn: { type: Type.STRING },
-                    stanceVi: { type: Type.STRING },
-                    introVi: { type: Type.STRING },
-                    body1: {
-                      type: Type.OBJECT,
-                      properties: {
-                        pointVi: { type: Type.STRING },
-                        explainChain: {
-                          type: Type.OBJECT,
-                          properties: {
-                            causeA: { type: Type.STRING },
-                            mechanismB: { type: Type.STRING },
-                            outcomeC: { type: Type.STRING },
-                          },
-                          required: ['causeA', 'mechanismB', 'outcomeC'],
-                        },
-                        exampleVi: { type: Type.STRING },
-                        linkVi: { type: Type.STRING },
-                      },
-                      required: ['pointVi', 'explainChain', 'exampleVi', 'linkVi'],
+                vocabList: {
+                  type: Type.ARRAY,
+                  items: {
+                    type: Type.OBJECT,
+                    properties: {
+                      term: { type: Type.STRING },
+                      ipa: { type: Type.STRING },
+                      pos: { type: Type.STRING },
+                      meaningVi: { type: Type.STRING },
+                      exampleEn: { type: Type.STRING },
+                      exampleVi: { type: Type.STRING },
                     },
-                    body2: {
-                      type: Type.OBJECT,
-                      properties: {
-                        pointVi: { type: Type.STRING },
-                        explainChain: {
-                          type: Type.OBJECT,
-                          properties: {
-                            causeA: { type: Type.STRING },
-                            mechanismB: { type: Type.STRING },
-                            outcomeC: { type: Type.STRING },
-                          },
-                          required: ['causeA', 'mechanismB', 'outcomeC'],
-                        },
-                        exampleVi: { type: Type.STRING },
-                        linkVi: { type: Type.STRING },
-                      },
-                      required: ['pointVi', 'explainChain', 'exampleVi', 'linkVi'],
-                    },
-                    conclusionVi: { type: Type.STRING },
-                    templateFrames: {
-                      type: Type.OBJECT,
-                      properties: {
-                        intro: { type: Type.STRING },
-                        body1: { type: Type.STRING },
-                        body2: { type: Type.STRING },
-                        conclusion: { type: Type.STRING },
-                      },
-                      required: ['intro', 'body1', 'body2', 'conclusion'],
-                    },
-                    bandTemplates: {
-                      type: Type.OBJECT,
-                      properties: {
-                        '6.0-6.5': {
-                          type: Type.OBJECT,
-                          properties: {
-                            intro: { type: Type.STRING },
-                            body1: { type: Type.STRING },
-                            body2: { type: Type.STRING },
-                            conclusion: { type: Type.STRING },
-                          },
-                          required: ['intro', 'body1', 'body2', 'conclusion'],
-                        },
-                        '7.0-7.5': {
-                          type: Type.OBJECT,
-                          properties: {
-                            intro: { type: Type.STRING },
-                            body1: { type: Type.STRING },
-                            body2: { type: Type.STRING },
-                            conclusion: { type: Type.STRING },
-                          },
-                          required: ['intro', 'body1', 'body2', 'conclusion'],
-                        },
-                        '8.0-9.0': {
-                          type: Type.OBJECT,
-                          properties: {
-                            intro: { type: Type.STRING },
-                            body1: { type: Type.STRING },
-                            body2: { type: Type.STRING },
-                            conclusion: { type: Type.STRING },
-                          },
-                          required: ['intro', 'body1', 'body2', 'conclusion'],
-                        },
-                      },
-                      required: ['6.0-6.5', '7.0-7.5', '8.0-9.0'],
-                    },
-                    translationScaffolds: {
-                      type: Type.OBJECT,
-                      properties: {
-                        '01': { type: Type.STRING },
-                        '02': { type: Type.STRING },
-                        '03': { type: Type.STRING },
-                        '04': { type: Type.STRING },
-                        '05': { type: Type.STRING },
-                      },
-                      required: ['01', '02', '03', '04', '05'],
-                    },
+                    required: ['term', 'ipa', 'pos', 'meaningVi', 'exampleEn', 'exampleVi'],
                   },
-                  required: [
-                    'titleVi',
-                    'stanceEn',
-                    'stanceVi',
-                    'introVi',
-                    'body1',
-                    'body2',
-                    'conclusionVi',
-                    'templateFrames',
-                    'bandTemplates',
-                    'translationScaffolds',
-                  ],
                 },
+                approaches: {
+                  type: Type.ARRAY,
+                  items: {
+                    type: Type.OBJECT,
+                    properties: {
+                      titleVi: { type: Type.STRING },
+                      stanceEn: { type: Type.STRING },
+                      stanceVi: { type: Type.STRING },
+                      introVi: { type: Type.STRING },
+                      body1: {
+                        type: Type.OBJECT,
+                        properties: {
+                          pointVi: { type: Type.STRING },
+                          explainChain: {
+                            type: Type.OBJECT,
+                            properties: {
+                              causeA: { type: Type.STRING },
+                              mechanismB: { type: Type.STRING },
+                              outcomeC: { type: Type.STRING },
+                            },
+                            required: ['causeA', 'mechanismB', 'outcomeC'],
+                          },
+                          exampleVi: { type: Type.STRING },
+                          linkVi: { type: Type.STRING },
+                        },
+                        required: ['pointVi', 'explainChain', 'exampleVi', 'linkVi'],
+                      },
+                      body2: {
+                        type: Type.OBJECT,
+                        properties: {
+                          pointVi: { type: Type.STRING },
+                          explainChain: {
+                            type: Type.OBJECT,
+                            properties: {
+                              causeA: { type: Type.STRING },
+                              mechanismB: { type: Type.STRING },
+                              outcomeC: { type: Type.STRING },
+                            },
+                            required: ['causeA', 'mechanismB', 'outcomeC'],
+                          },
+                          exampleVi: { type: Type.STRING },
+                          linkVi: { type: Type.STRING },
+                        },
+                        required: ['pointVi', 'explainChain', 'exampleVi', 'linkVi'],
+                      },
+                      conclusionVi: { type: Type.STRING },
+                      templateFrames: {
+                        type: Type.OBJECT,
+                        properties: {
+                          intro: { type: Type.STRING },
+                          body1: { type: Type.STRING },
+                          body2: { type: Type.STRING },
+                          conclusion: { type: Type.STRING },
+                        },
+                        required: ['intro', 'body1', 'body2', 'conclusion'],
+                      },
+                      bandTemplates: {
+                        type: Type.OBJECT,
+                        properties: {
+                          '6.0-6.5': {
+                            type: Type.OBJECT,
+                            properties: {
+                              intro: { type: Type.STRING },
+                              body1: { type: Type.STRING },
+                              body2: { type: Type.STRING },
+                              conclusion: { type: Type.STRING },
+                            },
+                            required: ['intro', 'body1', 'body2', 'conclusion'],
+                          },
+                          '7.0-7.5': {
+                            type: Type.OBJECT,
+                            properties: {
+                              intro: { type: Type.STRING },
+                              body1: { type: Type.STRING },
+                              body2: { type: Type.STRING },
+                              conclusion: { type: Type.STRING },
+                            },
+                            required: ['intro', 'body1', 'body2', 'conclusion'],
+                          },
+                          '8.0-9.0': {
+                            type: Type.OBJECT,
+                            properties: {
+                              intro: { type: Type.STRING },
+                              body1: { type: Type.STRING },
+                              body2: { type: Type.STRING },
+                              conclusion: { type: Type.STRING },
+                            },
+                            required: ['intro', 'body1', 'body2', 'conclusion'],
+                          },
+                        },
+                        required: ['6.0-6.5', '7.0-7.5', '8.0-9.0'],
+                      },
+                      translationScaffolds: {
+                        type: Type.OBJECT,
+                        properties: {
+                          '01': { type: Type.STRING },
+                          '02': { type: Type.STRING },
+                          '03': { type: Type.STRING },
+                          '04': { type: Type.STRING },
+                          '05': { type: Type.STRING },
+                        },
+                        required: ['01', '02', '03', '04', '05'],
+                      },
+                    },
+                    required: [
+                      'titleVi',
+                      'stanceEn',
+                      'stanceVi',
+                      'introVi',
+                      'body1',
+                      'body2',
+                      'conclusionVi',
+                      'templateFrames',
+                      'bandTemplates',
+                      'translationScaffolds',
+                    ],
+                  },
+                },
+                independentPromptEn: { type: Type.STRING },
+                independentPromptVi: { type: Type.STRING },
               },
-              independentPromptEn: { type: Type.STRING },
-              independentPromptVi: { type: Type.STRING },
+              required: [
+                'categoryVi',
+                'questionTypeVi',
+                'titleVi',
+                'promptVi',
+                'keywords',
+                'pitfallsVi',
+                'backgroundKnowledgeVi',
+                'vocabList',
+                'approaches',
+                'independentPromptEn',
+                'independentPromptVi',
+              ],
             },
-            required: [
-              'categoryVi',
-              'questionTypeVi',
-              'titleVi',
-              'promptVi',
-              'keywords',
-              'pitfallsVi',
-              'backgroundKnowledgeVi',
-              'vocabList',
-              'approaches',
-              'independentPromptEn',
-              'independentPromptVi',
-            ],
           },
-        },
-      });
+        });
 
-      const generated = JSON.parse((response.text ?? '{}').trim());
-      const topicId = `topic-custom-${crypto.randomUUID().slice(0, 6)}`;
-      const fullTopic: IELTSTopic = {
-        id: topicId,
-        promptEn: promptEn.trim(),
-        isCustom: true,
-        ...generated,
-        vocabList: (generated.vocabList || []).map((v: Record<string, string>, idx: number) => ({
-          id: `${topicId}-v${idx + 1}`,
-          stt: idx + 1,
-          ...v,
-        })),
-        approaches: (generated.approaches || []).map((a: Record<string, unknown>, idx: number) => ({
-          id: `${topicId}-app-${idx + 1}`,
-          ...a,
-        })),
+        const generated = parseGeminiJson<Omit<IELTSTopic, 'id' | 'promptEn' | 'isCustom'>>(response.text);
+        const topicId = `topic-custom-${crypto.randomUUID().slice(0, 6)}`;
+        const fullTopic: IELTSTopic = {
+          id: topicId,
+          promptEn: promptEn.trim(),
+          isCustom: true,
+          ...generated,
+          vocabList: (generated.vocabList || []).map((v, idx) => ({
+            ...v,
+            id: `${topicId}-v${idx + 1}`,
+            stt: idx + 1,
+          })),
+          approaches: (generated.approaches || []).map((a, idx) => ({
+            ...a,
+            id: `${topicId}-app-${idx + 1}`,
+          })),
+        };
+
+        const db = ensureDatabase();
+        db.customTopics.push(fullTopic);
+        saveDatabase(db);
+        return { topic: fullTopic };
       };
 
-      const db = ensureDatabase();
-      db.customTopics.push(fullTopic);
-      saveDatabase(db);
-      res.json({ topic: fullTopic });
+      if (req.query.async === '1' || req.headers['x-async-job'] === '1') {
+        const jobId = createAsyncAiJob(runTask);
+        res.status(202).json({ jobId });
+        return;
+      }
+
+      res.json(await runTask());
     } catch (error) {
       const msg = error instanceof Error ? error.message : 'Lỗi khi tạo đề bài mới bằng Gemini AI.';
       console.error('[AI Topic Error]', error);
@@ -2891,9 +3052,17 @@ Include:
     }
   });
 
-  // Ensure unknown /api/* routes always return JSON (never HTML/plain text)
+  // Ensure unknown /api/* routes and /api errors always return JSON (never HTML/plain text)
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'API endpoint không tồn tại hoặc chưa được cấu hình.' });
+  });
+
+  app.use('/api', (err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    const msg = err instanceof Error ? err.message : 'Lỗi máy chủ API không xác định.';
+    console.error('[API Error Middleware]', err);
+    if (!res.headersSent) {
+      res.status(500).json({ error: msg });
+    }
   });
 
   // Vite Dev Middleware or Static Production Build

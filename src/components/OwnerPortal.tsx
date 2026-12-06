@@ -36,7 +36,7 @@ import {
   subscribeAllFirestoreLearners,
   updateFirestoreLearnerAccess,
 } from '../utils/firestoreSync';
-import { isApiUnavailableError, parseJsonResponse } from '../utils/safeFetch';
+import { isApiUnavailableError, parseJsonResponse, runAiJob } from '../utils/safeFetch';
 import {
   fetchLearnersFromSheet,
   pushAdminAccessUpdateToSheet,
@@ -1168,13 +1168,12 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
     setError('');
     setAddingTopic(true);
     try {
-      const res = await fetch('/api/ai/generate-topic', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ promptEn: newPromptEn.trim() }),
-      });
-      const data = await parseJsonResponse<{ topic?: IELTSTopic; error?: string }>(res);
-      if (!res.ok || !data.topic) {
+      const data = await runAiJob<{ topic?: IELTSTopic; error?: string }>(
+        '/api/ai/generate-topic',
+        { promptEn: newPromptEn.trim() },
+        'Không thể tạo đề bài mới bằng Gemini AI.'
+      );
+      if (!data.topic) {
         throw new Error(data.error || 'Không thể tạo đề bài mới bằng Gemini AI.');
       }
       onTopicAdded(data.topic);
