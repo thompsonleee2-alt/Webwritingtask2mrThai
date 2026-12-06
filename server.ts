@@ -2936,7 +2936,7 @@ Include:
   * Items 1–20: Core B2/C1 vocabulary for Band 6.0–6.5.
   * Items 21–25: Advanced C1 collocations & prepositional phrases for Band 7.0–7.5.
   * Items 26–30: Sophisticated C2 nominalizations, hedging & idiomatic academic phrases for Band 8.0–9.0.
-- 2 distinct approaches (each with Vietnamese PEEL outline including explicit causeA, mechanismB, outcomeC, default templateFrames calibrated for ${tierProfile.tierKey}, bandTemplates with frames for '6.0-6.5', '7.0-7.5', and '8.0-9.0', and Vietnamese translationScaffolds for stages 01, 02, 03, 04, 05).
+- 2 distinct approaches (each with Vietnamese PEEL outline including explicit causeA, mechanismB, outcomeC, default templateFrames calibrated for ${tierProfile.tierKey}, bandTemplates with frames for '6.0-6.5', '7.0-7.5', and '8.0-9.0', and Vietnamese translationScaffolds for stages 01, 02, 03, 04, 05 where '01' has 2 sentences [Hook + Thesis], '02' and '03' follow the exact PEEL A→B→C + Example + Link ideas in body1/body2, and '04' has 2 sentences [Restate Thesis + Final Thought]).
 - A fresh related independentPromptEn & independentPromptVi for Stage 06.`,
             responseMimeType: 'application/json',
             responseSchema: {

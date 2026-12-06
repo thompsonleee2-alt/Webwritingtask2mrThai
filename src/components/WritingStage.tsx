@@ -26,6 +26,7 @@ import { playCelebrateFanfare, speakEnglish } from '../utils/audio';
 import { useActiveSpeech } from '../hooks/useActiveSpeech';
 import { runAiJob } from '../utils/safeFetch';
 import {
+  buildConsistentStageVietnameseText,
   buildSentenceBreakdowns,
   buildStage06StarterReference,
   buildStageIdeaFlow,
@@ -310,13 +311,13 @@ export const WritingStage: React.FC<WritingStageProps> = ({
     }
     if (stageId === '05') {
       return [
-        approach.translationScaffolds['01'],
-        approach.translationScaffolds['02'],
-        approach.translationScaffolds['03'],
-        approach.translationScaffolds['04'],
+        buildConsistentStageVietnameseText('01', approach),
+        buildConsistentStageVietnameseText('02', approach),
+        buildConsistentStageVietnameseText('03', approach),
+        buildConsistentStageVietnameseText('04', approach),
       ].join('\n\n');
     }
-    return approach.translationScaffolds[stageId];
+    return buildConsistentStageVietnameseText(stageId, approach);
   }, [stageId, approach, topic.independentPromptEn, brainstormValue]);
 
   const wordCount = useMemo(() => {
@@ -511,10 +512,10 @@ export const WritingStage: React.FC<WritingStageProps> = ({
               </div>
               <span className="rounded-full border border-teal-300 bg-white px-3 py-1 text-[11px] font-extrabold text-teal-900">
                 {stageId === '01'
-                  ? 'Idea Flow: Bối cảnh → Nhượng bộ → Lập trường'
+                  ? 'Idea Flow: Bối cảnh → 2 nhánh Thân bài → Lập trường'
                   : stageId === '02' || stageId === '03'
-                    ? 'PEEL Flow: Point (A) → Explain (A→B) → Example → Link (B→C)'
-                    : 'Idea Flow: Nhượng bộ → Tái khẳng định → Khuyến nghị'}
+                    ? 'PEEL Flow: Point (P) → Explain (A→B→C) → Example (E) → Link (L)'
+                    : 'Idea Flow: Tóm lược → Tái khẳng định → Khuyến nghị'}
               </span>
             </div>
 
@@ -803,17 +804,17 @@ export const WritingStage: React.FC<WritingStageProps> = ({
               <div className="mt-2.5 border-t border-amber-200/90 pt-2.5">
                 {isSegmentedStage && (
                   <p className="text-[15.5px] sm:text-[16.5px] font-bold leading-relaxed text-indigo-950">
-                    {approach.translationScaffolds[stageId]}
+                    {vietnameseScaffold}
                   </p>
                 )}
 
                 {stageId === '05' && (
                   <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
                     {[
-                      { label: '01. Mở bài:', text: approach.translationScaffolds['01'] },
-                      { label: '02. Thân bài 01:', text: approach.translationScaffolds['02'] },
-                      { label: '03. Thân bài 02:', text: approach.translationScaffolds['03'] },
-                      { label: '04. Kết luận:', text: approach.translationScaffolds['04'] },
+                      { label: '01. Mở bài:', text: buildConsistentStageVietnameseText('01', approach) },
+                      { label: '02. Thân bài 01:', text: buildConsistentStageVietnameseText('02', approach) },
+                      { label: '03. Thân bài 02:', text: buildConsistentStageVietnameseText('03', approach) },
+                      { label: '04. Kết luận:', text: buildConsistentStageVietnameseText('04', approach) },
                     ].map((block) => (
                       <div
                         key={block.label}

@@ -30,6 +30,95 @@ export function buildIntroIdeaFlow(
   return buildStageIdeaFlow('01', topic, approach);
 }
 
+function ensureTerminalPunctuation(text: string): string {
+  const trimmed = text.trim();
+  if (!trimmed) return '';
+  if (/[.!?]$/.test(trimmed)) return trimmed;
+  return `${trimmed}.`;
+}
+
+function capitalizeFirst(text: string): string {
+  if (!text) return '';
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function cleanOutlinePrefix(text: string): string {
+  const stripped = text
+    .trim()
+    .replace(
+      /^(Đoạn\s+\d+|Lý do\s+\d+|Quan điểm\s+\d+(?:\s*&\s*Ý kiến cá nhân)?|Phân tích quan điểm\s+\d+(?:\s*&\s*Quan điểm cá nhân)?)\s*(?:\([^)]*\))?\s*:\s*/i,
+      ''
+    )
+    .trim();
+  return ensureTerminalPunctuation(capitalizeFirst(stripped));
+}
+
+function cleanChainPrefix(text: string): string {
+  const stripped = text.trim().replace(/^\([ABC]\)\s*/i, '').trim();
+  return ensureTerminalPunctuation(capitalizeFirst(stripped));
+}
+
+function splitVietnameseSentences(text: string): string[] {
+  return text
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+export function buildStageVietnameseSentences(
+  stageId: '01' | '02' | '03' | '04',
+  approach: TopicApproach
+): { id: string; text: string }[] {
+  if (stageId === '01') {
+    const sents = splitVietnameseSentences(approach.translationScaffolds['01'] || '');
+    const hookText = ensureTerminalPunctuation(sents[0] || approach.introVi);
+    const thesisText = ensureTerminalPunctuation(
+      sents.slice(1).join(' ') || approach.stanceVi
+    );
+    return [
+      { id: '01-s1', text: hookText },
+      ...(thesisText ? [{ id: '01-s2', text: thesisText }] : []),
+    ];
+  }
+
+  if (stageId === '02' || stageId === '03') {
+    const body = stageId === '02' ? approach.body1 : approach.body2;
+    const prefix = stageId;
+    const explainJoined = [
+      cleanChainPrefix(body.explainChain.causeA),
+      cleanChainPrefix(body.explainChain.mechanismB),
+      cleanChainPrefix(body.explainChain.outcomeC),
+    ]
+      .filter(Boolean)
+      .join(' ');
+
+    return [
+      { id: `${prefix}-p`, text: cleanOutlinePrefix(body.pointVi) },
+      { id: `${prefix}-e1`, text: explainJoined },
+      { id: `${prefix}-e2`, text: ensureTerminalPunctuation(body.exampleVi) },
+      { id: `${prefix}-l`, text: ensureTerminalPunctuation(body.linkVi) },
+    ];
+  }
+
+  const sents = splitVietnameseSentences(approach.translationScaffolds['04'] || '');
+  const restateText = ensureTerminalPunctuation(sents[0] || approach.conclusionVi);
+  const finalThoughtText = ensureTerminalPunctuation(sents.slice(1).join(' '));
+  return [
+    { id: '04-s1', text: restateText },
+    ...(finalThoughtText ? [{ id: '04-s2', text: finalThoughtText }] : []),
+  ];
+}
+
+export function buildConsistentStageVietnameseText(
+  stageId: '01' | '02' | '03' | '04',
+  approach: TopicApproach
+): string {
+  return buildStageVietnameseSentences(stageId, approach)
+    .map((item) => item.text)
+    .filter(Boolean)
+    .join(' ');
+}
+
 export function buildStageIdeaFlow(
   stageId: '01' | '02' | '03' | '04',
   topic: IELTSTopic,
@@ -38,28 +127,36 @@ export function buildStageIdeaFlow(
   const kwText = topic.keywords.slice(0, 3).join(', ');
 
   if (stageId === '01') {
+    const introSents = buildStageVietnameseSentences('01', approach);
+    const hookText = introSents[0]?.text || ensureTerminalPunctuation(approach.introVi);
+    const thesisText = introSents[1]?.text || ensureTerminalPunctuation(approach.stanceVi);
+    const isCauseSol = topic.essayTypeKey === 'cause_solution';
+
     return [
       {
         stepNumber: '01',
         title: 'Bối cảnh & Paraphrase đề bài',
         targetSentenceLabel: 'Ra ý Câu 01 (Hook)',
         openQuestionVi: `Xu hướng chính nào đang diễn ra trong chủ đề “${topic.titleVi}”? Em sẽ diễn đạt lại các từ khóa (${kwText}) bằng cụm danh từ học thuật nào thay vì chép lại đề?`,
-        ideaCueVi: `Hướng mở ý: ${approach.introVi}`,
+        ideaCueVi: `Gợi ý Câu 01: ${hookText}`,
       },
       {
         stepNumber: '02',
-        title: 'Góc nhìn đối lập / Nhượng bộ',
-        targetSentenceLabel: 'Vế nhượng bộ Câu 02',
-        openQuestionVi:
-          'Người phản biện hoặc mặt hạn chế ngắn hạn cần thừa nhận trước khi khẳng định lập trường là gì?',
-        ideaCueVi: `Điểm cân bằng: ${approach.body1.pointVi}`,
+        title: isCauseSol
+          ? 'Định hướng Nguyên nhân & Giải pháp'
+          : 'Định hướng 2 nhánh lập luận',
+        targetSentenceLabel: 'Nền tảng cho Câu 02',
+        openQuestionVi: isCauseSol
+          ? 'Hai nhánh trọng tâm nào (Nguyên nhân cốt lõi ở Thân bài 01 và Giải pháp tương ứng ở Thân bài 02) sẽ được mở đường ngay ở Mở bài?'
+          : 'Hai luận điểm chính ở Thân bài 01 & 02 (hoặc vế nhượng bộ và vế bảo vệ quan điểm) là gì trước khi chốt lập trường?',
+        ideaCueVi: `Thân bài 01: ${cleanOutlinePrefix(approach.body1.pointVi)} · Thân bài 02: ${cleanOutlinePrefix(approach.body2.pointVi)}`,
       },
       {
         stepNumber: '03',
         title: 'Chốt Lập trường (Thesis Statement)',
-        targetSentenceLabel: 'Vế chính Câu 02 (Thesis)',
-        openQuestionVi: `Với dạng bài ${topic.questionTypeVi}, em nghiêng về quan điểm nào và cần nêu điều kiện/yếu tố quyết định gì để thuyết phục giám khảo?`,
-        ideaCueVi: `Lập trường cốt lõi: ${approach.stanceVi}`,
+        targetSentenceLabel: 'Ra ý Câu 02 (Thesis)',
+        openQuestionVi: `Với dạng bài ${topic.questionTypeVi}, em khẳng định lập trường hay hướng giải quyết toàn bài thế nào để khớp 100% với hai đoạn Thân bài?`,
+        ideaCueVi: `Gợi ý Câu 02: ${thesisText}`,
       },
     ];
   }
@@ -70,73 +167,71 @@ export function buildStageIdeaFlow(
     return [
       {
         stepNumber: '01',
-        title: '(P) Point — Câu chủ đề (Tiền đề A)',
+        title: '(P) Point — Câu chủ đề (Tiền đề)',
         targetSentenceLabel: `Mở đoạn ${bodyLabel}`,
         openQuestionVi: `Luận điểm trọng tâm của ${bodyLabel} là gì để bảo vệ lập trường đã nêu ở Mở bài?`,
-        ideaCueVi: `Ý chính (P): ${body.pointVi}`,
+        ideaCueVi: `Ý chính (P): ${cleanOutlinePrefix(body.pointVi)}`,
       },
       {
         stepNumber: '02',
-        title: '(E) Explain — Cơ chế nhân–quả (A → B)',
-        targetSentenceLabel: 'Mắt xích giải thích',
+        title: '(E) Explain — Cơ chế nhân–quả (A → B → C)',
+        targetSentenceLabel: 'Chuỗi lập luận A → B → C',
         openQuestionVi:
-          'Từ nguyên nhân gốc (A), cơ chế vận hành trung gian nào (B) khiến sự việc xảy ra thay vì nhảy thẳng sang kết quả?',
-        ideaCueVi: `${body.explainChain.causeA} → ${body.explainChain.mechanismB}`,
+          'Từ nguyên nhân gốc (A), cơ chế vận hành trung gian (B) nào dẫn tới hệ quả tất yếu (C) thay vì nhảy cóc lập luận?',
+        ideaCueVi: `${body.explainChain.causeA} → ${body.explainChain.mechanismB} → ${body.explainChain.outcomeC}`,
       },
       {
         stepNumber: '03',
         title: '(E) Example — Bằng chứng thực tế',
         targetSentenceLabel: 'Ví dụ minh họa',
         openQuestionVi:
-          'Ví dụ cụ thể nào (quốc gia, chính sách, ngành nghề thực tế) chứng minh rõ nhất cơ chế A → B vừa phân tích?',
-        ideaCueVi: body.exampleVi,
+          'Ví dụ cụ thể nào (quốc gia, chính sách, ngành nghề thực tế) chứng minh rõ nhất cơ chế A → B → C vừa phân tích?',
+        ideaCueVi: ensureTerminalPunctuation(body.exampleVi),
       },
       {
         stepNumber: '04',
-        title: '(L) Link — Hệ quả tất yếu (B → C)',
+        title: '(L) Link — Chốt đoạn & Liên kết',
         targetSentenceLabel: `Chốt đoạn ${bodyLabel}`,
         openQuestionVi:
-          'Hệ quả cuối cùng (C) tác động tới xã hội/nền kinh tế là gì và câu chốt đoạn liên kết lại luận điểm chính ra sao?',
-        ideaCueVi: `${body.explainChain.outcomeC} · ${body.linkVi}`,
+          'Câu chốt đoạn tổng kết tác động và gắn kết trực tiếp lại với luận điểm mở đoạn như thế nào?',
+        ideaCueVi: ensureTerminalPunctuation(body.linkVi),
       },
     ];
   }
 
   // Stage 04: Conclusion
+  const conclSents = buildStageVietnameseSentences('04', approach);
+  const restateText = conclSents[0]?.text || ensureTerminalPunctuation(approach.conclusionVi);
+  const finalThoughtText = conclSents[1]?.text || '';
+
   return [
     {
       stepNumber: '01',
-      title: 'Nhượng bộ ngắn gọn',
-      targetSentenceLabel: 'Vế mở Câu 01 (Although/While)',
+      title: 'Tóm lược trọng tâm 2 đoạn Thân bài',
+      targetSentenceLabel: 'Nền tảng Kết luận',
       openQuestionVi:
-        'Mặt trái hoặc thách thức ngắn hạn nào đã phân tích ở Thân bài cần nhắc lại ngắn gọn bằng từ vựng mới (paraphrase)?',
-      ideaCueVi: `Điểm nhượng bộ: ${approach.body1.pointVi}`,
+        'Hai ý cốt lõi ở Thân bài 01 và Thân bài 02 cần tóm tắt gọn lại bằng từ vựng mới (paraphrase) là gì?',
+      ideaCueVi: `Thân bài 01: ${cleanOutlinePrefix(approach.body1.pointVi)} · Thân bài 02: ${cleanOutlinePrefix(approach.body2.pointVi)}`,
     },
     {
       stepNumber: '02',
-      title: 'Tái khẳng định lập trường',
-      targetSentenceLabel: 'Vế chính Câu 01 (Restate Thesis)',
+      title: 'Tái khẳng định lập trường (Restate Thesis)',
+      targetSentenceLabel: 'Ra ý Câu 01 (Restate)',
       openQuestionVi:
         'Khẳng định lại quan điểm tổng thể thế nào cho đồng nhất với Mở bài mà không lặp nguyên văn từ vựng cũ?',
-      ideaCueVi: `Chốt lại: ${approach.conclusionVi}`,
+      ideaCueVi: `Gợi ý Câu 01: ${restateText}`,
     },
     {
       stepNumber: '03',
       title: 'Khuyến nghị & Tầm nhìn tương lai',
-      targetSentenceLabel: 'Câu 02 (Final Thought)',
+      targetSentenceLabel: 'Ra ý Câu 02 (Final Thought)',
       openQuestionVi:
         'Chính phủ, doanh nghiệp hoặc cộng đồng cần hành động gì để tối ưu hóa kết quả dài hạn (không thêm luận điểm mới)?',
-      ideaCueVi: `Gợi mở giải pháp: ${approach.stanceVi}`,
+      ideaCueVi: finalThoughtText
+        ? `Gợi ý Câu 02: ${finalThoughtText}`
+        : 'Chốt tầm nhìn dài hạn gắn liền trực tiếp với lập trường ở Câu 01 (không thêm luận điểm mới).',
     },
   ];
-}
-
-function splitVietnameseSentences(text: string): string[] {
-  const raw = text
-    .split(/(?<=[.!?])\s+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-  return raw;
 }
 
 function pickVocabSlice(vocabList: VocabItem[], startIdx: number, count: number): VocabItem[] {
@@ -231,60 +326,57 @@ export function buildSentenceBreakdowns(
 ): SentenceBreakdownRow[] {
   const tierKey = getBandTierProfile(targetBand).tierKey;
   const starters = BAND_STARTERS[tierKey];
+  const canonicalSents = buildStageVietnameseSentences(stageId, approach);
 
   if (stageId === '01') {
-    const sents = splitVietnameseSentences(approach.translationScaffolds['01']);
-    const hookText =
-      sents[0] || approach.introVi;
-    const thesisText =
-      sents.slice(1).join(' ') || approach.stanceVi;
-
-    return [
+    const rows: SentenceBreakdownRow[] = [
       {
         id: '01-s1',
         roleTitle: 'Câu 01 · Hook & Paraphrase đề bài',
-        vietnameseSentence: hookText,
+        vietnameseSentence: canonicalSents[0]?.text || '',
         starterStructureEn: starters.intro1,
         collocations: pickVocabSlice(vocabList, 0, 3),
       },
-      {
+    ];
+    if (canonicalSents[1]) {
+      rows.push({
         id: '01-s2',
         roleTitle: 'Câu 02 · Thesis Statement (Khẳng định lập trường)',
-        vietnameseSentence: thesisText,
+        vietnameseSentence: canonicalSents[1].text,
         starterStructureEn: starters.intro2,
         collocations: pickVocabSlice(vocabList, 3, 3),
-      },
-    ];
+      });
+    }
+    return rows;
   }
 
   if (stageId === '02') {
-    const b1 = approach.body1;
     return [
       {
         id: '02-p',
-        roleTitle: '(P) Point — Tiền đề (A)',
-        vietnameseSentence: b1.pointVi,
+        roleTitle: '(P) Point — Câu chủ đề',
+        vietnameseSentence: canonicalSents[0]?.text || '',
         starterStructureEn: starters.body1P,
         collocations: pickVocabSlice(vocabList, 4, 3),
       },
       {
         id: '02-e1',
-        roleTitle: '(E) Explain — Cơ chế nhân–quả (A → B)',
-        vietnameseSentence: `${b1.explainChain.causeA} ${b1.explainChain.mechanismB}`,
+        roleTitle: '(E) Explain — Cơ chế nhân–quả (A → B → C)',
+        vietnameseSentence: canonicalSents[1]?.text || '',
         starterStructureEn: starters.body1Explain,
         collocations: pickVocabSlice(vocabList, 7, 3),
       },
       {
         id: '02-e2',
         roleTitle: '(E) Example — Bằng chứng thực tế',
-        vietnameseSentence: b1.exampleVi,
+        vietnameseSentence: canonicalSents[2]?.text || '',
         starterStructureEn: starters.body1Ex,
         collocations: pickVocabSlice(vocabList, 10, 3),
       },
       {
         id: '02-l',
-        roleTitle: '(L) Link — Hệ quả tất yếu (B → C)',
-        vietnameseSentence: `${b1.explainChain.outcomeC} ${b1.linkVi}`,
+        roleTitle: '(L) Link — Chốt ý liên kết luận điểm',
+        vietnameseSentence: canonicalSents[3]?.text || '',
         starterStructureEn: starters.body1L,
         collocations: pickVocabSlice(vocabList, 13, 3),
       },
@@ -292,70 +384,58 @@ export function buildSentenceBreakdowns(
   }
 
   if (stageId === '03') {
-    const b2 = approach.body2;
     return [
       {
         id: '03-p',
-        roleTitle: '(P) Point — Tiền đề (A)',
-        vietnameseSentence: b2.pointVi,
+        roleTitle: '(P) Point — Câu chủ đề',
+        vietnameseSentence: canonicalSents[0]?.text || '',
         starterStructureEn: starters.body2P,
         collocations: pickVocabSlice(vocabList, 15, 3),
       },
       {
         id: '03-e1',
-        roleTitle: '(E) Explain — Cơ chế nhân–quả (A → B)',
-        vietnameseSentence: `${b2.explainChain.causeA} ${b2.explainChain.mechanismB}`,
+        roleTitle: '(E) Explain — Cơ chế nhân–quả (A → B → C)',
+        vietnameseSentence: canonicalSents[1]?.text || '',
         starterStructureEn: starters.body2Explain,
         collocations: pickVocabSlice(vocabList, 18, 3),
       },
       {
         id: '03-e2',
         roleTitle: '(E) Example — Bằng chứng thực tế',
-        vietnameseSentence: b2.exampleVi,
+        vietnameseSentence: canonicalSents[2]?.text || '',
         starterStructureEn: starters.body2Ex,
         collocations: pickVocabSlice(vocabList, 20, 3),
       },
       {
         id: '03-l',
-        roleTitle: '(L) Link — Hệ quả tất yếu (B → C)',
-        vietnameseSentence: `${b2.explainChain.outcomeC} ${b2.linkVi}`,
+        roleTitle: '(L) Link — Chốt ý liên kết luận điểm',
+        vietnameseSentence: canonicalSents[3]?.text || '',
         starterStructureEn: starters.body2L,
         collocations: pickVocabSlice(vocabList, 23, 3),
       },
     ];
   }
 
-  // Stage 04 Conclusion: 2 rows
-  const sents = splitVietnameseSentences(approach.translationScaffolds['04']);
-  let restateVi = sents[0] || approach.conclusionVi;
-  let finalThoughtVi =
-    sents.slice(1).join(' ') ||
-    'Khuyến nghị hướng hành động hoặc tầm nhìn dài hạn để củng cố giải pháp bền vững.';
-
-  if (sents.length <= 1 && approach.translationScaffolds['04'].includes(',')) {
-    const commaParts = approach.translationScaffolds['04'].split(/,\s*với điều kiện|,\s*nhằm|,\s*qua đó/i);
-    if (commaParts.length >= 2) {
-      restateVi = commaParts[0].trim();
-      finalThoughtVi = `Mở rộng hướng giải pháp bền vững: ${commaParts.slice(1).join(', ').trim()}`;
-    }
-  }
-
-  return [
+  // Stage 04 Conclusion
+  const rows: SentenceBreakdownRow[] = [
     {
       id: '04-s1',
       roleTitle: 'Câu 01 · Tái khẳng định lập trường (Restate Thesis)',
-      vietnameseSentence: restateVi,
+      vietnameseSentence: canonicalSents[0]?.text || '',
       starterStructureEn: starters.concl1,
       collocations: pickVocabSlice(vocabList, 1, 3),
     },
-    {
+  ];
+  if (canonicalSents[1]) {
+    rows.push({
       id: '04-s2',
       roleTitle: 'Câu 02 · Khuyến nghị tương lai / Góc nhìn mở rộng (Final Thought)',
-      vietnameseSentence: finalThoughtVi,
+      vietnameseSentence: canonicalSents[1].text,
       starterStructureEn: starters.concl2,
       collocations: pickVocabSlice(vocabList, Math.max(0, vocabList.length - 3), 3),
-    },
-  ];
+    });
+  }
+  return rows;
 }
 
 export function buildStage06StarterReference(targetBand: number): Stage06StarterItem[] {
