@@ -31,7 +31,11 @@ import {
   buildStage06StarterReference,
   buildStageIdeaFlow,
 } from '../utils/stageScaffolds';
-import { getMinCriterionScoreForTarget } from '../utils/bandRules';
+import {
+  getMinCriterionScoreForTarget,
+  getPassRuleBadgeText,
+  normalizeIeltsBand,
+} from '../utils/bandRules';
 
 interface WritingStageProps {
   topic: IELTSTopic;
@@ -272,7 +276,9 @@ export const WritingStage: React.FC<WritingStageProps> = ({
   };
 
   const meta = STAGE_META[stageId];
-  const minCriterionScore = getMinCriterionScoreForTarget(targetBand);
+  const normalizedTarget = normalizeIeltsBand(targetBand);
+  const isLowerBandTrack = normalizedTarget < 6.0;
+  const minCriterionScore = getMinCriterionScoreForTarget(normalizedTarget);
   const activePromptEn = stageId === '06' ? topic.independentPromptEn : topic.promptEn;
   const activePromptVi = stageId === '06' ? topic.independentPromptVi : topic.promptVi;
 
@@ -440,7 +446,7 @@ export const WritingStage: React.FC<WritingStageProps> = ({
                 {meta.pillTitle}
               </span>
               <span className="rounded-full border border-amber-300 bg-amber-50 px-3 py-0.5 text-[11px] font-extrabold text-amber-900">
-                Qua bước: TR, CC, LR, GRA &gt; 6.0
+                {getPassRuleBadgeText(normalizedTarget)}
               </span>
             </div>
             <h2 className="font-prompt text-xl sm:text-2xl font-semibold leading-relaxed text-slate-900">
@@ -456,37 +462,113 @@ export const WritingStage: React.FC<WritingStageProps> = ({
           </div>
         </div>
 
-        {/* TẦNG 2: Thanh Chọn Nhanh Hướng Tiếp Cận (Cho Stages 01..05) */}
+        {/* TẦNG 2: Chọn Hướng Tiếp Cận (Thẻ chi tiết ở Stage 01; nút chọn nhanh ở Stage 02..05) */}
         {stageId !== '06' && (
           <div className="rounded-2xl border-2 border-violet-200 bg-violet-50/50 p-3.5 sm:p-4 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-violet-900">
-                Chọn nhanh hướng tiếp cận bài viết
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {topic.approaches.map((app) => {
-                  const selected = app.id === approach.id;
-                  return (
-                    <button
-                      key={app.id}
-                      type="button"
-                      onClick={() => onSelectApproach(app.id)}
-                      className={`rounded-xl px-3.5 py-1.5 text-xs font-extrabold transition cursor-pointer ${
-                        selected
-                          ? 'bg-violet-800 text-white shadow-xs'
-                          : 'border border-violet-200 bg-white text-violet-900 hover:bg-violet-100'
-                      }`}
-                    >
-                      {app.titleVi}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-            <div className="rounded-xl border border-violet-200 bg-white px-4 py-2.5 text-sm font-bold text-indigo-950">
-              <span className="text-violet-800">Mạch 4 đoạn: </span>
-              {approach.stanceVi}
-            </div>
+            {stageId === '01' ? (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="text-xs font-extrabold uppercase tracking-wider text-violet-900">
+                      Chọn hướng tiếp cận cho bài viết ({topic.approaches.length} hướng khả dụng)
+                    </span>
+                    <p className="mt-0.5 text-xs font-semibold text-violet-900/80">
+                      Học viên có thể chọn 1 trong các lập trường bên dưới; Mở bài, 2 Thân bài và Kết luận sẽ tự động đồng bộ theo hướng bạn chọn.
+                    </p>
+                  </div>
+                  <span className="rounded-full border border-violet-300 bg-white px-3 py-1 text-[11px] font-extrabold text-violet-900">
+                    Mục tiêu: Band {normalizedTarget.toFixed(1)}
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+                  {topic.approaches.map((app, idx) => {
+                    const selected = app.id === approach.id;
+                    const introPreview = buildConsistentStageVietnameseText('01', app);
+                    return (
+                      <button
+                        key={app.id}
+                        type="button"
+                        onClick={() => onSelectApproach(app.id)}
+                        className={`flex flex-col justify-between rounded-2xl border-2 p-3.5 text-left transition cursor-pointer ${
+                          selected
+                            ? 'border-violet-700 bg-violet-800 text-white shadow-sm'
+                            : 'border-violet-200 bg-white text-slate-900 hover:border-violet-400 hover:bg-violet-50/70'
+                        }`}
+                      >
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${
+                                selected
+                                  ? 'bg-white/20 text-white'
+                                  : 'bg-violet-100 text-violet-900'
+                              }`}
+                            >
+                              Hướng 0{idx + 1}
+                            </span>
+                            {selected && (
+                              <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-emerald-200">
+                                <CheckCircle2 className="h-3.5 w-3.5" />
+                                Đang chọn
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-sm font-extrabold leading-snug">{app.titleVi}</div>
+                          <p
+                            className={`text-xs font-medium leading-relaxed ${
+                              selected ? 'text-violet-100' : 'text-slate-700'
+                            }`}
+                          >
+                            {app.stanceVi}
+                          </p>
+                        </div>
+                        <div
+                          className={`mt-3 rounded-xl border p-2.5 text-[11.5px] leading-relaxed ${
+                            selected
+                              ? 'border-white/20 bg-white/10 text-violet-50'
+                              : 'border-slate-200 bg-slate-50 text-slate-700'
+                          }`}
+                        >
+                          <span className="font-extrabold">Mở bài mẫu: </span>
+                          {introPreview}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-violet-900">
+                    Chọn nhanh hướng tiếp cận bài viết
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {topic.approaches.map((app) => {
+                      const selected = app.id === approach.id;
+                      return (
+                        <button
+                          key={app.id}
+                          type="button"
+                          onClick={() => onSelectApproach(app.id)}
+                          className={`rounded-xl px-3.5 py-1.5 text-xs font-extrabold transition cursor-pointer ${
+                            selected
+                              ? 'bg-violet-800 text-white shadow-xs'
+                              : 'border border-violet-200 bg-white text-violet-900 hover:bg-violet-100'
+                          }`}
+                        >
+                          {app.titleVi}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div className="rounded-xl border border-violet-200 bg-white px-4 py-2.5 text-sm font-bold text-indigo-950">
+                  <span className="text-violet-800">Mạch 4 đoạn: </span>
+                  {approach.stanceVi}
+                </div>
+              </>
+            )}
           </div>
         )}
 
@@ -986,22 +1068,34 @@ export const WritingStage: React.FC<WritingStageProps> = ({
                 {evaluation.passed ? (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-100 px-3.5 py-1 text-xs font-extrabold uppercase text-emerald-900">
                     <CheckCircle2 className="h-4 w-4" />
-                    <span>Đạt chuẩn mở khóa (&ge; {minCriterionScore.toFixed(1)})</span>
+                    <span>
+                      {isLowerBandTrack
+                        ? `Đạt chuẩn mở khóa (Overall ≥ ${normalizedTarget.toFixed(1)})`
+                        : 'Đạt chuẩn mở khóa (4 tiêu chí ≥ 6.0)'}
+                    </span>
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-300 bg-rose-100 px-3.5 py-1 text-xs font-extrabold uppercase text-rose-900">
                     <AlertCircle className="h-4 w-4" />
-                    <span>Cần chỉnh sửa (&lt; {minCriterionScore.toFixed(1)})</span>
+                    <span>
+                      {isLowerBandTrack
+                        ? `Cần chỉnh sửa (Overall < ${normalizedTarget.toFixed(1)})`
+                        : 'Cần chỉnh sửa (< 6.0)'}
+                    </span>
                   </span>
                 )}
               </div>
               <h3 className="mt-2 text-xl font-extrabold text-slate-900">
                 {evaluation.passed
-                  ? `Chúc mừng! Tất cả 4 tiêu chí đều đạt chuẩn (>= ${minCriterionScore.toFixed(1)})`
-                  : `Chưa đạt điều kiện qua bước (Cần tất cả 4 tiêu chí >= ${minCriterionScore.toFixed(1)})`}
+                  ? isLowerBandTrack
+                    ? `Chúc mừng! Bài viết đạt Overall ${evaluation.scores.overallBand.toFixed(1)} ≥ ${normalizedTarget.toFixed(1)} (theo Band đã chọn)`
+                    : 'Chúc mừng! Tất cả 4 tiêu chí đều đạt chuẩn (≥ 6.0)'
+                  : isLowerBandTrack
+                    ? `Chưa đạt điều kiện qua bước (Cần Overall Band ≥ ${normalizedTarget.toFixed(1)})`
+                    : 'Chưa đạt điều kiện qua bước (Cần tất cả 4 tiêu chí ≥ 6.0)'}
               </h3>
               <p className="mt-1 text-sm font-medium text-slate-600">
-                Điểm số trên chỉ mang tính tham khảo · {evaluation.wordCount} từ · Chấm theo chuẩn PEEL + A → B → C
+                Điểm số trên chỉ mang tính tham khảo · {evaluation.wordCount} từ · Chấm chuẩn mục tiêu Band {normalizedTarget.toFixed(1)} (PEEL + A → B → C)
               </p>
             </div>
 
@@ -1036,21 +1130,35 @@ export const WritingStage: React.FC<WritingStageProps> = ({
               ] as const
             ).map(([label, score, feedback]) => {
               const ok = score >= minCriterionScore;
+              const isSoftLowerBand = !ok && isLowerBandTrack && evaluation.passed;
               return (
                 <div
                   key={label}
                   className={`rounded-2xl border p-4.5 ${
-                    ok ? 'border-emerald-300 bg-emerald-50/70' : 'border-rose-300 bg-rose-50/80'
+                    ok
+                      ? 'border-emerald-300 bg-emerald-50/70'
+                      : isSoftLowerBand
+                        ? 'border-amber-300 bg-amber-50/70'
+                        : 'border-rose-300 bg-rose-50/80'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-extrabold text-slate-900">{label}</span>
                     <span
                       className={`rounded-full px-2.5 py-0.5 font-mono tabular-nums text-sm font-extrabold ${
-                        ok ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'
+                        ok
+                          ? 'bg-emerald-100 text-emerald-900'
+                          : isSoftLowerBand
+                            ? 'bg-amber-100 text-amber-900'
+                            : 'bg-rose-100 text-rose-900'
                       }`}
                     >
-                      {score.toFixed(1)} {ok ? '✓' : `< ${minCriterionScore.toFixed(1)}`}
+                      {score.toFixed(1)}{' '}
+                      {ok
+                        ? '✓'
+                        : isSoftLowerBand
+                          ? `(Mục tiêu ${normalizedTarget.toFixed(1)})`
+                          : `< ${minCriterionScore.toFixed(1)}`}
                     </span>
                   </div>
                   <p className="mt-2.5 text-sm font-medium leading-relaxed text-slate-800">
@@ -1083,7 +1191,7 @@ export const WritingStage: React.FC<WritingStageProps> = ({
             <div className="rounded-2xl border border-violet-200 bg-violet-50/70 p-5">
               <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-violet-900">
                 <Sparkles className="h-4 w-4" />
-                <span>Bản nâng cấp tham khảo chuẩn Band {Math.max(7.5, targetBand).toFixed(1)}+</span>
+                <span>Bản nâng cấp tham khảo chuẩn Band {normalizedTarget.toFixed(1)}</span>
               </div>
               <p className="mt-2.5 font-prompt text-[17px] leading-relaxed text-slate-950">
                 {evaluation.modelUpgradeEn}
@@ -1103,7 +1211,7 @@ export const WritingStage: React.FC<WritingStageProps> = ({
                     <tr>
                       <th className="w-32 px-4 py-3.5">Nhóm lỗi</th>
                       <th className="px-4 py-3.5">Trích dẫn câu gốc &amp; Phân tích</th>
-                      <th className="px-4 py-3.5">Câu sửa chuẩn Band 7.5+ &amp; Nguyên tắc</th>
+                      <th className="px-4 py-3.5">Câu sửa chuẩn Band {normalizedTarget.toFixed(1)} &amp; Nguyên tắc</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-rose-100 bg-white text-sm">

@@ -381,6 +381,16 @@ const CORE_TIER_3_TOPICS: IELTSTopic[] = [
             'In conclusion, while automation inevitably displaces routine labor in the short run, its capacity to elevate efficiency and human potential makes it a predominantly positive trajectory, provided stakeholders mitigate adverse repercussions through continuous education.',
         },
         bandTemplates: {
+          '4.5-5.5': {
+            intro:
+              'Today, artificial intelligence and robots are replacing human workers in [Context]. Even though this causes [Counter-argument], I believe it is a positive change if [Condition].',
+            body1:
+              'First, using machines at work can make some people lose their jobs. Because [Cause A], companies decide to [Mechanism B], and this leads to [Outcome C]. For example, [Concrete Example].',
+            body2:
+              'Second, new technology brings many long-term benefits to society. When [Cause A], businesses can [Mechanism B], helping workers move to [Outcome C]. For example, [Concrete Example].',
+            conclusion:
+              'In conclusion, although automation causes short-term job loss, it is mostly positive because it improves safety and productivity when governments support retraining.',
+          },
           '6.0-6.5': {
             intro:
               'Nowadays, artificial intelligence and robots are replacing human labor in [Context]. Although this change causes [Counter-argument], I believe it is a positive development if [Condition].',
@@ -464,6 +474,16 @@ const CORE_TIER_3_TOPICS: IELTSTopic[] = [
             'In conclusion, unless strict regulatory safeguards are enforced, replacing human labor with AI remains a detrimental trend that undermines livelihoods and widens inequality.',
         },
         bandTemplates: {
+          '4.5-5.5': {
+            intro:
+              'Today, artificial intelligence is taking over many jobs from people. Even though it makes work faster, I think this is a negative trend because it causes job loss and unfair income.',
+            body1:
+              'First, technology changes too fast for many workers. Because [Cause A], older workers cannot [Mechanism B], and this causes [Outcome C]. For example, [Example].',
+            body2:
+              'Second, profits from machines mostly go to big companies. When firms [Cause A], money goes to [Mechanism B], which leads to [Outcome C].',
+            conclusion:
+              'In conclusion, without strong rules to protect workers, replacing people with AI is a negative development.',
+          },
           '6.0-6.5': {
             intro:
               'Today, artificial intelligence is taking over many jobs from human workers. Although it makes factories faster, I think this trend is mainly negative because it causes unemployment and inequality.',
@@ -501,6 +521,97 @@ const CORE_TIER_3_TOPICS: IELTSTopic[] = [
           '03': 'Bên cạnh đó, lợi nhuận từ tự động hóa thường tập trung vào một nhóm nhỏ các tập đoàn sở hữu công nghệ. Khi doanh nghiệp tối ưu hóa hiệu suất vận hành bằng cách cắt giảm quỹ lương, dòng tiền tích lũy sẽ chảy về giới chủ đầu tư thay vì phân bổ cho người lao động. Quá trình này tiếp tục nới rộng khoảng cách thu nhập và làm suy yếu sức mua nội địa của nền kinh tế. Thực tế cho thấy thu nhập của nhóm lao động phổ thông tại nhiều đô thị lớn gần như dậm chân tại chỗ bất chấp tăng trưởng công nghệ.',
           '04': 'Tóm lại, bất chấp những bước nhảy vọt về năng suất, việc để AI thay thế ồ ạt lực lượng lao động là một sự phát triển tiêu cực đối với an sinh xã hội. Các nhà hoạch định chính sách cần sớm ban hành khung pháp lý bảo vệ người lao động và phân phối công bằng thành quả công nghệ.',
           '05': 'Hãy viết hoàn chỉnh cả bài gồm 4 đoạn bằng tiếng Anh học thuật, giữ vững lập trường phê phán có lý lẽ A → B → C chặt chẽ và sử dụng tự nhiên các từ vựng mục tiêu đã học.',
+        },
+      },
+      {
+        id: 'approach-optimistic',
+        titleVi: 'Hướng 3: Đồng ý tích cực mạnh mẽ (Tự động hóa giải phóng con người & tạo ngành mới)',
+        stanceEn:
+          'Replacing routine human labor with AI is an overwhelmingly positive evolution that eliminates hazardous toil, elevates economic output, and unlocks higher-value creative careers.',
+        stanceVi:
+          'Việc AI thay thế lao động lặp lại là bước tiến hoàn toàn tích cực vì loại bỏ công việc nguy hiểm, nâng cao năng suất kinh tế và mở ra nhiều nghề sáng tạo giá trị cao.',
+        introVi:
+          'Giới thiệu xu hướng AI thay thế nhiều công việc của con người. Khẳng định lập trường tích cực dứt khoát: tự động hóa giải phóng sức lao động và nâng cao chất lượng sống.',
+        body1: {
+          pointVi: 'Luận điểm 1: Máy móc đảm nhận công việc nặng nhọc, độc hại và giúp giảm sai sót.',
+          explainChain: {
+            causeA: '(A) Robot và phần mềm AI làm việc chính xác 24/7 trong nhà máy, hầm mỏ và dây chuyền hóa chất.',
+            mechanismB: '(B) Con người được rút khỏi môi trường nguy hiểm và các tác vụ lặp đi lặp lại nhàm chán.',
+            outcomeC: '(C) Tai nạn lao động giảm mạnh đồng thời năng suất và chất lượng sản phẩm tăng vượt bậc.',
+          },
+          exampleVi: 'Ví dụ: Các cánh tay robot trong ngành ô tô thay công nhân hàn xì ở nhiệt độ cao và nâng độ chính xác lắp ráp.',
+          linkVi: 'Rõ ràng, tự động hóa bảo vệ sức khỏe người lao động và tạo ra nhiều của cải hơn.',
+        },
+        body2: {
+          pointVi: 'Luận điểm 2: Năng suất tăng giúp hạ giá thành dịch vụ và sinh ra nhiều ngành nghề mới.',
+          explainChain: {
+            causeA: '(A) Chi phí sản xuất và vận hành bằng AI giảm xuống đáng kể trên quy mô lớn.',
+            mechanismB: '(B) Doanh nghiệp mở rộng đầu tư vào nghiên cứu, y tế, giáo dục và dịch vụ chăm sóc con người.',
+            outcomeC: '(C) Thị trường tạo thêm nhiều việc làm mới đòi hỏi tư duy sáng tạo, đồng cảm và quản trị hệ thống số.',
+          },
+          exampleVi: 'Ví dụ: Sự bùng nổ kinh tế số đã tạo ra hàng triệu công việc về phân tích dữ liệu, thiết kế trải nghiệm và an ninh mạng.',
+          linkVi: 'Bởi thế, sự thay thế công việc cũ luôn đi kèm làn sóng cơ hội nghề nghiệp chất lượng cao hơn.',
+        },
+        conclusionVi:
+          'Tóm lại, để AI đảm nhận lao động phổ thông là bước tiến hoàn toàn tích cực cho an toàn lao động và sự thịnh vượng lâu dài của nhân loại.',
+        templateFrames: {
+          intro:
+            'In modern economies, artificial intelligence increasingly handles tasks once performed by humans. I strongly believe this shift is an overwhelmingly positive development because it improves workplace safety and generates higher-value employment.',
+          body1:
+            'First and foremost, intelligent machines liberate people from hazardous and repetitive work. When [Cause A], workers no longer endure [Mechanism B], resulting in [Outcome C].',
+          body2:
+            'Furthermore, higher productivity creates fresh economic opportunities across society. Because [Cause A], industries can expand [Mechanism B], ultimately leading to [Outcome C].',
+          conclusion:
+            'In conclusion, automating routine work represents a decisive step forward that protects human health and fuels modern prosperity.',
+        },
+        bandTemplates: {
+          '4.5-5.5': {
+            intro:
+              'Nowadays, artificial intelligence is doing many jobs instead of human workers. I strongly believe this is a positive development because it keeps workers safe and creates better new jobs.',
+            body1:
+              'First, machines help people avoid dangerous and boring tasks. When [Cause A], workers stay away from [Mechanism B], which leads to [Outcome C].',
+            body2:
+              'Second, new technology helps the economy grow and creates modern careers. Because [Cause A], companies can build [Mechanism B], helping people find [Outcome C].',
+            conclusion:
+              'In conclusion, letting AI do routine work is a very positive change for safety and future jobs.',
+          },
+          '6.0-6.5': {
+            intro:
+              'In modern economies, artificial intelligence increasingly performs jobs once done by people. I firmly believe this is a positive trend because it reduces dangerous labor and creates more skilled career opportunities.',
+            body1:
+              'First, automated systems protect workers from risky and repetitive tasks. As [Cause A], staff avoid [Mechanism B], which leads to [Outcome C].',
+            body2:
+              'Second, higher business efficiency stimulates growth in new sectors. Since [Cause A], firms can invest in [Mechanism B], creating [Outcome C].',
+            conclusion:
+              'In conclusion, replacing manual jobs with AI brings clear benefits for workplace safety and economic progress.',
+          },
+          '7.0-7.5': {
+            intro:
+              'In modern economies, artificial intelligence increasingly handles tasks once performed by humans. I strongly believe this shift is an overwhelmingly positive development because it elevates workplace safety and generates higher-value employment.',
+            body1:
+              'First and foremost, intelligent machines liberate people from hazardous and repetitive work. When [Cause A], workers no longer endure [Mechanism B], resulting in [Outcome C].',
+            body2:
+              'Furthermore, higher productivity creates fresh economic opportunities across society. Because [Cause A], industries can expand [Mechanism B], ultimately leading to [Outcome C].',
+            conclusion:
+              'In conclusion, automating routine work represents a decisive step forward that protects human health and fuels modern prosperity.',
+          },
+          '8.0-9.0': {
+            intro:
+              'The rapid delegation of human tasks to artificial intelligence marks a transformative milestone in economic history. I contend that this transition is decidedly positive, as it eradicates arduous toil while catalyzing higher-order creative industries.',
+            body1:
+              'Foremost among its merits is the emancipation of labor from perilous and monotonous duties. By deploying [Cause A], enterprises shield personnel from [Mechanism B], thereby yielding [Outcome C].',
+            body2:
+              'Equally compelling is the dynamic job creation spurred by surging productivity. Inasmuch as [Cause A], economies unlock capital to finance [Mechanism B], cultivating [Outcome C].',
+            conclusion:
+              'In conclusion, entrusting routine execution to AI elevates human dignity and propels sustainable economic advancement.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Trong nền kinh tế hiện đại, trí tuệ nhân tạo ngày càng đảm nhận nhiều công việc trước đây do con người thực hiện. Tôi hoàn toàn tin rằng đây là một xu hướng tích cực vượt trội vì nó nâng cao an toàn lao động và tạo ra những việc làm giá trị cao hơn.',
+          '02': 'Trước hết, máy móc thông minh giải phóng con người khỏi những công việc nguy hiểm và lặp đi lặp lại. Khi robot vận hành chính xác 24/7 trong nhà máy và hầm mỏ, người lao động không còn phải chịu đựng môi trường độc hại hay tác vụ nhàm chán, giúp giảm mạnh tai nạn lao động và tăng năng suất. Ví dụ, cánh tay robot trong ngành ô tô đã thay thế công nhân làm việc ở khu vực nhiệt độ cao.',
+          '03': 'Hơn nữa, năng suất cao hơn tạo ra nhiều cơ hội kinh tế mới trên toàn xã hội. Vì chi phí vận hành giảm xuống, các doanh nghiệp có thể mở rộng đầu tư vào nghiên cứu, y tế, giáo dục và dịch vụ sáng tạo, từ đó hình thành hàng loạt công việc đòi hỏi tư duy và sự đồng cảm của con người. Thực tế cho thấy kinh tế số đã tạo ra hàng triệu nghề mới như phân tích dữ liệu và an ninh mạng.',
+          '04': 'Tóm lại, tự động hóa các công việc thường nhật là một bước tiến rõ rệt giúp bảo vệ sức khỏe con người và thúc đẩy thịnh vượng chung. Nhà nước và doanh nghiệp chỉ cần khuyến khích học tập suốt đời để lực lượng lao động nắm bắt trọn vẹn những cơ hội nghề nghiệp mới này.',
+          '05': 'Hãy viết hoàn chỉnh cả bài gồm 4 đoạn bằng tiếng Anh học thuật, giữ vững lập trường ủng hộ tích cực và mạch logic A → B → C.',
         },
       },
     ],
@@ -883,6 +994,16 @@ const CORE_TIER_3_TOPICS: IELTSTopic[] = [
             'In conclusion, raising fuel prices offers limited benefits on its own; meaningful environmental recovery requires combining transport reform with clean energy investment.',
         },
         bandTemplates: {
+          '4.5-5.5': {
+            intro:
+              'Some people say raising fuel prices for vehicles is the best way to protect nature. Even though high petrol costs reduce driving, I disagree that it is the best single solution.',
+            body1:
+              'First, expensive fuel pushes people to cut down short car trips. However, if [Cause A] happens without good buses, workers still [Mechanism B], causing [Outcome C].',
+            body2:
+              'Second, countries need several solutions to fix pollution together. By investing in [Cause A] and [Mechanism B], governments can [Outcome C].',
+            conclusion:
+              'In conclusion, high fuel prices help a little, but clean energy and public transport are much better solutions.',
+          },
           '6.0-6.5': {
             intro:
               'Some people think increasing fuel prices for vehicles is the best way to protect the environment. While expensive petrol can reduce car use, I disagree that it is the most effective single solution.',
@@ -920,6 +1041,188 @@ const CORE_TIER_3_TOPICS: IELTSTopic[] = [
           '03': 'Mặt khác, để tạo chuyển biến bền vững, các quốc gia cần giải quyết trực tiếp những nguyên nhân gốc rễ của sự suy thoái sinh thái như sản xuất công nghiệp và nhiệt điện than. Thay vì chỉ đánh thuế người lái xe, chính phủ nên đầu tư nâng cấp tàu điện ngầm kết hợp ưu đãi nhằm khuyến khích đổi mới công nghệ xanh trong doanh nghiệp. Khi hạ tầng sạch trở nên thuận tiện và hợp túi tiền, toàn xã hội sẽ chủ động chuyển đổi thoát khỏi nhiên liệu hóa thạch. Thực tế tại Bắc Âu cho thấy việc trợ giá xe điện song song phát triển giao thông công cộng mang lại hiệu quả giảm phát thải vượt trội.',
           '04': 'Tóm lại, dù tăng giá nhiên liệu là một công cụ điều tiết hữu ích, nó không thể là biện pháp duy nhất tốt nhất cho bài toán môi trường. Chính phủ cần kết hợp mở rộng hạ tầng giao thông xanh với chuyển đổi năng lượng sạch để đạt hiệu quả lâu dài và công bằng.',
           '05': 'Hãy dịch hoàn chỉnh cả bài 4 đoạn sang tiếng Anh học thuật, thể hiện rõ sự phản biện từ khóa "the best way" và mạch lập luận nhân–quả A → B → C.',
+        },
+      },
+      {
+        id: 'env-strongly-agree',
+        titleVi: 'Hướng 2: Đồng ý hoàn toàn (Tăng giá nhiên liệu là đòn bẩy kinh tế nhanh & trực tiếp nhất)',
+        stanceEn:
+          'I strongly agree that raising fuel prices is the most practical and immediate way to curb vehicular emissions and accelerate the shift toward green mobility.',
+        stanceVi:
+          'Tôi hoàn toàn đồng ý tăng giá nhiên liệu là cách thực tế và nhanh nhất để cắt giảm khí thải giao thông và thúc đẩy chuyển đổi sang phương tiện xanh.',
+        introVi:
+          'Paraphrase đề xuất tăng giá nhiên liệu để giải quyết ô nhiễm môi trường. Khẳng định lập trường đồng ý hoàn toàn vì tác động trực tiếp tới hành vi người tiêu dùng và nguồn thu tái đầu tư.',
+        body1: {
+          pointVi: 'Luận điểm 1: Tác động trực tiếp vào túi tiền làm thay đổi thói quen lái xe ngay lập tức.',
+          explainChain: {
+            causeA: '(A) Khi giá xăng dầu tăng đáng kể, chi phí vận hành xe cá nhân trở nên đắt đỏ hơn rõ rệt.',
+            mechanismB: '(B) Người dân chủ động gộp chuyến đi, đi chung xe hoặc chuyển sang xe buýt, tàu điện và xe đạp.',
+            outcomeC: '(C) Lưu lượng phương tiện phát thải giảm nhanh chóng, kéo giảm khí carbon và khói bụi đô thị.',
+          },
+          exampleVi: 'Ví dụ: Tại các thành phố châu Âu áp thuế xăng cao, tỷ lệ người đi làm bằng tàu điện và xe đạp cao hơn hẳn các đô thị phụ thuộc ô tô.',
+          linkVi: 'Rõ ràng, tín hiệu giá cả thay đổi hành vi nhanh hơn nhiều so với tuyên truyền tự nguyện.',
+        },
+        body2: {
+          pointVi: 'Luận điểm 2: Thúc đẩy doanh nghiệp và người mua chuyển sang công nghệ tiết kiệm năng lượng.',
+          explainChain: {
+            causeA: '(A) Nhu cầu thị trường dịch chuyển từ xe ngốn xăng sang xe điện, xe hybrid và nguồn thu thuế nhiên liệu tăng thêm.',
+            mechanismB: '(B) Các hãng sản xuất buộc phải đầu tư đổi mới động cơ sạch trong khi chính phủ có ngân sách mở rộng hạ tầng xanh.',
+            outcomeC: '(C) Tạo vòng tuần hoàn tích cực giúp giảm phát thải bền vững trên quy mô toàn nền kinh tế.',
+          },
+          exampleVi: 'Ví dụ: Nguồn thu thuế carbon tại Thụy Điển góp phần tài trợ trực tiếp cho mạng lưới xe buýt điện và trạm sạc công cộng.',
+          linkVi: 'Vì vậy, tăng giá nhiên liệu vừa giảm cầu nhiên liệu bẩn vừa tạo vốn cho chuyển đổi xanh.',
+        },
+        conclusionVi:
+          'Tóm lại, tăng giá nhiên liệu phương tiện là công cụ chính sách hiệu quả nhất để cắt giảm ô nhiễm nhanh chóng và dẫn dắt chuyển đổi giao thông bền vững.',
+        templateFrames: {
+          intro:
+            'Raising fuel costs for motor vehicles is frequently proposed as the most direct way to tackle pollution. I completely agree with this view because price signals swiftly alter travel habits and accelerate green innovation.',
+          body1:
+            'First, higher fuel prices deliver an immediate financial incentive to drive less. When [Cause A], motorists naturally choose to [Mechanism B], resulting in [Outcome C].',
+          body2:
+            'Second, expensive fossil fuels encourage long-term clean-technology adoption. As [Cause A], manufacturers and states can [Mechanism B], ultimately achieving [Outcome C].',
+          conclusion:
+            'In conclusion, raising fuel prices remains the most decisive and practical measure to curb emissions and promote sustainable transport.',
+        },
+        bandTemplates: {
+          '4.5-5.5': {
+            intro:
+              'Many people think increasing petrol prices is the best way to solve pollution. I completely agree because higher costs make people drive less and choose cleaner transport.',
+            body1:
+              'First, expensive fuel encourages drivers to save money by cutting car trips. When [Cause A], people decide to [Mechanism B], which leads to [Outcome C].',
+            body2:
+              'Second, high petrol prices push companies to make cleaner cars. Because [Cause A], car makers must [Mechanism B], helping cities achieve [Outcome C].',
+            conclusion:
+              'In conclusion, raising fuel prices is the most effective way to protect the environment.',
+          },
+          '6.0-6.5': {
+            intro:
+              'Increasing the price of vehicle fuel is often seen as the most effective way to protect the environment. I strongly agree with this approach because it quickly reduces car use and encourages cleaner transport choices.',
+            body1:
+              'First, higher fuel costs directly change daily commuting habits. When [Cause A], drivers tend to [Mechanism B], leading to [Outcome C].',
+            body2:
+              'Second, costly petrol pushes both consumers and firms toward green energy. Since [Cause A], businesses invest in [Mechanism B], which helps achieve [Outcome C].',
+            conclusion:
+              'In conclusion, raising fuel prices is the fastest and clearest solution to reduce transport pollution.',
+          },
+          '7.0-7.5': {
+            intro:
+              'Raising fuel costs for motor vehicles is frequently proposed as the most direct way to tackle pollution. I completely agree with this view because price signals swiftly alter travel habits and accelerate green innovation.',
+            body1:
+              'First, higher fuel prices deliver an immediate financial incentive to drive less. When [Cause A], motorists naturally choose to [Mechanism B], resulting in [Outcome C].',
+            body2:
+              'Second, expensive fossil fuels encourage long-term clean-technology adoption. As [Cause A], manufacturers and states can [Mechanism B], ultimately achieving [Outcome C].',
+            conclusion:
+              'In conclusion, raising fuel prices remains the most decisive and practical measure to curb emissions and promote sustainable transport.',
+          },
+          '8.0-9.0': {
+            intro:
+              'Escalating transport fuel levies is widely championed as the paramount remedy for ecological decline. I concur unreservedly with this stance, as calibrated pricing reshapes commuting behavior while funding systemic decarbonization.',
+            body1:
+              'Foremost is the immediacy with which fuel taxation curtails discretionary emissions. Once [Cause A], commuters pivot toward [Mechanism B], precipitously lowering [Outcome C].',
+            body2:
+              'Equally decisive is the market signal sent to automotive and energy sectors. Given that [Cause A], capital flows into [Mechanism B], cementing [Outcome C].',
+            conclusion:
+              'In conclusion, pricing carbon directly at the pump stands as the single most potent policy lever for environmental stewardship.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Tăng giá nhiên liệu cho phương tiện cơ giới thường được đề xuất như cách trực tiếp nhất để giải quyết ô nhiễm môi trường. Tôi hoàn toàn đồng ý với quan điểm này vì tín hiệu giá cả nhanh chóng thay đổi thói quen đi lại và thúc đẩy đổi mới công nghệ xanh.',
+          '02': 'Thứ nhất, giá xăng dầu cao hơn tạo động lực tài chính tức thì giúp giảm lái xe cá nhân. Khi chi phí vận hành xe trở nên đắt đỏ, người đi làm chủ động chuyển sang xe buýt, tàu điện hoặc đi chung xe, qua đó kéo giảm rõ rệt khí thải carbon và khói bụi đô thị. Ví dụ, các thành phố châu Âu áp thuế xăng cao có tỷ lệ đi lại bằng phương tiện công cộng vượt trội.',
+          '03': 'Thứ hai, nhiên liệu hóa thạch đắt đỏ thúc đẩy xã hội chuyển sang công nghệ sạch dài hạn. Khi nhu cầu chuyển dịch sang xe tiết kiệm nhiên liệu và chính phủ có thêm nguồn thu thuế môi trường, các hãng xe đẩy mạnh sản xuất xe điện còn nhà nước mở rộng hạ tầng xanh, tạo hiệu quả giảm phát thải bền vững.',
+          '04': 'Tóm lại, tăng giá nhiên liệu là biện pháp quyết đoán và thực tế nhất để kiềm chế khí thải giao thông. Chính phủ nên kết hợp tái đầu tư phần thuế thu được vào mạng lưới tàu xe sạch để người dân dễ dàng chuyển đổi.',
+          '05': 'Hãy dịch hoàn chỉnh cả bài 4 đoạn sang tiếng Anh học thuật, bảo vệ vững chắc lập trường đồng ý hoàn toàn theo mạch A → B → C.',
+        },
+      },
+      {
+        id: 'env-strongly-disagree',
+        titleVi: 'Hướng 3: Phản đối hoàn toàn (Tăng giá xăng gây bất công & không chạm gốc rễ)',
+        stanceEn:
+          'I completely disagree that raising fuel prices is the best solution, as it unfairly penalizes low-income commuters while leaving industrial and energy pollution untouched.',
+        stanceVi:
+          'Tôi hoàn toàn phản đối coi tăng giá xăng là cách tốt nhất vì chính sách này trừng phạt bất công người thu nhập thấp và bỏ sót nguồn ô nhiễm công nghiệp lớn hơn.',
+        introVi:
+          'Nêu đề xuất tăng giá nhiên liệu để giải quyết vấn đề môi trường. Khẳng định không đồng ý vì tính bất công xã hội và hiệu quả sinh thái hạn chế so với cải cách công nghiệp, năng lượng.',
+        body1: {
+          pointVi: 'Luận điểm 1: Đánh thuế xăng dầu đánh mạnh vào người lao động nghèo thiếu lựa chọn thay thế.',
+          explainChain: {
+            causeA: '(A) Phần lớn người đi làm ngoại ô và tài xế vận tải không có tàu điện thuận tiện.',
+            mechanismB: '(B) Họ vẫn phải mua xăng hằng ngày để đi làm và vận chuyển hàng hóa thiết yếu.',
+            outcomeC: '(C) Hệ quả là chi phí sinh hoạt và giá thực phẩm tăng cao, gây bất công cho hộ thu nhập thấp mà lượng xe ít giảm.',
+          },
+          exampleVi: 'Ví dụ: Nhiều đợt tăng thuế nhiên liệu từng châm ngòi cho làn sóng phản đối của người lao động nông thôn phụ thuộc hoàn toàn vào xe cá nhân.',
+          linkVi: 'Bởi vậy, biện pháp này gây tổn hại an sinh nhiều hơn là cứu môi trường.',
+        },
+        body2: {
+          pointVi: 'Luận điểm 2: Khủng hoảng môi trường chủ yếu đến từ nhà máy điện than, công nghiệp nặng và phá rừng.',
+          explainChain: {
+            causeA: '(A) Phương tiện cá nhân chỉ chiếm một phần nhỏ trong tổng phát thải khí nhà kính và rác thải toàn cầu.',
+            mechanismB: '(B) Nếu chính phủ chỉ tăng giá xăng mà bỏ qua kiểm soát khí thải nhà máy, đầu tư điện tái tạo và luật bảo vệ rừng.',
+            outcomeC: '(C) Các vấn đề môi trường cốt lõi vẫn tiếp diễn nghiêm trọng hơn theo thời gian.',
+          },
+          exampleVi: 'Ví dụ: Chuyển đổi từ nhiệt điện than sang điện mặt trời và siết chuẩn khí thải công nghiệp giúp cắt giảm ô nhiễm gấp nhiều lần thuế xăng.',
+          linkVi: 'Do đó, tập trung vào cải cách năng lượng và công nghiệp mới là giải pháp tốt nhất.',
+        },
+        conclusionVi:
+          'Tóm lại, tăng giá nhiên liệu không phải cách tốt nhất cho môi trường; chính phủ cần ưu tiên năng lượng tái tạo và kiểm soát ô nhiễm công nghiệp thay vì tăng gánh nặng lên người đi làm.',
+        templateFrames: {
+          intro:
+            'Some claim that raising fuel prices is the finest way to solve environmental problems. I strongly disagree with this view because higher petrol costs burden ordinary workers unfairly while failing to address major industrial pollution.',
+          body1:
+            'First, expensive fuel acts as an unfair tax on low-income households. Because [Cause A], working families still [Mechanism B], causing [Outcome C].',
+          body2:
+            'Second, vehicle emissions are only one part of global ecological damage. Since [Cause A], failing to target [Mechanism B] leaves [Outcome C] largely unresolved.',
+          conclusion:
+            'In conclusion, raising fuel prices is far from the best solution; governments should instead regulate heavy industry and invest in clean energy.',
+        },
+        bandTemplates: {
+          '4.5-5.5': {
+            intro:
+              'Some people say making petrol more expensive is the best way to protect the environment. I completely disagree because it hurts poor workers and does not stop factory pollution.',
+            body1:
+              'First, high fuel prices make daily life harder for ordinary families. Because [Cause A], workers must still [Mechanism B], which causes [Outcome C].',
+            body2:
+              'Second, cars are not the biggest cause of environmental damage. Since [Cause A], governments should focus on [Mechanism B] to fix [Outcome C].',
+            conclusion:
+              'In conclusion, raising fuel prices is not the best answer; clean power and factory rules are much better.',
+          },
+          '6.0-6.5': {
+            intro:
+              'Some argue that raising fuel prices is the best solution to environmental problems. I strongly disagree because this policy harms low-income workers and ignores bigger polluters like factories.',
+            body1:
+              'First, costly fuel puts unfair pressure on working families. Because [Cause A], commuters still need to [Mechanism B], leading to [Outcome C].',
+            body2:
+              'Second, private cars are only one source of pollution. Since [Cause A], states should focus on [Mechanism B] rather than petrol taxes to solve [Outcome C].',
+            conclusion:
+              'In conclusion, higher fuel costs are neither fair nor sufficient; investing in clean energy is a far better approach.',
+          },
+          '7.0-7.5': {
+            intro:
+              'Some claim that raising fuel prices is the finest way to solve environmental problems. I strongly disagree with this view because higher petrol costs burden ordinary workers unfairly while failing to address major industrial pollution.',
+            body1:
+              'First, expensive fuel acts as an unfair tax on low-income households. Because [Cause A], working families still [Mechanism B], causing [Outcome C].',
+            body2:
+              'Second, vehicle emissions are only one part of global ecological damage. Since [Cause A], failing to target [Mechanism B] leaves [Outcome C] largely unresolved.',
+            conclusion:
+              'In conclusion, raising fuel prices is far from the best solution; governments should instead regulate heavy industry and invest in clean energy.',
+          },
+          '8.0-9.0': {
+            intro:
+              'Proponents contend that hiking motor fuel duties is the supreme remedy for ecological crises. I fundamentally disagree, as regressive energy taxes penalize vulnerable commuters while leaving systemic industrial emissions unaddressed.',
+            body1:
+              'Primarily, escalating petrol prices inflict disproportionate hardship on outer-urban workers. Because [Cause A], households absorb [Mechanism B], culminating in [Outcome C].',
+            body2:
+              'More importantly, private transport represents only a fraction of planetary degradation. Given that [Cause A], neglecting [Mechanism B] ensures [Outcome C] persists unabated.',
+            conclusion:
+              'In conclusion, penalizing motorists at the pump is counterproductive; decisive reform must target coal power and industrial regulation.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Một số người cho rằng tăng giá nhiên liệu là cách tốt nhất để giải quyết các vấn đề môi trường. Tôi hoàn toàn không đồng ý với quan điểm này vì xăng dầu đắt đỏ gây gánh nặng bất công lên người lao động bình thường trong khi bỏ qua ô nhiễm công nghiệp quy mô lớn.',
+          '02': 'Thứ nhất, nhiên liệu đắt đỏ đóng vai trò như một sắc thuế bất công đối với hộ thu nhập thấp. Vì người lao động ngoại ô thiếu mạng lưới tàu điện thay thế, họ vẫn phải đổ xăng đi làm hằng ngày, khiến chi phí sinh hoạt và giá hàng hóa leo thang mà lượng xe ít giảm. Thực tế tại nhiều nước cho thấy tăng thuế xăng từng gây phản ứng gay gắt từ người lao động nông thôn.',
+          '03': 'Thứ hai, khí thải xe cộ chỉ là một phần của suy thoái sinh thái toàn cầu. Vì sản xuất công nghiệp, nhiệt điện than và phá rừng mới là nguồn phát thải chủ yếu, nếu không đầu tư năng lượng tái tạo và siết chuẩn nhà máy thì khủng hoảng môi trường vẫn không được giải quyết tận gốc.',
+          '04': 'Tóm lại, tăng giá nhiên liệu không phải là giải pháp tối ưu cho môi trường. Chính phủ nên tập trung điều tiết khí thải công nghiệp và trợ giá chuyển đổi năng lượng sạch thay vì đặt gánh nặng chi phí lên người dân.',
+          '05': 'Hãy dịch hoàn chỉnh cả bài 4 đoạn sang tiếng Anh học thuật, nêu bật lập trường phản đối có căn cứ kinh tế – môi trường.',
         },
       },
     ],
@@ -1302,6 +1605,16 @@ const CORE_TIER_3_TOPICS: IELTSTopic[] = [
             'In conclusion, while foundational scholarship builds lifelong intellectual resilience, integrating practical career preparation remains essential for graduate employability.',
         },
         bandTemplates: {
+          '4.5-5.5': {
+            intro:
+              'Some people believe universities should teach academic knowledge, while others think they should focus on job skills. This essay looks at both sides and argues that universities should combine both.',
+            body1:
+              'On the one hand, academic knowledge develops strong thinking skills. Because [Cause A], graduates can adapt when jobs [Mechanism B], leading to [Outcome C].',
+            body2:
+              'On the other hand, practical training helps young people get hired faster. When schools provide internships to [Mechanism B], students gain [Outcome C].',
+            conclusion:
+              'In conclusion, mixing theory with practical job training is the best way for universities to support students.',
+          },
           '6.0-6.5': {
             intro:
               'People disagree about whether universities should teach academic knowledge or practical job skills. This essay will discuss both views and explain why schools should strike a balance between them.',
@@ -1339,6 +1652,188 @@ const CORE_TIER_3_TOPICS: IELTSTopic[] = [
           '03': 'Tuy nhiên, quan điểm coi trọng đào tạo định hướng nghề nghiệp cũng mang tính thực tiễn cao, và đây là yếu tố không thể tách rời khỏi chương trình hiện đại. Trên thực tế, doanh nghiệp kỳ vọng sự sẵn sàng cho nghề nghiệp thực tế ở ứng viên mới ra trường. Bằng cách kết hợp các học phần thực tập để thu hẹp khoảng cách giữa giảng đường và nơi làm việc, đại học có thể trang bị cho sinh viên tốt nghiệp những kỹ năng ứng dụng thiết thực và tạo bước chuyển tiếp suôn sẻ vào thị trường lao động.',
           '04': 'Tóm lại, dù tri thức học thuật tạo nền móng cho sự linh hoạt lâu dài, việc lồng ghép trải nghiệm nghề nghiệp vẫn vô cùng cần thiết cho sinh viên. Các trường đại học nên chủ động hợp tác với doanh nghiệp để thiết kế chương trình thực tập gắn liền thực tiễn.',
           '05': 'Hãy viết hoàn chỉnh cả bài gồm 4 đoạn bằng tiếng Anh học thuật, đảm bảo phân tích cân xứng cả 2 quan điểm và lồng ghép quan điểm cá nhân mạch lạc.',
+        },
+      },
+      {
+        id: 'edu-academic-first',
+        titleVi: 'Hướng 2: Thảo luận 2 chiều & Nghiêng về Kiến thức Học thuật nền tảng',
+        stanceEn:
+          'While job-specific modules assist initial recruitment, I believe universities should primarily prioritize academic knowledge because foundational thinking ensures lifelong adaptability.',
+        stanceVi:
+          'Dù học phần nghề giúp xin việc ban đầu, tôi tin đại học nên ưu tiên kiến thức học thuật nền tảng vì tư duy sâu sắc giúp người học thích ứng suốt đời.',
+        introVi:
+          'Nêu tranh luận giữa kiến thức hàn lâm và đào tạo nghề cụ thể tại đại học. Thảo luận cả hai phía và khẳng định lập trường nghiêng về sứ mệnh học thuật nền tảng.',
+        body1: {
+          pointVi: 'Quan điểm đối lập: Vì sao nhiều người đòi hỏi đại học dạy kỹ năng nghề nghiệp cụ thể.',
+          explainChain: {
+            causeA: '(A) Học phí tăng cao khiến sinh viên kỳ vọng thu hồi vốn nhanh ngay sau khi tốt nghiệp.',
+            mechanismB: '(B) Doanh nghiệp ưu tiên ứng viên thành thạo phần mềm, quy trình thực tế để giảm chi phí đào tạo lại.',
+            outcomeC: '(C) Do đó, các khóa học hướng nghề tăng triển vọng có việc làm ngay trong ngắn hạn.',
+          },
+          exampleVi: 'Ví dụ: Sinh viên kế toán được thực hành phần mềm thuế trên lớp dễ bắt nhịp công việc ngay tuần đầu.',
+          linkVi: 'Tuy nhiên, kỹ năng phần mềm cụ thể thường nhanh chóng lỗi thời chỉ sau vài năm.',
+        },
+        body2: {
+          pointVi: 'Quan điểm ưu tiên (Học thuật): Giá trị bền vững của tư duy phản biện và tri thức nền tảng.',
+          explainChain: {
+            causeA: '(A) Tri thức hàn lâm và nghiên cứu độc lập rèn luyện năng lực phân tích bản chất vấn đề.',
+            mechanismB: '(B) Khi công nghệ thay đổi hoặc người lao động chuyển đổi nghề nghiệp nhiều lần, tư duy nền tảng giúp họ tự học nhanh chóng.',
+            outcomeC: '(C) Tránh biến đại học thành trung tâm dạy nghề ngắn hạn và bảo đảm sức bền trí tuệ suốt sự nghiệp.',
+          },
+          exampleVi: 'Ví dụ: Sinh viên nắm vững nguyên lý kinh tế học và thống kê dễ thăng tiến lên vai trò hoạch định chiến lược thay vì chỉ thao tác công cụ.',
+          linkVi: 'Vì thế, giữ vững chuẩn mực học thuật phải là ưu tiên cốt lõi của giáo dục đại học.',
+        },
+        conclusionVi:
+          'Tóm lại, dù kỹ năng nghề hữu ích cho bước khởi đầu, đại học vẫn cần đặt trọng tâm vào tri thức học thuật để bảo đảm năng lực thích ứng lâu dài cho sinh viên.',
+        templateFrames: {
+          intro:
+            'Opinions differ on whether universities should concentrate on scholarly knowledge or vocational preparation. Having examined both viewpoints, I contend that academic mastery must remain the foremost priority of higher education.',
+          body1:
+            'Proponents of career-oriented degrees highlight immediate employability. Given [Cause A], graduates equipped with practical tools meet [Mechanism B], thereby securing [Outcome C].',
+          body2:
+            'Nevertheless, universities exist primarily to cultivate deep intellectual adaptability. Because [Cause A], rigorous theoretical study ensures that when industries evolve, alumni possess [Mechanism B] and achieve [Outcome C].',
+          conclusion:
+            'In conclusion, while workplace readiness helps in the short run, prioritizing academic knowledge equips students for decades of career change.',
+        },
+        bandTemplates: {
+          '4.5-5.5': {
+            intro:
+              'Some people believe universities should focus on academic theory, while others prefer job skills. This essay looks at both views and explains why academic knowledge is more important.',
+            body1:
+              'On the one hand, job training helps graduates find work quickly. Because [Cause A], companies prefer staff who know [Mechanism B], leading to [Outcome C].',
+            body2:
+              'On the other hand, academic subjects give students lifelong thinking skills. Since [Cause A], graduates can easily learn new things when tools change, bringing [Outcome C].',
+            conclusion:
+              'In conclusion, job skills help at first, but academic knowledge is much more useful for a whole career.',
+          },
+          '6.0-6.5': {
+            intro:
+              'People hold different views on whether universities should focus on academic subjects or job training. While vocational skills ease early employment, I believe academic knowledge should remain the core focus.',
+            body1:
+              'On the one hand, career-focused courses answer immediate labor market demands. Because [Cause A], graduates with practical experience satisfy [Mechanism B], improving [Outcome C].',
+            body2:
+              'On the other hand, theoretical education builds lasting analytical habits. Since [Cause A], strong academic foundations enable adults to [Mechanism B], securing [Outcome C].',
+            conclusion:
+              'In conclusion, despite short-term hiring advantages of job training, universities should prioritize academic depth for long-term adaptability.',
+          },
+          '7.0-7.5': {
+            intro:
+              'Opinions differ on whether universities should concentrate on scholarly knowledge or vocational preparation. Having examined both viewpoints, I contend that academic mastery must remain the foremost priority of higher education.',
+            body1:
+              'Proponents of career-oriented degrees highlight immediate employability. Given [Cause A], graduates equipped with practical tools meet [Mechanism B], thereby securing [Outcome C].',
+            body2:
+              'Nevertheless, universities exist primarily to cultivate deep intellectual adaptability. Because [Cause A], rigorous theoretical study ensures that when industries evolve, alumni possess [Mechanism B] and achieve [Outcome C].',
+            conclusion:
+              'In conclusion, while workplace readiness helps in the short run, prioritizing academic knowledge equips students for decades of career change.',
+          },
+          '8.0-9.0': {
+            intro:
+              'Whether tertiary institutions ought to privilege foundational scholarship or vocational readiness sparks enduring debate. Weighing both perspectives, I maintain that preserving rigorous academic inquiry is paramount to future-proofing graduates.',
+            body1:
+              'Advocates of job-specific training rightly point to transitional efficiency. Under [Cause A], applied graduates satisfy [Mechanism B], accelerating [Outcome C].',
+            body2:
+              'Yet reducing universities to credential mills commodifies higher education. Insofar as [Cause A], conceptual mastery fosters [Mechanism B], safeguarding [Outcome C] across volatile careers.',
+            conclusion:
+              'In conclusion, short-term occupational skills are best acquired on the job, whereas universities must anchor lifelong intellectual resilience.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Quan điểm khác nhau xoay quanh việc đại học nên tập trung vào tri thức học thuật hay chuẩn bị nghề nghiệp cụ thể. Sau khi xem xét cả hai góc nhìn, tôi cho rằng làm chủ kiến thức hàn lâm vẫn phải là ưu tiên hàng đầu của giáo dục đại học.',
+          '02': 'Những người ủng hộ bằng cấp định hướng nghề nghiệp nhấn mạnh khả năng có việc làm ngay. Trước áp lực học phí cao, sinh viên có kỹ năng ứng dụng dễ đáp ứng kỳ vọng của nhà tuyển dụng và nhanh chóng ổn định công việc đầu tiên. Ví dụ, sinh viên được thực hành phần mềm chuyên ngành thường ít cần đào tạo lại khi mới nhận việc.',
+          '03': 'Tuy nhiên, sứ mệnh cốt lõi của đại học là nuôi dưỡng khả năng thích ứng trí tuệ dài hạn. Vì tri thức nền tảng rèn luyện tư duy phản biện và nghiên cứu độc lập, sinh viên tốt nghiệp có thể tự học các công nghệ mới khi kỹ năng kỹ thuật hẹp trở nên lỗi thời, bảo đảm bước tiến sự nghiệp suốt nhiều thập kỷ.',
+          '04': 'Tóm lại, dù kỹ năng nghề giúp ích trong ngắn hạn, ưu tiên kiến thức học thuật trang bị cho sinh viên sức bền tư duy trước mọi biến động việc làm. Doanh nghiệp có thể đào tạo quy trình cụ thể tại chỗ, còn đại học cần giữ vững chiều sâu học thuật.',
+          '05': 'Hãy viết hoàn chỉnh cả bài 4 đoạn bằng tiếng Anh học thuật, thảo luận đủ 2 chiều và bảo vệ lập trường nghiêng về học thuật.',
+        },
+      },
+      {
+        id: 'edu-career-first',
+        titleVi: 'Hướng 3: Thảo luận 2 chiều & Nghiêng về Đào tạo Nghề nghiệp thực tiễn',
+        stanceEn:
+          'Although theoretical knowledge has intellectual merit, I believe universities should place greater emphasis on career-oriented training to curb graduate unemployment and close skill gaps.',
+        stanceVi:
+          'Dù kiến thức lý thuyết có giá trị trí tuệ, tôi tin đại học nên chú trọng hơn vào đào tạo kỹ năng nghề nghiệp để giảm thất nghiệp cử nhân và thu hẹp khoảng cách kỹ năng.',
+        introVi:
+          'Nêu tranh luận giữa giảng dạy lý thuyết và kỹ năng nghề nghiệp tại đại học. Thảo luận cả hai phía và nêu quan điểm nghiêng về định hướng nghề nghiệp thực tiễn.',
+        body1: {
+          pointVi: 'Quan điểm đối lập: Giá trị truyền thống của kiến thức hàn lâm rộng mở.',
+          explainChain: {
+            causeA: '(A) Các môn lý thuyết giúp sinh viên hiểu nguyên lý khoa học và tư duy trừu tượng.',
+            mechanismB: '(B) Người học có khả năng tự nghiên cứu sâu hơn nếu theo đuổi con đường học giả hoặc bậc sau đại học.',
+            outcomeC: '(C) Góp phần nuôi dưỡng tri thức khoa học cơ bản cho xã hội.',
+          },
+          exampleVi: 'Ví dụ: Nghiên cứu sinh vật lý lý thuyết cần nhiều năm đọc tài liệu hàn lâm trước khi làm thực nghiệm.',
+          linkVi: 'Dù vậy, phần đông sinh viên ra trường đi làm doanh nghiệp chứ không làm nghiên cứu thuần túy.',
+        },
+        body2: {
+          pointVi: 'Quan điểm ưu tiên (Hướng nghiệp): Giải quyết thất nghiệp trẻ và đáp ứng thị trường thực tế.',
+          explainChain: {
+            causeA: '(A) Nhiều cử nhân thiếu kỹ năng thực hành phải thất nghiệp hoặc làm trái ngành dù giữ bằng giỏi.',
+            mechanismB: '(B) Khi đại học lồng ghép thực tập doanh nghiệp, dự án thật và kỹ năng mềm chuyên môn vào chương trình chính.',
+            outcomeC: '(C) Sinh viên chuyển tiếp suôn sẻ vào thị trường lao động, nâng cao thu nhập và giảm chi phí đào tạo lại cho xã hội.',
+          },
+          exampleVi: 'Ví dụ: Các trường đại học công nghệ tại Đức gắn kết chặt chẽ kỳ thực tập trả lương với doanh nghiệp giúp tỷ lệ có việc làm sau tốt nghiệp rất cao.',
+          linkVi: 'Bởi thế, định hướng nghề nghiệp thực tiễn mang lại lợi ích thiết thực nhất cho đa số người học.',
+        },
+        conclusionVi:
+          'Tóm lại, dù tri thức hàn lâm rất đáng trân trọng, các trường đại học hiện đại cần ưu tiên chuẩn bị kỹ năng nghề nghiệp cụ thể để sinh viên tự tin lập nghiệp.',
+        templateFrames: {
+          intro:
+            'Higher education faces growing debate over whether to stress abstract scholarship or job-ready competencies. While academic theory retains cultural value, I argue that universities should prioritize preparing students for specific careers.',
+          body1:
+            'Admittedly, pure academic study serves an important intellectual role. Through [Cause A], aspiring researchers develop [Mechanism B], supporting [Outcome C].',
+          body2:
+            'However, for the vast majority of undergraduates, vocational readiness is paramount. Because [Cause A], embedding [Mechanism B] ensures graduates enjoy [Outcome C].',
+          conclusion:
+            'In conclusion, although academic inquiry benefits future scholars, career-focused curricula deliver the most urgent value for today’s youth.',
+        },
+        bandTemplates: {
+          '4.5-5.5': {
+            intro:
+              'Some people say universities should focus on academic theory, while others think they must teach specific job skills. While theory has some value, I believe practical career skills are more important today.',
+            body1:
+              'On the one hand, academic lessons help students understand big ideas. Through [Cause A], some learners gain [Mechanism B], which helps [Outcome C].',
+            body2:
+              'On the other hand, most students go to university to find a good job. Because [Cause A], adding [Mechanism B] gives young people [Outcome C].',
+            conclusion:
+              'In conclusion, teaching clear job skills is the best way for universities to prevent youth unemployment.',
+          },
+          '6.0-6.5': {
+            intro:
+              'Universities are divided between teaching broad academic theory and preparing students for concrete careers. Although scholarly subjects develop critical thinking, I believe career-oriented training deserves greater priority.',
+            body1:
+              'On the one hand, theoretical courses remain useful for certain fields. By studying [Cause A], future academics strengthen [Mechanism B], advancing [Outcome C].',
+            body2:
+              'On the other hand, modern economies demand immediately employable graduates. Because [Cause A], offering [Mechanism B] enables students to achieve [Outcome C].',
+            conclusion:
+              'In conclusion, while theory retains value for research, prioritizing job preparation solves graduate unemployment far more effectively.',
+          },
+          '7.0-7.5': {
+            intro:
+              'Higher education faces growing debate over whether to stress abstract scholarship or job-ready competencies. While academic theory retains cultural value, I argue that universities should prioritize preparing students for specific careers.',
+            body1:
+              'Admittedly, pure academic study serves an important intellectual role. Through [Cause A], aspiring researchers develop [Mechanism B], supporting [Outcome C].',
+            body2:
+              'However, for the vast majority of undergraduates, vocational readiness is paramount. Because [Cause A], embedding [Mechanism B] ensures graduates enjoy [Outcome C].',
+            conclusion:
+              'In conclusion, although academic inquiry benefits future scholars, career-focused curricula deliver the most urgent value for today’s youth.',
+          },
+          '8.0-9.0': {
+            intro:
+              'Whether higher education ought to remain a bastion of abstract inquiry or pivot toward occupational readiness sparks intense debate. While scholarly breadth holds undeniable merit, I contend that universities must prioritize career-specific preparation in an unforgiving labor market.',
+            body1:
+              'Supporters of traditional scholarship emphasize foundational inquiry. By fostering [Cause A], theoretical curricula sustain [Mechanism B], enriching [Outcome C].',
+            body2:
+              'Nevertheless, academic detachment leaves countless alumni underemployed. Given that [Cause A], integrating [Mechanism B] bridges the skills gap and secures [Outcome C].',
+            conclusion:
+              'In conclusion, elevating vocational readiness transforms degrees from abstract credentials into reliable engines of social mobility.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Giáo dục đại học đang đứng trước tranh luận ngày càng lớn về việc chú trọng kiến thức hàn lâm trừu tượng hay năng lực sẵn sàng cho công việc. Dù lý thuyết học thuật giữ giá trị trí tuệ nhất định, tôi cho rằng các trường đại học nên ưu tiên chuẩn bị cho sinh viên kỹ năng nghề nghiệp cụ thể.',
+          '02': 'Phải thừa nhận rằng học tập học thuật thuần túy đóng vai trò quan trọng cho giới nghiên cứu. Thông qua tiếp cận nguyên lý khoa học cơ bản, những người theo đuổi bậc sau đại học rèn luyện phương pháp nghiên cứu độc lập để đóng góp vào tri thức chung của xã hội.',
+          '03': 'Tuy nhiên, đối với đại đa số sinh viên, sự sẵn sàng nghề nghiệp mang ý nghĩa quyết định. Thực tế nhiều cử nhân thất nghiệp hoặc làm trái ngành vì thiếu kinh nghiệm thực hành; khi nhà trường lồng ghép thực tập doanh nghiệp và dự án thực tế vào chương trình chính, sinh viên sẽ chuyển tiếp suôn sẻ vào thị trường lao động và đáp ứng ngay kỳ vọng nhà tuyển dụng.',
+          '04': 'Tóm lại, dù nghiên cứu hàn lâm cần thiết cho học giả tương lai, chương trình đào tạo định hướng nghề nghiệp mang lại giá trị cấp thiết nhất cho thế hệ trẻ hôm nay. Các trường đại học nên cập nhật giáo trình sát thực tế ngành nghề để bảo đảm sinh viên vững vàng lập nghiệp.',
+          '05': 'Hãy viết hoàn chỉnh cả bài 4 đoạn bằng tiếng Anh học thuật, thảo luận đủ 2 chiều và bảo vệ lập trường ưu tiên đào tạo nghề nghiệp.',
         },
       },
     ],

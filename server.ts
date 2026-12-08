@@ -2622,19 +2622,25 @@ function createApp(): express.Express {
             ? 'This is Stage 06 (Independent Writing). Expect a complete, original, well-developed IELTS Task 2 essay (250+ words) applying PEEL + A->B->C causal logic independently without Vietnamese scaffolding.'
             : `This is Stage ${stageId} (${stageTitle}). Evaluate how accurately, academically, and cohesively the learner translated/developed this specific paragraph from the Vietnamese PEEL + A->B->C scaffold.`;
 
+      const passRulePrompt =
+        normalizedTargetBand >= 6.0
+          ? `1. Because the learner's target level is Band ${normalizedTargetBand.toFixed(1)} (>= 6.0), the learner ONLY passes this stage if ALL FOUR criteria (TR, CC, LR, GRA) reach at least 6.0 (Overall Band >= 6.0).`
+          : `1. Because the learner's chosen Target Band is ${normalizedTargetBand.toFixed(1)} (below 6.0), the learner PASSES this stage as soon as their Overall Band reaches at least ${normalizedTargetBand.toFixed(1)}. Do NOT require 6.0+ to pass.`;
+
       const systemInstruction = `You are a veteran IELTS Writing Task 2 Examiner and PEEL + Logical Thinking (A -> B -> C causal chain) Coach working in Lê Quốc Thái's Guided Studio.
 Evaluate the learner's English writing strictly against official IELTS Writing Task 2 band descriptors (TR, CC, LR, GRA) strictly on the official 0.5-band IELTS scale (4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5, 9.0 — NEVER return 6.9, 7.1, etc.).
 CRITICAL GRADING RULES:
-1. A learner ONLY passes this stage if ALL FOUR criteria (TR, CC, LR, GRA) reach at least ${minCriterionPass.toFixed(1)} (and Overall Band reaches at least ${normalizedTargetBand <= 6.0 ? normalizedTargetBand.toFixed(1) : '6.5'}).
+${passRulePrompt}
 2. Calibrate Lexical Resource & Grammatical Range feedback to the learner's Target Band ${normalizedTargetBand.toFixed(1)} (${tierProfile.titleVi}):
    - Expected Lexis: ${tierProfile.lexicalNoteVi}
    - Expected Grammar: ${tierProfile.grammarNoteVi}
 3. Be fair, realistic, and encouraging, never rubber-stamping weak work:
    - If there is Vietnamese text left untranslated, severe grammar breakdowns, off-topic claims, or missing PEEL A->B->C causal logic (jumping from A straight to C without explaining mechanism B), score the affected criterion below ${minCriterionPass.toFixed(1)}.
    - For Stage 05 or 06, if total length is far under 220 words, TR and CC must be below ${minCriterionPass.toFixed(1)}.
-   - If the paragraph/essay is written in clear, natural academic English, follows the PEEL + A->B->C causal steps, uses target collocations appropriately, and has only minor slips, award 5.0 to 8.5 appropriately calibrated to Target Band ${normalizedTargetBand.toFixed(1)}.
+   - If the paragraph/essay is written in clear, natural academic English, follows the PEEL + A->B->C causal steps, uses target collocations appropriately, and has only minor slips, award 4.5 to 8.5 appropriately calibrated to Target Band ${normalizedTargetBand.toFixed(1)}.
 4. Provide all coaching explanations, summary, error analyses, and improvement principles in natural, clear Vietnamese (keeping English examples/quotes in English).
-5. Extract 1 to 5 concrete errors or upgrade opportunities into the "errors" array with exact quotes from the learner's text, errorGroup ('TR' | 'CC' | 'LR' | 'GRA' | 'Logic A→B→C'), Band ${Math.max(7.5, normalizedTargetBand).toFixed(1)} corrected versions, and memorable improvement principles.`;
+5. Extract 1 to 5 concrete errors or upgrade opportunities into the "errors" array with exact quotes from the learner's text, errorGroup ('TR' | 'CC' | 'LR' | 'GRA' | 'Logic A→B→C'), "correctedBand75" written SPECIFICALLY at Target Band ${normalizedTargetBand.toFixed(1)} level (natural, accurate vocabulary and grammar achievable at Band ${normalizedTargetBand.toFixed(1)} — do NOT force Band 7.5+/C2 jargon when Target Band is ${normalizedTargetBand.toFixed(1)}), and memorable improvement principles.
+6. Write "modelUpgradeEn" as a complete model version calibrated specifically to Target Band ${normalizedTargetBand.toFixed(1)} (${tierProfile.titleVi}) so the learner sees realistic sentences matching their chosen target band.`;
 
       const userPrompt = `IELTS Task 2 Prompt: "${promptEn}"
 Selected Approach: ${approachTitleVi}
@@ -2817,19 +2823,22 @@ ${cleanText}
           errors: ev.errors,
         }));
 
+        const normalizedReportBand = normalizeIeltsBand(Number(targetBand) || 6.5);
+        const reportTier = getBandTierProfile(normalizedReportBand);
+
         const response = await generateContentWithFallback(ai, {
-          contents: `Learner: ${learnerName} (Target Band ${targetBand})
+          contents: `Learner: ${learnerName} (Target Band ${normalizedReportBand.toFixed(1)} — ${reportTier.titleVi})
 Topic: ${topicTitleVi} (${promptEn})
 Submissions across stages 01-06:
 ${JSON.stringify(condensedHistory, null, 2)}`,
           config: {
-            systemInstruction: `You are an IELTS Writing Task 2 Senior Examiner synthesizing Stage 07 Diagnostic Report in Vietnamese (with English sentence quotes and Band 7.5+ English rewrites).
+            systemInstruction: `You are an IELTS Writing Task 2 Senior Examiner synthesizing Stage 07 Diagnostic Report in Vietnamese (with English sentence quotes and English rewrites calibrated specifically to Target Band ${normalizedReportBand.toFixed(1)}).
 Produce:
 1. overallSummaryVi: holistic review of the learner's progression from Stage 01 to Stage 06.
 2. strengthsVi: 3 concrete strengths observed.
-3. nextPrioritiesVi: 3 focused priorities to reach or exceed Target Band.
+3. nextPrioritiesVi: 3 focused priorities to reach or exceed Target Band ${normalizedReportBand.toFixed(1)}.
 4. table1Errors (Bảng 1 — Nhóm lỗi & Trích dẫn câu sai): 5 to 8 rows extracting real error patterns across TR, CC, LR, GRA, Logic A→B→C directly quoting from the learner's submissions.
-5. table2Upgrades (Bảng 2 — Câu sửa chuẩn Band 7.5+ & Nguyên tắc cải thiện): corresponding 5 to 8 rows pairing each original sentence with an elevated Band 7.5+ version and a clear Vietnamese takeaway rule.`,
+5. table2Upgrades (Bảng 2 — Câu sửa chuẩn Band ${normalizedReportBand.toFixed(1)} & Nguyên tắc cải thiện): corresponding 5 to 8 rows pairing each original sentence with a corrected English version calibrated specifically to Target Band ${normalizedReportBand.toFixed(1)} (matching ${reportTier.lexicalNoteVi} and ${reportTier.grammarNoteVi}) and a clear Vietnamese takeaway rule.`,
             responseMimeType: 'application/json',
             responseSchema: {
               type: Type.OBJECT,
@@ -2939,7 +2948,7 @@ Score accuracy of meaning, academic lexical choice for Band ${normalizedTarget.t
 - Award >= 85 if the meaning is faithfully conveyed in clear, natural academic English appropriate for Band ${normalizedTarget.toFixed(1)} with at most minor slips.
 - Award 60-84 if understandable but overly informal, missing key causal links, or containing noticeable grammar/collocation errors.
 - Award < 60 if untranslated Vietnamese remains, meaning is distorted, or grammar breaks down.
-Return concise Vietnamese feedback and one model Band ${normalizedTarget.toFixed(1)}+ English sentence.`,
+Return concise Vietnamese feedback and one model Band ${normalizedTarget.toFixed(1)} English sentence matching this target band.`,
             responseMimeType: 'application/json',
             responseSchema: {
               type: Type.OBJECT,
@@ -3008,10 +3017,11 @@ Include:
 - Bilingual prompt breakdown, 4 keywords, 3 common pitfalls in Vietnamese.
 - Background knowledge in Vietnamese (title, summary, 3 keyFacts).
 - EXACTLY 30 tiered high-value items in vocabList (collocations, phrasal verbs, prepositional phrases, academic patterns) with accurate IPA, pos ('n' | 'v' | 'adj' | 'phr' | 'phrasal v' | 'prep phr' | 'pattern'), meaningVi, exampleEn, exampleVi:
-  * Items 1–20: Core B2/C1 vocabulary for Band 6.0–6.5.
+  * Items 1–10: Essential B1/B2 foundation vocabulary accessible for Band 4.5–5.5.
+  * Items 11–20: Core B2/C1 vocabulary for Band 6.0–6.5.
   * Items 21–25: Advanced C1 collocations & prepositional phrases for Band 7.0–7.5.
   * Items 26–30: Sophisticated C2 nominalizations, hedging & idiomatic academic phrases for Band 8.0–9.0.
-- 2 distinct approaches (each with Vietnamese PEEL outline including explicit causeA, mechanismB, outcomeC, default templateFrames calibrated for ${tierProfile.tierKey}, bandTemplates with frames for '6.0-6.5', '7.0-7.5', and '8.0-9.0', and Vietnamese translationScaffolds for stages 01, 02, 03, 04, 05 where '01' has 2 sentences [Hook + Thesis], '02' and '03' follow the exact PEEL A→B→C + Example + Link ideas in body1/body2, and '04' has 2 sentences [Restate Thesis + Final Thought]).
+- 3 distinct approaches representing different valid IELTS stances/angles (each with Vietnamese PEEL outline including explicit causeA, mechanismB, outcomeC, default templateFrames calibrated for ${tierProfile.tierKey}, bandTemplates with frames for '4.5-5.5', '6.0-6.5', '7.0-7.5', and '8.0-9.0', and Vietnamese translationScaffolds for stages 01, 02, 03, 04, 05 where '01' has 2 sentences [Hook + Thesis], '02' and '03' follow the exact PEEL A→B→C + Example + Link ideas in body1/body2, and '04' has 2 sentences [Restate Thesis + Final Thought]).
 - A fresh related independentPromptEn & independentPromptVi for Stage 06.`,
             responseMimeType: 'application/json',
             responseSchema: {
@@ -3106,6 +3116,16 @@ Include:
                       bandTemplates: {
                         type: Type.OBJECT,
                         properties: {
+                          '4.5-5.5': {
+                            type: Type.OBJECT,
+                            properties: {
+                              intro: { type: Type.STRING },
+                              body1: { type: Type.STRING },
+                              body2: { type: Type.STRING },
+                              conclusion: { type: Type.STRING },
+                            },
+                            required: ['intro', 'body1', 'body2', 'conclusion'],
+                          },
                           '6.0-6.5': {
                             type: Type.OBJECT,
                             properties: {
@@ -3137,7 +3157,7 @@ Include:
                             required: ['intro', 'body1', 'body2', 'conclusion'],
                           },
                         },
-                        required: ['6.0-6.5', '7.0-7.5', '8.0-9.0'],
+                        required: ['4.5-5.5', '6.0-6.5', '7.0-7.5', '8.0-9.0'],
                       },
                       translationScaffolds: {
                         type: Type.OBJECT,

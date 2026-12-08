@@ -72,7 +72,7 @@ export const OnboardingSection: React.FC<OnboardingSectionProps> = ({
             </h1>
             <p className="max-w-2xl text-base font-medium leading-relaxed text-slate-800">
               Hệ thống dẫn dắt tuần tự từ phân tích đề, ghi chép từ vựng, ôn Flashcards giọng Anh–Mỹ rõ chậm,
-              kiểm tra đạt 100%, đến dịch từng đoạn và tự viết độc lập với ngưỡng kiểm duyệt Band &gt; 6.0 ở cả 4 tiêu chí.
+              kiểm tra đạt 100%, đến dịch từng đoạn và tự viết độc lập với ngưỡng kiểm duyệt chuẩn theo Band đã chọn (≥ Band chọn nếu dưới 6.0, hoặc ≥ 6.0 cả 4 tiêu chí từ Band 6.0 trở lên).
             </p>
           </div>
 
@@ -92,7 +92,7 @@ export const OnboardingSection: React.FC<OnboardingSectionProps> = ({
             <div className="rounded-2xl border border-amber-300 bg-amber-50/70 p-4">
               <div className="font-mono text-sm font-bold text-amber-800">Giai đoạn 07</div>
               <div className="mt-1 text-sm font-medium text-slate-800">
-                Biểu đồ tiến bộ &amp; 2 Bảng sửa Band 7.5+
+                Biểu đồ tiến bộ &amp; 2 Bảng sửa theo Band mục tiêu
               </div>
             </div>
           </div>

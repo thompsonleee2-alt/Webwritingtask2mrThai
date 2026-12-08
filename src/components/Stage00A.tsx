@@ -14,7 +14,11 @@ import {
 import type { BandLevelRecord, IELTSTopic, TopicApproach, TopicProgress } from '../types';
 import { speakEnglish } from '../utils/audio';
 import { useActiveSpeech } from '../hooks/useActiveSpeech';
-import { getBandTierProfile, normalizeIeltsBand } from '../utils/bandRules';
+import {
+  getBandTierProfile,
+  getTemplateFramesForBand,
+  normalizeIeltsBand,
+} from '../utils/bandRules';
 
 const TEMPLATE_PANEL_META: {
   key: 'intro' | 'body1' | 'body2' | 'conclusion';
@@ -108,6 +112,7 @@ export const Stage00A: React.FC<Stage00AProps> = ({
 }) => {
   const tierProfile = getBandTierProfile(targetBand);
   const normalizedTarget = normalizeIeltsBand(targetBand);
+  const activeTemplateFrames = getTemplateFramesForBand(selectedApproach, normalizedTarget);
   const isViewingArchivedTopic =
     Boolean(activeTopic.bandTier) && activeTopic.bandTier !== tierProfile.tierKey;
   const [showCustomForm, setShowCustomForm] = useState(false);
@@ -590,7 +595,7 @@ export const Stage00A: React.FC<Stage00AProps> = ({
                             type="button"
                             onClick={() =>
                               speakEnglish(
-                                selectedApproach.templateFrames[panel.key].replace(/[\[\]]/g, ''),
+                                activeTemplateFrames[panel.key].replace(/[\[\]]/g, ''),
                                 'en-GB',
                                 undefined,
                                 undefined,
@@ -610,7 +615,7 @@ export const Stage00A: React.FC<Stage00AProps> = ({
                             type="button"
                             onClick={() =>
                               speakEnglish(
-                                selectedApproach.templateFrames[panel.key].replace(/[\[\]]/g, ''),
+                                activeTemplateFrames[panel.key].replace(/[\[\]]/g, ''),
                                 'en-US',
                                 undefined,
                                 undefined,
@@ -632,7 +637,7 @@ export const Stage00A: React.FC<Stage00AProps> = ({
                   </div>
                 </div>
                 <div className="mt-3 rounded-xl border border-white bg-white/95 p-4 font-prompt text-[17.5px] font-medium leading-[1.85] text-slate-950">
-                  {renderHighlightedTemplate(selectedApproach.templateFrames[panel.key])}
+                  {renderHighlightedTemplate(activeTemplateFrames[panel.key])}
                 </div>
               </div>
               <p className="mt-3 text-xs font-bold text-indigo-950">→ {panel.role}</p>

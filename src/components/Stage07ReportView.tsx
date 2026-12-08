@@ -46,6 +46,9 @@ export const Stage07ReportView: React.FC<Stage07ReportViewProps> = ({
 }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const targetBandNormalized = normalizeIeltsBand(learner.targetBand);
+  const passRuleLabel =
+    targetBandNormalized < 6.0 ? `≥ ${targetBandNormalized.toFixed(1)}` : '≥ 6.0';
 
   const stageSeries = useMemo(() => {
     return ORDERED_WRITING_STAGES.map((id) => ({
@@ -173,7 +176,7 @@ export const Stage07ReportView: React.FC<Stage07ReportViewProps> = ({
               <span>GIAI ĐOẠN 07 • BÁO CÁO ĐÁNH GIÁ CẢI THIỆN TOÀN DIỆN</span>
             </span>
             <h2 className="mt-2 text-2xl font-extrabold text-slate-900">
-              Tổng Kết Lộ Trình PEEL &amp; Đối Chiếu Nâng Cấp Band 7.5+
+              Tổng Kết Lộ Trình PEEL &amp; Đối Chiếu Nâng Cấp Band {targetBandNormalized.toFixed(1)}
             </h2>
             <p className="mt-1 text-sm font-semibold text-slate-700">
               Học viên: {learner.fullName} · Band {(learner.currentBand ?? 6.0).toFixed(1)} → Mục tiêu{' '}
@@ -254,7 +257,7 @@ export const Stage07ReportView: React.FC<Stage07ReportViewProps> = ({
                 Biểu Đồ Cột Tiến Bộ 6 Giai Đoạn (01 → 06)
               </h3>
               <p className="text-sm font-medium text-slate-600">
-                Cột đạt chuẩn (&gt; 6.0) hiển thị dải xanh ngọc kèm nhãn điểm trên đỉnh cột
+                Cột đạt chuẩn ({passRuleLabel}) hiển thị dải xanh ngọc kèm nhãn điểm trên đỉnh cột
               </p>
             </div>
             <BarChart3 className="h-5 w-5 text-teal-700" />
@@ -478,7 +481,7 @@ export const Stage07ReportView: React.FC<Stage07ReportViewProps> = ({
                 Bảng đối chiếu 02
               </span>
               <h3 className="mt-2 text-xl font-extrabold text-teal-900">
-                Câu Đã Sửa Chuẩn Band 7.5+ &amp; Hướng Cải Thiện
+                Câu Đã Sửa Chuẩn Band {targetBandNormalized.toFixed(1)} &amp; Hướng Cải Thiện
               </h3>
             </div>
           </div>
@@ -487,7 +490,7 @@ export const Stage07ReportView: React.FC<Stage07ReportViewProps> = ({
             <table className="w-full border-collapse text-left">
               <thead className="bg-teal-50 text-xs font-extrabold uppercase tracking-wider text-teal-900">
                 <tr>
-                  <th className="px-4 py-3.5">Câu đã sửa chuẩn Band 7.5+</th>
+                  <th className="px-4 py-3.5">Câu đã sửa chuẩn Band {targetBandNormalized.toFixed(1)}</th>
                   <th className="px-4 py-3.5">Hướng cải thiện rút kinh nghiệm</th>
                 </tr>
               </thead>
@@ -495,7 +498,7 @@ export const Stage07ReportView: React.FC<Stage07ReportViewProps> = ({
                 {table2Rows.length === 0 ? (
                   <tr>
                     <td colSpan={2} className="px-4 py-6 text-center font-medium text-slate-600">
-                      Nhấn “Tổng hợp Báo cáo AI chuyên sâu” để tạo bảng đối chiếu câu sửa chuẩn Band 7.5+.
+                      Nhấn “Tổng hợp Báo cáo AI chuyên sâu” để tạo bảng đối chiếu câu sửa chuẩn Band {targetBandNormalized.toFixed(1)}.
                     </td>
                   </tr>
                 ) : (

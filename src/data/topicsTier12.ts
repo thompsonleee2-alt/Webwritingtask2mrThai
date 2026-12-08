@@ -108,6 +108,148 @@ export const TIER_1_AND_2_TOPICS: IELTSTopic[] = [
           '05': 'Hãy dịch hoàn chỉnh cả bài 4 đoạn bằng tiếng Anh rõ ràng, sử dụng câu đơn đúng ngữ pháp và các cụm từ nền tảng đã học.',
         },
       },
+      {
+        id: 't1pn-balanced',
+        titleVi: 'Hướng 2: Cân bằng 2 chiều (Cả lợi lẫn hại — Khuyên kết hợp hợp lý)',
+        stanceEn:
+          'Spending time in shopping centres gives teenagers a safe place to socialize, yet replacing active hobbies completely with malls is negative unless balanced with regular sports and arts.',
+        stanceVi:
+          'Trung tâm thương mại mang lại chỗ gặp gỡ an toàn, nhưng nếu thay thế hoàn toàn thể thao và âm nhạc thì vẫn tiêu cực trừ khi bạn trẻ biết cân bằng.',
+        introVi:
+          'Giới thiệu thói quen bạn trẻ đi trung tâm thương mại thay vì chơi thể thao/âm nhạc. Nêu quan điểm cân bằng: trung tâm có tiện ích gặp gỡ bạn bè nhưng vẫn cần ưu tiên vận động và nghệ thuật.',
+        body1: {
+          pointVi: 'Đoạn 1 (Mặt tích cực nhỏ): Trung tâm thương mại là nơi gặp gỡ an toàn, mát mẻ cho bạn trẻ.',
+          explainChain: {
+            causeA: '(A) Nhiều khu đô thị thiếu sân chơi miễn phí hoặc thời tiết quá nóng bức ngoài trời.',
+            mechanismB: '(B) Trung tâm thương mại có không gian có điều hòa, sạch sẽ để học sinh tụ tập trò chuyện và xem phim cuối tuần.',
+            outcomeC: '(C) Giúp thanh thiếu niên giảm căng thẳng sau tuần học và giữ kết nối bạn bè an toàn.',
+          },
+          exampleVi: 'Ví dụ: Vào mùa hè nắng nóng, học sinh thường hẹn nhau ở khu ẩm thực mát mẻ để nói chuyện.',
+          linkVi: 'Vì vậy, đi trung tâm thương mại ở mức vừa phải cũng có giá trị giải trí nhất định.',
+        },
+        body2: {
+          pointVi: 'Đoạn 2 (Mặt bất lợi cần cảnh giác): Nếu bỏ hẳn thể thao và âm nhạc sẽ gây hại sức khỏe và sáng tạo.',
+          explainChain: {
+            causeA: '(A) Nhiều em dành toàn bộ cuối tuần ngồi ăn uống và mua sắm trong siêu thị.',
+            mechanismB: '(B) Điều này dẫn tới thiếu vận động, tốn tiền cha mẹ và mất cơ hội học chơi nhạc cụ hay thể thao.',
+            outcomeC: '(C) Về lâu dài, sức khỏe thể chất và tinh thần làm việc nhóm suy giảm rõ rệt.',
+          },
+          exampleVi: 'Ví dụ: Trẻ chỉ quen mua sắm dễ mệt mỏi và thiếu kỹ năng phối hợp đồng đội như chơi bóng đá.',
+          linkVi: 'Bởi thế, bạn trẻ cần giới hạn giờ ở trung tâm mua sắm để giữ chỗ cho sở thích lành mạnh.',
+        },
+        conclusionVi:
+          'Tóm lại, đi trung tâm thương mại không xấu nếu chỉ thỉnh thoảng, nhưng các em vẫn cần ưu tiên thể thao và âm nhạc để phát triển cân bằng.',
+        templateFrames: {
+          intro:
+            'Nowadays, many teenagers spend their free time in shopping centres instead of playing sports or music. Although malls offer a comfortable place to meet friends, I believe this habit is only acceptable when balanced with active hobbies.',
+          body1:
+            'On the one hand, shopping centres provide a safe and convenient space for socializing. When [Cause A], teenagers enjoy [Mechanism B], which helps them [Outcome C].',
+          body2:
+            'On the other hand, visiting malls too often creates clear problems for physical health and creativity. If young people [Cause A], they suffer from [Mechanism B], leading to [Outcome C].',
+          conclusion:
+            'In conclusion, shopping centres are fine for occasional relaxation, yet teenagers still need regular sports and music for healthy personal development.',
+        },
+        bandTemplates: {
+          '4.5-5.5': {
+            intro:
+              'Nowadays, many teenagers spend their free time in shopping centres instead of playing sports or music. Although malls offer a comfortable place to meet friends, I believe this habit is only acceptable when balanced with active hobbies.',
+            body1:
+              'On the one hand, shopping centres provide a safe and convenient space for socializing. When [Cause A], teenagers enjoy [Mechanism B], which helps them [Outcome C].',
+            body2:
+              'On the other hand, visiting malls too often creates clear problems for physical health and creativity. If young people [Cause A], they suffer from [Mechanism B], leading to [Outcome C].',
+            conclusion:
+              'In conclusion, shopping centres are fine for occasional relaxation, yet teenagers still need regular sports and music for healthy personal development.',
+          },
+          '6.0-6.5': {
+            intro:
+              'Increasingly, adolescents choose shopping malls over sports or musical pursuits during leisure hours. While air-conditioned retail centres offer safe social venues, I contend this shift remains harmful unless balanced with active pastimes.',
+            body1:
+              'On the one hand, malls deliver practical comfort for peer bonding. Given [Cause A], indoor venues provide [Mechanism B], allowing teens to [Outcome C].',
+            body2:
+              'On the other hand, neglecting physical exercise and creative arts undermines overall growth. When youth [Cause A], they face [Mechanism B], triggering [Outcome C].',
+            conclusion:
+              'In conclusion, occasional mall visits are harmless, yet prioritizing sports and music remains vital for long-term well-being.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Ngày nay, nhiều thanh thiếu niên dành thời gian rảnh ở trung tâm thương mại thay vì chơi thể thao hay âm nhạc. Dù trung tâm mua sắm là nơi thoải mái để gặp bạn bè, tôi tin thói quen này chỉ hợp lý khi được cân bằng với các sở thích năng động.',
+          '02': 'Một mặt, trung tâm thương mại mang lại không gian an toàn và tiện lợi để giao lưu. Khi thời tiết ngoài trời quá nóng hoặc thiếu sân chơi, thanh thiếu niên tận hưởng không gian có điều hòa sạch sẽ để trò chuyện và giảm căng thẳng sau giờ học. Ví dụ, cuối tuần học sinh hay hẹn bạn ăn uống nhẹ nhàng tại siêu thị.',
+          '03': 'Mặt khác, đi trung tâm mua sắm quá thường xuyên gây hại rõ rệt cho sức khỏe thể chất và sáng tạo. Nếu người trẻ dành hết thời gian rảnh ngồi quán xá và mua đồ, các em dễ thiếu vận động, lãng phí tiền bạc và đánh mất cơ hội rèn tinh thần làm việc nhóm hay chơi nhạc cụ.',
+          '04': 'Tóm lại, trung tâm thương mại phù hợp cho việc thư giãn thỉnh thoảng, nhưng thanh thiếu niên vẫn cần thể thao và âm nhạc để phát triển bản thân lành mạnh. Cha mẹ nên hướng dẫn con chia sẻ thời gian cuối tuần hợp lý giữa vui chơi trong nhà và vận động ngoài trời.',
+          '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh đúng ngữ pháp, thể hiện rõ quan điểm cân bằng hai mặt.',
+        },
+      },
+      {
+        id: 't1pn-positive',
+        titleVi: 'Hướng 3: Nghiêng Tích cực (Trung tâm thương mại hiện đại đa năng & an toàn cho giới trẻ)',
+        stanceEn:
+          'Although traditional sports remain valuable, spending free time in modern shopping centres is largely positive because it offers safe social spaces, cultural entertainment, and indoor convenience.',
+        stanceVi:
+          'Dù thể thao truyền thống rất tốt, việc bạn trẻ dành thời gian ở trung tâm thương mại hiện đại nhìn chung tích cực vì an toàn, nhiều hoạt động giải trí văn hóa và tiện lợi quanh năm.',
+        introVi:
+          'Giới thiệu xu hướng thanh thiếu niên đến trung tâm thương mại. Nêu lập trường tích cực: trung tâm thương mại ngày nay là không gian cộng đồng an toàn, đa năng và gắn kết bạn bè.',
+        body1: {
+          pointVi: 'Đoạn 1: Mang lại môi trường gặp gỡ an toàn, có bảo vệ và tránh thời tiết xấu.',
+          explainChain: {
+            causeA: '(A) Ở đô thị lớn, đường phố đông xe cộ, ít công viên mát mẻ và nhiều khu vực thiếu an toàn buổi tối.',
+            mechanismB: '(B) Trung tâm thương mại có điều hòa, camera an ninh và ánh sáng đầy đủ giúp phụ huynh yên tâm.',
+            outcomeC: '(C) Thanh thiếu niên có nơi giao lưu với bạn bè lành mạnh và giảm căng thẳng học tập quanh năm.',
+          },
+          exampleVi: 'Ví dụ: Vào mùa mưa hoặc trưa hè gay gắt, học sinh vẫn có thể gặp nhau học nhóm hoặc trò chuyện trong khu nhà sách.',
+          linkVi: 'Vì vậy, trung tâm thương mại đáp ứng rất tốt nhu cầu giao tiếp an toàn của tuổi teen.',
+        },
+        body2: {
+          pointVi: 'Đoạn 2: Trung tâm hiện đại tích hợp nhà sách, rạp phim, sân trượt băng và lớp kỹ năng.',
+          explainChain: {
+            causeA: '(A) Trung tâm thương mại ngày nay không chỉ bán quần áo mà còn mở rạp chiếu phim, khu sách và câu lạc bộ giải trí.',
+            mechanismB: '(B) Người trẻ vừa xem phim mở rộng hiểu biết, vừa chơi bowling hay trò chơi vận động trong nhà.',
+            outcomeC: '(C) Thúc đẩy phát triển xã hội, thư giãn tinh thần và thậm chí kích thích kinh tế địa phương.',
+          },
+          exampleVi: 'Ví dụ: Nhiều bạn trẻ cuối tuần vào nhà sách đọc truyện hoặc rủ nhau chơi bowling ngay trong cùng một tòa nhà.',
+          linkVi: 'Do đó, xu hướng này mang lại trải nghiệm giải trí hiện đại và tiện ích.',
+        },
+        conclusionVi:
+          'Tóm lại, trung tâm thương mại hiện đại là điểm đến tích cực giúp thanh thiếu niên giao lưu an toàn và tận hưởng nhiều hình thức giải trí đa dạng.',
+        templateFrames: {
+          intro:
+            'In many cities, teenagers prefer spending free time in shopping centres rather than doing traditional sports or music. I believe this is a positive development because modern malls provide safe spaces to socialize and diverse indoor activities.',
+          body1:
+            'First, shopping centres offer a secure and comfortable environment for young people. Because [Cause A], malls give teenagers [Mechanism B], helping them [Outcome C].',
+          body2:
+            'Second, today’s malls are much more than simple shops. As [Cause A], young visitors can [Mechanism B], which supports [Outcome C].',
+          conclusion:
+            'In conclusion, spending free time at modern shopping centres is a positive trend that keeps youth safe, happy, and socially connected.',
+        },
+        bandTemplates: {
+          '4.5-5.5': {
+            intro:
+              'In many cities, teenagers prefer spending free time in shopping centres rather than doing traditional sports or music. I believe this is a positive development because modern malls provide safe spaces to socialize and diverse indoor activities.',
+            body1:
+              'First, shopping centres offer a secure and comfortable environment for young people. Because [Cause A], malls give teenagers [Mechanism B], helping them [Outcome C].',
+            body2:
+              'Second, today’s malls are much more than simple shops. As [Cause A], young visitors can [Mechanism B], which supports [Outcome C].',
+            conclusion:
+              'In conclusion, spending free time at modern shopping centres is a positive trend that keeps youth safe, happy, and socially connected.',
+          },
+          '6.0-6.5': {
+            intro:
+              'An increasing number of adolescents spend leisure hours in shopping centres instead of traditional sports or music clubs. I consider this a positive trend because modern retail complexes provide secure social hubs and varied entertainment.',
+            body1:
+              'First, indoor shopping complexes shield teenagers from weather extremes and street hazards. Given [Cause A], supervised venues allow youth to [Mechanism B], strengthening [Outcome C].',
+            body2:
+              'Second, contemporary malls integrate bookstores, cinemas, and indoor recreation. By offering [Cause A], these centres help teens [Mechanism B], enriching [Outcome C].',
+            conclusion:
+              'In conclusion, modern malls serve as safe, multifaceted social venues that benefit teenagers’ well-being.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Ở nhiều thành phố, thanh thiếu niên thích dành thời gian rảnh trong trung tâm thương mại hơn là chơi thể thao hay âm nhạc truyền thống. Tôi tin đây là xu hướng tích cực vì các trung tâm hiện đại cung cấp nơi giao lưu an toàn và nhiều hoạt động trong nhà đa dạng.',
+          '02': 'Thứ nhất, trung tâm thương mại mang lại môi trường an toàn và thoải mái cho người trẻ. Vì đường phố đông đúc hoặc thời tiết khắc nghiệt, trung tâm mua sắm có điều hòa và bảo vệ giúp học sinh dễ dàng giao lưu với bạn bè và giảm căng thẳng sau giờ học. Ví dụ, học sinh có thể gặp nhau ở khu nhà sách yên tĩnh bất kể trời mưa nắng.',
+          '03': 'Thứ hai, trung tâm thương mại ngày nay không chỉ có cửa hàng quần áo. Nhờ tích hợp rạp chiếu phim, khu sách và sân chơi vận động trong nhà, thanh thiếu niên có thêm lựa chọn thư giãn và gắn kết xã hội lành mạnh. Ví dụ, nhiều bạn trẻ cuối tuần cùng chơi bowling hoặc chọn sách với bạn bè.',
+          '04': 'Tóm lại, dành thời gian rảnh tại trung tâm thương mại hiện đại là xu hướng tích cực giúp giới trẻ kết nối an toàn và vui vẻ. Miễn là chi tiêu hợp lý, đây là không gian sinh hoạt cuối tuần rất tiện ích cho thanh thiếu niên đô thị.',
+          '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh đúng ngữ pháp, bảo vệ quan điểm tích cực.',
+        },
+      },
     ],
     independentPromptEn:
       'Nowadays, many young people spend most of their free time playing video games rather than playing outdoor sports. Do you think this is a positive or negative development?',
@@ -216,6 +358,148 @@ export const TIER_1_AND_2_TOPICS: IELTSTopic[] = [
           '03': 'Thứ hai, giao thông miễn phí làm giảm chi phí sinh hoạt cho các gia đình thu nhập thấp. Vì học sinh và người lao động không phải mua vé mỗi ngày, họ có thể tiết kiệm tiền cho thực phẩm và học tập, tạo cơ hội tiếp cận việc làm bình đẳng hơn. Ví dụ, sinh viên sống xa trường sẽ đỡ gánh nặng tài chính đáng kể.',
           '04': 'Tóm lại, miễn phí giao thông công cộng là một giải pháp thiết thực giúp bảo vệ môi trường và mang lại lợi ích xã hội cho mọi công dân. Nhà nước nên duy trì chất lượng dịch vụ sạch sẽ và an toàn để người dân gắn bó lâu dài với xe buýt và tàu điện.',
           '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh đúng ngữ pháp, thể hiện rõ lập trường đồng ý hoàn toàn.',
+        },
+      },
+      {
+        id: 't1ad-partly',
+        titleVi: 'Hướng 2: Đồng ý một phần (Partly Agree — Nên miễn phí nhưng phải tăng chất lượng & tránh quá tải thuế)',
+        stanceEn:
+          'While free public transport reduces car dependency and supports poor citizens, I only partly agree because governments also need sufficient revenue to maintain quality and reliability.',
+        stanceVi:
+          'Dù miễn phí giúp giảm xe cá nhân và hỗ trợ người nghèo, tôi chỉ đồng ý một phần vì nhà nước cần ngân sách duy trì chất lượng dịch vụ và ưu tiên giảm giá cho nhóm yếu thế.',
+        introVi:
+          'Paraphrase đề xuất miễn phí giao thông công cộng bằng tiền chính phủ. Nêu lập trường Partly Agree: nên trợ giá mạnh nhưng thu phí nhỏ hợp lý để bảo dưỡng xe.',
+        body1: {
+          pointVi: 'Đoạn 1 (Mặt đồng ý): Vé miễn phí thu hút người dân đi xe buýt và giúp gia đình thu nhập thấp.',
+          explainChain: {
+            causeA: '(A) Khi không tốn tiền vé, học sinh và công nhân tiết kiệm được khoản chi đi lại hằng ngày.',
+            mechanismB: '(B) Nhiều người bỏ xe cá nhân chuyển sang xe buýt hoặc tàu điện.',
+            outcomeC: '(C) Giúp giảm ùn tắc giờ cao điểm và giảm ô nhiễm không khí đô thị.',
+          },
+          exampleVi: 'Ví dụ: Sinh viên ở thành phố lớn tiết kiệm đáng kể chi phí mỗi tháng nếu đi xe buýt miễn phí.',
+          linkVi: 'Bởi vậy, trợ giá giao thông công cộng mang lại lợi ích xã hội rõ rệt.',
+        },
+        body2: {
+          pointVi: 'Đoạn 2 (Mặt phản biện): Miễn phí hoàn toàn gây áp lực thuế và dễ làm giảm chất lượng bảo dưỡng.',
+          explainChain: {
+            causeA: '(A) Vận hành và bảo dưỡng xe buýt, tàu điện đòi hỏi ngân sách chính phủ khổng lồ mỗi năm.',
+            mechanismB: '(B) Nếu bỏ hoàn toàn tiền vé, nhà nước phải tăng thuế hoặc cắt kinh phí cho y tế, giáo dục, khiến chất lượng dịch vụ xuống cấp.',
+            outcomeC: '(C) Xe cũ bẩn và trễ giờ sẽ làm người dân quay lại dùng xe cá nhân.',
+          },
+          exampleVi: 'Ví dụ: Thay vì miễn phí cho người giàu, chính phủ nên giữ giá vé rẻ và miễn phí riêng cho học sinh, người cao tuổi.',
+          linkVi: 'Do đó, chỉ nên đồng ý một phần để vừa giúp người cần vừa giữ dịch vụ sạch đẹp.',
+        },
+        conclusionVi:
+          'Tóm lại, chính phủ nên trợ giá sâu cho người thu nhập thấp và học sinh hơn là miễn phí hoàn toàn cho mọi người.',
+        templateFrames: {
+          intro:
+            'Some people propose that governments should make all public transport free for citizens. While free travel brings clear benefits, I only partly agree because authorities also need steady funds to keep buses and trains clean and reliable.',
+          body1:
+            'On the one hand, free tickets encourage people to leave private vehicles at home. When [Cause A], more commuters [Mechanism B], helping cities achieve [Outcome C].',
+          body2:
+            'On the other hand, completely free transport creates heavy pressure on the government budget. Because [Cause A], removing all ticket income can [Mechanism B], which makes [Outcome C].',
+          conclusion:
+            'In conclusion, keeping ticket prices very low and offering free passes only to students and poor families is more practical than making transit free for everyone.',
+        },
+        bandTemplates: {
+          '4.5-5.5': {
+            intro:
+              'Some people propose that governments should make all public transport free for citizens. While free travel brings clear benefits, I only partly agree because authorities also need steady funds to keep buses and trains clean and reliable.',
+            body1:
+              'On the one hand, free tickets encourage people to leave private vehicles at home. When [Cause A], more commuters [Mechanism B], helping cities achieve [Outcome C].',
+            body2:
+              'On the other hand, completely free transport creates heavy pressure on the government budget. Because [Cause A], removing all ticket income can [Mechanism B], which makes [Outcome C].',
+            conclusion:
+              'In conclusion, keeping ticket prices very low and offering free passes only to students and poor families is more practical than making transit free for everyone.',
+          },
+          '6.0-6.5': {
+            intro:
+              'It is often suggested that public transit ought to be fully state-funded and free for riders. While free fares stimulate ridership and aid low-income families, I only partially agree since ticket revenue remains vital for service quality.',
+            body1:
+              'On the one hand, eliminating fares makes buses an attractive daily option. Once [Cause A], commuters shift away from cars and [Mechanism B], reducing [Outcome C].',
+            body2:
+              'On the other hand, zero-fare systems strain public finances. Given [Cause A], losing all fare revenue may [Mechanism B], ultimately causing [Outcome C].',
+            conclusion:
+              'In conclusion, subsidized fares targeted at students and low-income workers strike a healthier balance than blanket free transit.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Một số người đề xuất chính phủ nên miễn phí hoàn toàn giao thông công cộng cho người dân. Dù đi lại miễn phí mang lại lợi ích rõ rệt, tôi chỉ đồng ý một phần vì nhà nước vẫn cần nguồn tiền ổn định để giữ xe buýt và tàu điện sạch sẽ, đúng giờ.',
+          '02': 'Một mặt, vé miễn phí khuyến khích người dân để xe cá nhân ở nhà. Khi học sinh và người lao động tiết kiệm được chi phí đi lại, nhiều người chọn xe buýt thay cho xe máy, giúp giảm tắc nghẽn giao thông và ô nhiễm không khí.',
+          '03': 'Mặt khác, giao thông miễn phí hoàn toàn gây áp lực nặng lên ngân sách chính phủ. Vì việc vận hành và bảo dưỡng xe buýt rất tốn kém, mất hoàn toàn tiền vé có thể buộc nhà nước tăng thuế hoặc để chất lượng dịch vụ xuống cấp. Ví dụ, nên giữ vé giá rẻ và miễn phí riêng cho người thu nhập thấp.',
+          '04': 'Tóm lại, giữ giá vé thật rẻ kết hợp miễn phí cho học sinh và gia đình khó khăn sẽ thiết thực hơn miễn phí đại trà. Cách làm này vừa bảo vệ ngân sách công vừa đảm bảo mọi người đều tiếp cận được giao thông sạch và an toàn.',
+          '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh rõ ràng, thể hiện quan điểm đồng ý một phần.',
+        },
+      },
+      {
+        id: 't1ad-disagree',
+        titleVi: 'Hướng 3: Không đồng ý (Tài trợ miễn phí tốn thuế & không giải quyết kẹt xe nếu xe buýt chậm)',
+        stanceEn:
+          'I disagree with making public transport free because it places an unfair burden on taxpayers and fails to attract car owners unless speed and reliability improve first.',
+        stanceVi:
+          'Tôi không đồng ý miễn phí hoàn toàn vì gây gánh nặng thuế cho người dân và không thể thuyết phục người đi ô tô chuyển sang xe buýt nếu tốc độ và chất lượng chưa tốt.',
+        introVi:
+          'Paraphrase ý kiến chính phủ chi trả hoàn toàn giao thông công cộng. Khẳng định lập trường không đồng ý: ngân sách nên đầu tư nâng cấp tuyến đường và chất lượng xe thay vì miễn vé.',
+        body1: {
+          pointVi: 'Lý do 1: Tạo gánh nặng thuế cho mọi người dân, kể cả vùng nông thôn không có tàu điện.',
+          explainChain: {
+            causeA: '(A) Tiền miễn phí vé thực chất vẫn lấy từ thuế mà công dân đóng hằng năm.',
+            mechanismB: '(B) Người dân ở vùng quê hoặc nơi thiếu bến xe buýt phải đóng thuế cho dịch vụ mà họ không dùng, đồng thời ngân sách y tế và trường học có thể bị chia bớt.',
+            outcomeC: '(C) Gây bất công tài chính và áp lực lên ngân sách quốc gia.',
+          },
+          exampleVi: 'Ví dụ: Công nhân ở thị trấn nhỏ không có tàu điện vẫn phải trả thuế nuôi hệ thống tàu điện thành phố lớn.',
+          linkVi: 'Vì vậy, miễn phí toàn bộ là chính sách chưa công bằng.',
+        },
+        body2: {
+          pointVi: 'Lý do 2: Người đi xe riêng cần tốc độ và tiện nghi chứ không chỉ vì giá vé rẻ.',
+          explainChain: {
+            causeA: '(A) Xe buýt hiện nay ở nhiều nơi thường chậm, đông đúc và dễ trễ giờ.',
+            mechanismB: '(B) Dù vé có miễn phí, người đi ô tô và xe máy vẫn giữ xe cá nhân để chủ động thời gian đi làm.',
+            outcomeC: '(C) Kẹt xe không giảm mà ngân sách lại thất thoát nguồn thu để nâng cấp xe mới.',
+          },
+          exampleVi: 'Ví dụ: Đầu tư làn đường riêng cho xe buýt nhanh giúp tiết kiệm thời gian và hút khách hiệu quả hơn giảm giá vé.',
+          linkVi: 'Do đó, thu phí hợp lý để nâng chất lượng dịch vụ quan trọng hơn miễn phí.',
+        },
+        conclusionVi:
+          'Tóm lại, chính phủ không nên miễn phí hoàn toàn giao thông công cộng mà hãy dùng tiền đó cải thiện tốc độ, độ sạch đẹp và độ phủ tuyến đường.',
+        templateFrames: {
+          intro:
+            'Some people believe public transport should be completely free using government funds. I disagree with this idea because it burdens taxpayers unfairly and fails to improve transport quality.',
+          body1:
+            'First, free public transport increases financial pressure on all taxpayers. Because [Cause A], rural citizens end up [Mechanism B], creating [Outcome C].',
+          body2:
+            'Second, free tickets alone cannot convince drivers to stop using private cars. When [Cause A], car owners still [Mechanism B], meaning [Outcome C].',
+          conclusion:
+            'In conclusion, governments should charge fair ticket prices and invest money in faster, cleaner buses instead of offering free rides.',
+        },
+        bandTemplates: {
+          '4.5-5.5': {
+            intro:
+              'Some people believe public transport should be completely free using government funds. I disagree with this idea because it burdens taxpayers unfairly and fails to improve transport quality.',
+            body1:
+              'First, free public transport increases financial pressure on all taxpayers. Because [Cause A], rural citizens end up [Mechanism B], creating [Outcome C].',
+            body2:
+              'Second, free tickets alone cannot convince drivers to stop using private cars. When [Cause A], car owners still [Mechanism B], meaning [Outcome C].',
+            conclusion:
+              'In conclusion, governments should charge fair ticket prices and invest money in faster, cleaner buses instead of offering free rides.',
+          },
+          '6.0-6.5': {
+            intro:
+              'There is a proposal that governments should abolish public transport fares completely. I disagree with this approach because it imposes hidden tax burdens while failing to upgrade service speed and comfort.',
+            body1:
+              'First, zero-fare transit shifts expenses onto the broader tax base. Since [Cause A], people in areas without trains [Mechanism B], resulting in [Outcome C].',
+            body2:
+              'Second, reliability matters far more than price to private motorists. Where [Cause A], commuters continue to [Mechanism B], leaving [Outcome C] unsolved.',
+            conclusion:
+              'In conclusion, charging modest fares to fund faster, cleaner transit is far more effective than free tickets.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Một số người tin giao thông công cộng nên hoàn toàn miễn phí bằng tiền chính phủ. Tôi không đồng ý với ý kiến này vì nó tạo gánh nặng cho người đóng thuế và không nâng cao chất lượng dịch vụ.',
+          '02': 'Thứ nhất, giao thông công cộng miễn phí làm tăng áp lực tài chính lên mọi người đóng thuế. Vì tiền vé được bù bằng thuế quốc gia, người dân ở vùng không có tàu điện phải trả tiền cho dịch vụ họ không dùng, tạo sự thiếu công bằng và áp lực ngân sách.',
+          '03': 'Thứ hai, chỉ miễn phí vé không đủ thuyết phục tài xế bỏ xe cá nhân. Khi xe buýt còn chậm và đông vào giờ cao điểm, người đi làm vẫn giữ xe riêng để đúng giờ, khiến kẹt xe vẫn tiếp diễn. Ví dụ, mở làn đường ưu tiên và thêm xe mới hút khách tốt hơn miễn vé.',
+          '04': 'Tóm lại, chính phủ nên thu giá vé hợp lý và đầu tư số tiền đó vào xe buýt nhanh, sạch sẽ và an toàn hơn thay vì miễn phí hoàn toàn. Chất lượng dịch vụ tốt mới là yếu tố giữ chân hành khách lâu dài.',
+          '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh rõ ràng, bảo vệ quan điểm không đồng ý.',
         },
       },
     ],
@@ -328,6 +612,148 @@ export const TIER_1_AND_2_TOPICS: IELTSTopic[] = [
           '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh mạch lạc, đảm bảo phân tích đủ 2 quan điểm và ý kiến cá nhân.',
         },
       },
+      {
+        id: 't1db-compulsory',
+        titleVi: 'Hướng 2: Thảo luận 2 chiều & Ủng hộ học chính thức như môn công dân toàn cầu',
+        stanceEn:
+          'While opponents fear extra homework, I believe making international news a regular school subject is worthwhile because it protects youth from fake news and prepares them for global careers.',
+        stanceVi:
+          'Dù có lo ngại về bài tập thêm, tôi tin đưa tin tức quốc tế thành môn chính thức rất xứng đáng vì giúp học sinh tránh tin giả và sẵn sàng cho nghề nghiệp toàn cầu.',
+        introVi:
+          'Nêu tranh luận về việc dạy tin tức quốc tế như môn học chính thức. Thảo luận hai phía và khẳng định ủng hộ đưa vào chương trình chính khóa.',
+        body1: {
+          pointVi: 'Quan điểm 1: Lo ngại việc thêm môn làm phân tán thời gian ôn các môn thi cốt lõi.',
+          explainChain: {
+            causeA: '(A) Nhiều phụ huynh chỉ quan tâm điểm số các môn bắt buộc như toán và khoa học.',
+            mechanismB: '(B) Họ lo lắng thêm một môn thời sự sẽ làm học sinh tốn thời gian đọc báo thay vì làm bài tập thi.',
+            outcomeC: '(C) Do đó coi môn tin tức là không cần thiết cho kỳ thi đại học.',
+          },
+          exampleVi: 'Ví dụ: Nhiều gia đình cho con học thêm toán buổi tối và hạn chế con xem thời sự.',
+          linkVi: 'Tuy vậy, chỉ học để thi khiến nhiều bạn trẻ thiếu hiểu biết về thế giới thực.',
+        },
+        body2: {
+          pointVi: 'Quan điểm 2 & Ủng hộ: Môn tin tức giúp chống tin giả và mở rộng tầm nhìn nghề nghiệp.',
+          explainChain: {
+            causeA: '(A) Thanh thiếu niên dành nhiều giờ trên mạng xã hội nơi tin giả lan truyền nhanh.',
+            mechanismB: '(B) Nếu được giáo viên hướng dẫn đọc nguồn tin đáng tin cậy và thảo luận các vấn đề toàn cầu ngay tại trường.',
+            outcomeC: '(C) Học sinh rèn kỹ năng giao tiếp, tư duy phản biện và chọn được nghề nghiệp tương lai phù hợp xu thế.',
+          },
+          exampleVi: 'Ví dụ: Hiểu về xu hướng năng lượng xanh hay công nghệ AI giúp học sinh chọn đúng ngành học đại học.',
+          linkVi: 'Vì thế, dạy tin tức quốc tế chính thức mang lại giá trị thực tiễn vượt trội.',
+        },
+        conclusionVi:
+          'Tóm lại, dù cần sắp xếp lịch hợp lý, dạy tin tức quốc tế như một môn học sẽ giúp học sinh trở nên am hiểu và bản lĩnh hơn trong thế giới hiện đại.',
+        templateFrames: {
+          intro:
+            'There is debate about whether secondary schools should teach international news as a school subject. Although some parents see it as a waste of time, I believe it is an essential subject in today’s connected world.',
+          body1:
+            'On the one hand, opponents prioritize traditional exam subjects. Because [Cause A], parents worry extra news lessons might [Mechanism B], which could affect [Outcome C].',
+          body2:
+            'On the other hand, learning world news builds vital modern skills. When [Cause A], guided classroom reading helps students [Mechanism B], improving [Outcome C].',
+          conclusion:
+            'In conclusion, teaching international news is not a waste of time; it equips young people with critical thinking and real-world awareness.',
+        },
+        bandTemplates: {
+          '4.5-5.5': {
+            intro:
+              'There is debate about whether secondary schools should teach international news as a school subject. Although some parents see it as a waste of time, I believe it is an essential subject in today’s connected world.',
+            body1:
+              'On the one hand, opponents prioritize traditional exam subjects. Because [Cause A], parents worry extra news lessons might [Mechanism B], which could affect [Outcome C].',
+            body2:
+              'On the other hand, learning world news builds vital modern skills. When [Cause A], guided classroom reading helps students [Mechanism B], improving [Outcome C].',
+            conclusion:
+              'In conclusion, teaching international news is not a waste of time; it equips young people with critical thinking and real-world awareness.',
+          },
+          '6.0-6.5': {
+            intro:
+              'Schools are divided over whether to establish international news as a formal subject. While skeptics view it as an unnecessary distraction from core exams, I contend it plays a crucial role in preparing youth for global citizenship.',
+            body1:
+              'On the one hand, critics concentrate narrowly on university entrance scores. Given [Cause A], families fear an extra module could [Mechanism B], risking [Outcome C].',
+            body2:
+              'On the other hand, media literacy is indispensable in the digital age. Because [Cause A], structured lessons train pupils to [Mechanism B], strengthening [Outcome C].',
+            conclusion:
+              'In conclusion, integrating international news into the curriculum protects students from misinformation and broadens future horizons.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Có nhiều tranh luận về việc trường trung học có nên dạy tin tức quốc tế như một môn học chính khóa hay không. Dù một số phụ huynh coi đây là lãng phí thời gian, tôi tin đó là môn học thiết yếu trong thế giới kết nối ngày nay.',
+          '02': 'Một mặt, người phản đối đặt nặng các môn thi truyền thống. Vì cha mẹ muốn con đạt điểm cao ở toán và khoa học, họ lo thêm tiết thời sự sẽ lấy mất giờ ôn bài và ảnh hưởng kết quả thi cử.',
+          '03': 'Mặt khác, học tin tức thế giới xây dựng những kỹ năng hiện đại quan trọng. Khi học sinh tiếp xúc nhiều tin giả trên mạng, giờ đọc báo có giáo viên hướng dẫn giúp các em phân biệt nguồn đáng tin cậy, cải thiện tư duy phản biện và định hướng nghề nghiệp tương lai.',
+          '04': 'Tóm lại, dạy tin tức quốc tế không hề lãng phí thời gian mà trang bị cho người trẻ nhận thức xã hội và tư duy sắc bén. Nhà trường chỉ cần giảm bớt bài kiểm tra nặng nề để học sinh tiếp thu tự nhiên và hiệu quả.',
+          '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh, thể hiện rõ 2 quan điểm và lập trường ủng hộ.',
+        },
+      },
+      {
+        id: 't1db-keep-optional',
+        titleVi: 'Hướng 3: Thảo luận 2 chiều & Không nên bắt buộc thành môn riêng (Nên để học sinh tự chọn)',
+        stanceEn:
+          'Although global awareness is useful, I believe international news should not become a compulsory school subject because students already face heavy workloads and can read news freely outside class.',
+        stanceVi:
+          'Dù hiểu biết thế giới rất hữu ích, tôi tin không nên biến tin tức quốc tế thành môn bắt buộc vì học sinh đã quá tải và hoàn toàn có thể đọc tin tự do ngoài giờ.',
+        introVi:
+          'Nêu tranh luận về việc thêm môn tin tức quốc tế ở cấp hai/cấp ba. Thảo luận hai chiều và nêu quan điểm không nên biến thành môn bắt buộc riêng biệt.',
+        body1: {
+          pointVi: 'Quan điểm ủng hộ: Học tin tức giúp mở rộng kiến thức và hiểu vấn đề toàn cầu.',
+          explainChain: {
+            causeA: '(A) Tin tức quốc tế đề cập tới kinh tế, môi trường và văn hóa nhiều nước.',
+            mechanismB: '(B) Học sinh biết thêm thông tin thực tế ngoài sách giáo khoa và rèn kỹ năng giao tiếp.',
+            outcomeC: '(C) Giúp giới trẻ quan tâm hơn tới xã hội xung quanh.',
+          },
+          exampleVi: 'Ví dụ: Biết về biến đổi khí hậu giúp học sinh có ý thức tiết kiệm điện nước hơn.',
+          linkVi: 'Dù vậy, không nhất thiết phải biến kiến thức này thành một môn học chấm điểm riêng.',
+        },
+        body2: {
+          pointVi: 'Quan điểm phản đối (Ưu tiên cá nhân): Áp lực lịch học và sự sẵn có của tin tức miễn phí.',
+          explainChain: {
+            causeA: '(A) Thời khóa biểu hiện tại đã kín các môn cốt lõi và học sinh dễ bị căng thẳng vì thi cử.',
+            mechanismB: '(B) Đồng thời, tin tức thế giới ngày nay miễn phí, dễ đọc trên điện thoại và tin thời sự thường nhiều tin tiêu cực gây lo âu.',
+            outcomeC: '(C) Ép học sinh học thêm một môn mới gây quá tải không cần thiết.',
+          },
+          exampleVi: 'Ví dụ: Học sinh quan tâm có thể theo dõi bản tin 10 phút mỗi tối cùng gia đình thay vì ngồi học thêm một tiết ở trường.',
+          linkVi: 'Bởi thế, để tin tức là hoạt động tự chọn ngoại khóa hợp lý hơn môn chính khóa.',
+        },
+        conclusionVi:
+          'Tóm lại, tuy hiểu biết tin tức quốc tế là tốt, nhà trường không nên biến nó thành môn học bắt buộc để bảo vệ thời gian và sức khỏe tinh thần cho học sinh.',
+        templateFrames: {
+          intro:
+            'Some people suggest teaching international news as a school subject for teenagers, while others disagree. While following world events has clear value, I believe schools should not make it a separate compulsory subject.',
+          body1:
+            'On the one hand, reading global news helps broaden students’ knowledge. By learning about [Cause A], teenagers can [Mechanism B], which strengthens [Outcome C].',
+          body2:
+            'On the other hand, adding a new school subject brings unnecessary stress. Since [Cause A], forcing pupils to study news in class can [Mechanism B], leading to [Outcome C].',
+          conclusion:
+            'In conclusion, global news should remain an optional hobby outside class rather than an extra compulsory subject in a crowded timetable.',
+        },
+        bandTemplates: {
+          '4.5-5.5': {
+            intro:
+              'Some people suggest teaching international news as a school subject for teenagers, while others disagree. While following world events has clear value, I believe schools should not make it a separate compulsory subject.',
+            body1:
+              'On the one hand, reading global news helps broaden students’ knowledge. By learning about [Cause A], teenagers can [Mechanism B], which strengthens [Outcome C].',
+            body2:
+              'On the other hand, adding a new school subject brings unnecessary stress. Since [Cause A], forcing pupils to study news in class can [Mechanism B], leading to [Outcome C].',
+            conclusion:
+              'In conclusion, global news should remain an optional hobby outside class rather than an extra compulsory subject in a crowded timetable.',
+          },
+          '6.0-6.5': {
+            intro:
+              'Whether international news belongs on the secondary school timetable generates considerable debate. Although global awareness benefits adolescents, I contend that turning current affairs into a mandatory subject is unnecessary.',
+            body1:
+              'On the one hand, following world news undeniably widens horizons. Exposure to [Cause A] enables young people to [Mechanism B], promoting [Outcome C].',
+            body2:
+              'On the other hand, school timetables are already saturated with academic pressures. Given [Cause A], formalizing news lessons risks [Mechanism B], triggering [Outcome C].',
+            conclusion:
+              'In conclusion, encouraging voluntary news reading at home is far wiser than adding another compulsory school subject.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Một số người đề xuất dạy tin tức quốc tế như một môn học ở trường cho thanh thiếu niên, trong khi người khác phản đối. Dù theo dõi sự kiện thế giới có giá trị rõ ràng, tôi tin nhà trường không nên biến nó thành một môn bắt buộc riêng biệt.',
+          '02': 'Một mặt, đọc tin tức toàn cầu giúp mở rộng kiến thức của học sinh. Khi tìm hiểu các vấn đề kinh tế và môi trường, thanh thiếu niên rèn kỹ năng giao tiếp và nâng cao nhận thức xã hội.',
+          '03': 'Mặt khác, thêm môn học mới tạo căng thẳng không cần thiết. Vì thời khóa biểu đã chật kín môn cốt lõi và tin tức luôn có sẵn miễn phí ngoài giờ, ép học sinh học thời sự trên lớp sẽ tăng khối lượng bài vở nặng và gây áp lực thêm.',
+          '04': 'Tóm lại, tin tức quốc tế nên là thói quen tự chọn ngoài giờ học thay vì một môn bắt buộc trong thời khóa biểu vốn đã dày đặc. Nhà trường nên tập trung nâng cao chất lượng các môn nền tảng cho học sinh.',
+          '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh, trình bày rõ hai chiều và lập trường không nên bắt buộc.',
+        },
+      },
     ],
     independentPromptEn:
       'Some people think schools should teach students how to manage money, while others believe academic subjects are more important. Discuss both views and give your opinion.',
@@ -438,6 +864,148 @@ export const TIER_1_AND_2_TOPICS: IELTSTopic[] = [
           '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh chuẩn chỉnh, làm nổi bật lợi ích vượt trội hơn bất lợi.',
         },
       },
+      {
+        id: 't1av-disadvantages',
+        titleVi: 'Hướng 2: Bất lợi vượt trội hơn (Gánh nặng tiền bạc & cô đơn với sinh viên trẻ)',
+        stanceEn:
+          'Although living away from home builds independence, I believe the disadvantages of high living costs, financial stress, and emotional loneliness outweigh the benefits for many young students.',
+        stanceVi:
+          'Dù sống xa nhà rèn tính tự lập, tôi tin bất lợi về chi phí sinh hoạt đắt đỏ, áp lực làm thêm và nỗi cô đơn vượt trội hơn đối với nhiều sinh viên trẻ.',
+        introVi:
+          'Giới thiệu việc nhiều sinh viên rời gia đình lên thành phố khác học đại học. Nêu lập trường rõ: với phần đông sinh viên tuổi 18, bất lợi vượt trội hơn lợi ích.',
+        body1: {
+          pointVi: 'Đoạn 1 (Ưu điểm thừa nhận): Có cơ hội học trường đại học lớn và tự lập hơn.',
+          explainChain: {
+            causeA: '(A) Nhiều trường đại học hàng đầu chỉ tập trung ở các thành phố lớn.',
+            mechanismB: '(B) Lên thành phố khác giúp sinh viên tiếp cận thư viện tốt, kết bạn mới và tự tập nấu ăn.',
+            outcomeC: '(C) Tạo điều kiện phát triển trách nhiệm cá nhân sớm.',
+          },
+          exampleVi: 'Ví dụ: Sinh viên tự thuê trọ phải biết tự quản lý lịch học và dọn phòng.',
+          linkVi: 'Tuy vậy, cái giá phải trả cho sự tự lập quá sớm này thường rất nặng nề.',
+        },
+        body2: {
+          pointVi: 'Đoạn 2 (Bất lợi lớn hơn): Chi phí cao buộc phải làm thêm nhiều & dễ nhớ nhà ảnh hưởng học tập.',
+          explainChain: {
+            causeA: '(A) Tiền thuê trọ, ăn uống và đi lại ở đô thị lớn vượt quá khả năng chi trả của nhiều gia đình.',
+            mechanismB: '(B) Sinh viên phải làm thêm nhiều giờ ban đêm, cộng với nỗi nhớ nhà và thiếu sự chăm sóc từ gia đình.',
+            outcomeC: '(C) Các em mệt mỏi, kiệt sức và kết quả học tập đại học bị sụt giảm.',
+          },
+          exampleVi: 'Ví dụ: Nhiều sinh viên năm nhất phải chạy bàn tới khuya để đủ tiền trả trọ nên thường ngủ quên giờ học sáng.',
+          linkVi: 'Vì vậy, sống gần gia đình để tập trung toàn lực cho việc học vẫn tốt hơn.',
+        },
+        conclusionVi:
+          'Tóm lại, dù sống xa nhà dạy kỹ năng sống, áp lực tài chính và tinh thần khiến bất lợi của lựa chọn này vượt trội hơn.',
+        templateFrames: {
+          intro:
+            'Moving to another city for university is common in many nations. While living independently teaches life skills, I believe the disadvantages of high costs and emotional stress outweigh the benefits.',
+          body1:
+            'Admittedly, studying away from parents offers positive experiences. Because [Cause A], students can [Mechanism B], helping them develop [Outcome C].',
+          body2:
+            'However, the financial and mental drawbacks are much heavier. Since [Cause A], many young adults must [Mechanism B], which leads to [Outcome C].',
+          conclusion:
+            'In conclusion, unless a family is financially comfortable, staying near home during university is safer and better for academic success.',
+        },
+        bandTemplates: {
+          '4.5-5.5': {
+            intro:
+              'Moving to another city for university is common in many nations. While living independently teaches life skills, I believe the disadvantages of high costs and emotional stress outweigh the benefits.',
+            body1:
+              'Admittedly, studying away from parents offers positive experiences. Because [Cause A], students can [Mechanism B], helping them develop [Outcome C].',
+            body2:
+              'However, the financial and mental drawbacks are much heavier. Since [Cause A], many young adults must [Mechanism B], which leads to [Outcome C].',
+            conclusion:
+              'In conclusion, unless a family is financially comfortable, staying near home during university is safer and better for academic success.',
+          },
+          '6.0-6.5': {
+            intro:
+              'Relocating to another city for university education is increasingly popular. Although independence encourages maturity, I contend that the financial strain and psychological isolation outweigh these advantages for many undergraduates.',
+            body1:
+              'Admittedly, leaving the family home brings meaningful personal growth. Because [Cause A], learners gain [Mechanism B], fostering [Outcome C].',
+            body2:
+              'Nevertheless, steep urban living expenses create serious hurdles. Given [Cause A], undergraduates frequently [Mechanism B], ultimately undermining [Outcome C].',
+            conclusion:
+              'In conclusion, excessive debt and homesickness make living away from home more disadvantageous than beneficial for average families.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Chuyển tới thành phố khác học đại học là điều phổ biến ở nhiều quốc gia. Dù sống tự lập dạy nhiều kỹ năng sống, tôi tin rằng những bất lợi về chi phí cao và căng thẳng tinh thần vượt trội hơn lợi ích.',
+          '02': 'Phải thừa nhận rằng học xa cha mẹ mang lại nhiều trải nghiệm tích cực. Vì nhiều trường đại học hàng đầu nằm ở đô thị lớn, sinh viên có thể kết bạn mới và phát triển trách nhiệm cá nhân sớm.',
+          '03': 'Tuy nhiên, những bất lợi về tài chính và tâm lý nặng nề hơn nhiều. Vì chi phí sinh hoạt và tiền thuê trọ đắt đỏ, nhiều bạn trẻ phải đi làm thêm quá giờ và thường nhớ nhà, dẫn tới mệt mỏi và giảm kết quả học tập. Ví dụ, sinh viên làm phục vụ ban đêm dễ mất tập trung vào sáng hôm sau.',
+          '04': 'Tóm lại, trừ khi gia đình có điều kiện tài chính dư dả, sống cùng gia đình khi học đại học vẫn an toàn và thuận lợi hơn cho thành tích học tập. Cha mẹ và sinh viên cần cân nhắc kỹ ngân sách trước khi quyết định học xa nhà.',
+          '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh đúng ngữ pháp, làm rõ bên bất lợi nặng hơn bên lợi ích.',
+        },
+      },
+      {
+        id: 't1av-balanced-conditional',
+        titleVi: 'Hướng 3: Lợi ích vượt trội CÓ ĐIỀU KIỆN (Nếu chuẩn bị kỹ tài chính & kỹ năng tự lập)',
+        stanceEn:
+          'Living away from family offers transformative maturity that outweighs its problems, provided students prepare basic budgeting skills and maintain regular communication with relatives.',
+        stanceVi:
+          'Sống xa nhà mang lại sự trưởng thành vượt trội hơn bất lợi, với điều kiện sinh viên biết quản lý ngân sách từ đầu và giữ kết nối đều đặn với gia đình.',
+        introVi:
+          'Giới thiệu lựa chọn ở nhà hay đi thành phố khác học đại học. Nêu lập trường: lợi ích vượt trội hơn nếu sinh viên chuẩn bị tốt về tài chính và tinh thần.',
+        body1: {
+          pointVi: 'Đoạn 1 (Bất lợi nếu thiếu chuẩn bị): Sốc chi tiêu và nỗi nhớ nhà trong kỳ đầu.',
+          explainChain: {
+            causeA: '(A) Nhiều bạn trẻ chưa từng tự đi chợ hay quản lý ngân sách trước khi vào đại học.',
+            mechanismB: '(B) Khi phải tự trả tiền thuê phòng và sống xa sự hỗ trợ của gia đình, các em dễ tiêu quá tay hoặc cảm thấy cô đơn.',
+            outcomeC: '(C) Có thể gặp khó khăn tạm thời trong vài tháng đầu.',
+          },
+          exampleVi: 'Ví dụ: Tháng đầu tiên nhiều tân sinh viên tiêu hết tiền sinh hoạt chỉ trong hai tuần.',
+          linkVi: 'Tuy nhiên, các vấn đề này dễ dàng khắc phục khi các em có kế hoạch từ trước.',
+        },
+        body2: {
+          pointVi: 'Đoạn 2 (Lợi ích vượt trội): Tự chủ cuộc sống, tiết kiệm thời gian đi lại và cơ hội việc làm.',
+          explainChain: {
+            causeA: '(A) Thuê trọ gần trường giúp tiết kiệm thời gian đi lại hằng ngày và tự rèn kỹ năng quản lý thời gian.',
+            mechanismB: '(B) Sinh viên chủ động lập ngân sách tháng, tham gia câu lạc bộ và xây dựng mạng lưới quan hệ xã hội.',
+            outcomeC: '(C) Trưởng thành thành người lớn tự tin và sẵn sàng nắm bắt cơ hội việc làm sau khi tốt nghiệp.',
+          },
+          exampleVi: 'Ví dụ: Ở gần trường giúp sinh viên dễ tham gia hội thảo nghề nghiệp buổi tối và học nhóm thư viện.',
+          linkVi: 'Bởi thế, với sự chuẩn bị tốt, lợi ích vượt xa bất lợi.',
+        },
+        conclusionVi:
+          'Tóm lại, sống xa nhà học đại học mang lại nhiều lợi ích vượt trội nếu sinh viên chuẩn bị kỹ kỹ năng quản lý tiền và giữ liên lạc với gia đình.',
+        templateFrames: {
+          intro:
+            'Many young adults debate whether to stay with their family or study in another city. I believe living away from home offers greater advantages, provided students plan their budget carefully and stay connected with loved ones.',
+          body1:
+            'On the one hand, living alone can feel tough without preparation. When [Cause A], first-year students may [Mechanism B], causing [Outcome C].',
+          body2:
+            'On the other hand, moving near campus brings lasting growth when handled well. By learning to [Cause A], undergraduates build [Mechanism B] and enjoy [Outcome C].',
+          conclusion:
+            'In conclusion, temporary hurdles like rent and homesickness are minor compared to the independence gained, as long as students prepare wisely.',
+        },
+        bandTemplates: {
+          '4.5-5.5': {
+            intro:
+              'Many young adults debate whether to stay with their family or study in another city. I believe living away from home offers greater advantages, provided students plan their budget carefully and stay connected with loved ones.',
+            body1:
+              'On the one hand, living alone can feel tough without preparation. When [Cause A], first-year students may [Mechanism B], causing [Outcome C].',
+            body2:
+              'On the other hand, moving near campus brings lasting growth when handled well. By learning to [Cause A], undergraduates build [Mechanism B] and enjoy [Outcome C].',
+            conclusion:
+              'In conclusion, temporary hurdles like rent and homesickness are minor compared to the independence gained, as long as students prepare wisely.',
+          },
+          '6.0-6.5': {
+            intro:
+              'Studying at university in another city has become a defining step into adulthood. I maintain that its developmental benefits outweigh the drawbacks, provided undergraduates prepare sound financial habits and emotional support networks.',
+            body1:
+              'On the one hand, abrupt relocation poses early hurdles for unprepared youth. When [Cause A], newcomers often [Mechanism B], resulting in [Outcome C].',
+            body2:
+              'On the other hand, living near campus rewards proactive students enormously. By choosing to [Cause A], young adults cultivate [Mechanism B], achieving [Outcome C].',
+            conclusion:
+              'In conclusion, with sensible budgeting and regular family contact, living away from home delivers benefits that far exceed its risks.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Nhiều bạn trẻ cân nhắc nên ở cùng gia đình hay sang thành phố khác học đại học. Tôi tin sống xa nhà mang lại nhiều lợi ích hơn, miễn là sinh viên lập kế hoạch ngân sách cẩn thận và giữ liên lạc với người thân.',
+          '02': 'Một mặt, sống một mình có thể gây bỡ ngỡ nếu thiếu chuẩn bị. Khi tân sinh viên chưa quen tự nấu ăn và quản lý chi tiêu, các em dễ gặp áp lực tiền bạc hoặc thấy nhớ nhà trong vài tháng đầu.',
+          '03': 'Mặt khác, chuyển tới gần trường mang lại sự trưởng thành lâu dài nếu biết sắp xếp tốt. Nhờ tiết kiệm thời gian đi lại và tự quản lý thời gian, sinh viên mở rộng mạng lưới quan hệ xã hội và có cơ hội việc làm tốt hơn sau tốt nghiệp.',
+          '04': 'Tóm lại, những trở ngại tạm thời như tiền thuê phòng hay nỗi nhớ nhà rất nhỏ so với tính tự lập đạt được, miễn là sinh viên chuẩn bị khéo léo từ đầu. Gia đình có thể hướng dẫn con cách chi tiêu trước khi nhập học để hành trình tự lập diễn ra suôn sẻ.',
+          '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh đúng ngữ pháp, làm rõ điều kiện để lợi ích vượt trội hơn.',
+        },
+      },
     ],
     independentPromptEn:
       'More young adults today are choosing to live alone in big cities. Do the advantages of living alone outweigh the disadvantages?',
@@ -546,6 +1114,148 @@ export const TIER_1_AND_2_TOPICS: IELTSTopic[] = [
           '03': 'May mắn là có những biện pháp thiết thực để giải quyết vấn đề này. Cha mẹ nên giới hạn thời gian dùng màn hình trước giờ ngủ để trẻ nghỉ ngơi đủ. Đồng thời, giáo viên có thể thêm thảo luận nhóm và hình ảnh trực quan, giúp học sinh cải thiện sự tập trung và kết quả học tập.',
           '04': 'Tóm lại, hạn chế thời gian xem màn hình ở nhà kết hợp với phương pháp dạy học sinh động sẽ giúp trẻ tập trung hơn rất nhiều. Gia đình và giáo viên cần phối hợp đều đặn để xây dựng thói quen nghỉ ngơi và học tập lành mạnh cho học sinh.',
           '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh, nêu rõ 2 nguyên nhân và 2 giải pháp tương ứng.',
+        },
+      },
+      {
+        id: 't1cs-lifestyle-health',
+        titleVi: 'Hướng 2: Gốc rễ Sức khỏe – Dinh dưỡng & Lịch học nặng → Giải pháp Nghỉ ngắn + Thể chất',
+        stanceEn:
+          'Poor classroom concentration often results from unhealthy diets, lack of outdoor play, and exam pressure, which schools and parents can fix with regular breaks and healthy routines.',
+        stanceVi:
+          'Mất tập trung thường do ăn uống thiếu chất, ít vận động ngoài trời và áp lực thi cử; giải pháp là nghỉ giải lao ngắn giữa tiết và xây dựng thói quen sinh hoạt lành mạnh.',
+        introVi:
+          'Giới thiệu tình trạng trẻ em khó chú ý trên lớp. Nêu hướng tiếp cận sức khỏe & lịch học: nguyên nhân đến từ thiếu vận động, bỏ bữa sáng, áp lực kiểm tra và cách khắc phục.',
+        body1: {
+          pointVi: 'Đoạn 1 (Causes): Thiếu dinh dưỡng buổi sáng, ít chơi ngoài trời và lịch học dày đặc.',
+          explainChain: {
+            causeA: '(A) Nhiều học sinh vội đi học không ăn sáng hoặc ăn nhiều đồ ngọt, đồng thời ngồi học liên tục nhiều giờ liền.',
+            mechanismB: '(B) Não bộ thiếu năng lượng ổn định và không có thời gian nghỉ giải lao để phục hồi.',
+            outcomeC: '(C) Trẻ nhanh chóng mệt mỏi, mất tập trung và giảm kết quả học tập.',
+          },
+          exampleVi: 'Ví dụ: Học sinh phải ngồi im suốt hai tiếng buổi chiều mà không ra sân chơi thường ngáp ngủ và sao nhãng.',
+          linkVi: 'Đây là những nguyên nhân thể chất thường bị bỏ qua ở nhà trường.',
+        },
+        body2: {
+          pointVi: 'Đoạn 2 (Solutions): Duy trì bữa sáng lành mạnh + chia tiết nghỉ giải lao ngắn vận động.',
+          explainChain: {
+            causeA: '(A) Cha mẹ chuẩn bị bữa sáng đủ chất và cho con ngủ đủ giấc mỗi đêm.',
+            mechanismB: '(B) Tại trường, giáo viên cho học sinh nghỉ giải lao ngắn 5–10 phút và khuyến khích chơi ngoài trời giữa các giờ học.',
+            outcomeC: '(C) Đầu óc trẻ tỉnh táo, giảm áp lực nặng nề và cải thiện sự tập trung rõ rệt.',
+          },
+          exampleVi: 'Ví dụ: Các trường cho học sinh ra sân 15 phút giữa buổi sáng ghi nhận sự chú ý trong lớp tăng rõ rệt.',
+          linkVi: 'Nhờ vậy, học sinh tiếp thu bài học tự nhiên và hiệu quả hơn.',
+        },
+        conclusionVi:
+          'Tóm lại, chăm lo thói quen ăn ngủ lành mạnh kết hợp giờ nghỉ vận động sẽ giúp trẻ duy trì sự tập trung bền vững ở trường.',
+        templateFrames: {
+          intro:
+            'Many young pupils find it hard to pay attention in class nowadays. This issue frequently stems from unhealthy daily routines and heavy academic pressure, yet simple lifestyle and schedule changes can solve it.',
+          body1:
+            'Two physical and school-related factors weaken children’s focus. First, when kids [Cause A], their brains suffer from [Mechanism B]. Moreover, sitting for long hours without breaks leads to [Outcome C].',
+          body2:
+            'Fortunately, families and schools can restore strong attention easily. Parents should build [Cause A], while schools ought to let children [Mechanism B], helping improve [Outcome C].',
+          conclusion:
+            'In conclusion, healthy breakfast habits, adequate rest, and short outdoor breaks are essential to keep young learners focused at school.',
+        },
+        bandTemplates: {
+          '4.5-5.5': {
+            intro:
+              'Many young pupils find it hard to pay attention in class nowadays. This issue frequently stems from unhealthy daily routines and heavy academic pressure, yet simple lifestyle and schedule changes can solve it.',
+            body1:
+              'Two physical and school-related factors weaken children’s focus. First, when kids [Cause A], their brains suffer from [Mechanism B]. Moreover, sitting for long hours without breaks leads to [Outcome C].',
+            body2:
+              'Fortunately, families and schools can restore strong attention easily. Parents should build [Cause A], while schools ought to let children [Mechanism B], helping improve [Outcome C].',
+            conclusion:
+              'In conclusion, healthy breakfast habits, adequate rest, and short outdoor breaks are essential to keep young learners focused at school.',
+          },
+          '6.0-6.5': {
+            intro:
+              'Diminishing classroom concentration among schoolchildren has become a widespread concern. Rather than stemming solely from technology, this problem often arises from poor nutrition, sedentary schedules, and test anxiety, all of which require holistic solutions.',
+            body1:
+              'Children’s attention falters when basic physical needs are neglected. Because [Cause A], sustained [Mechanism B] drains mental stamina and triggers [Outcome C].',
+            body2:
+              'Restoring focus demands healthier daily rhythms. If households ensure [Cause A] while educators allow students to [Mechanism B], schools can steadily boost [Outcome C].',
+            conclusion:
+              'In conclusion, balancing academic study with wholesome nutrition and active breaks provides a sustainable cure for inattention.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Nhiều học sinh nhỏ ngày nay thấy khó chú ý nghe giảng trên lớp. Vấn đề này thường bắt nguồn từ thói quen sinh hoạt thiếu lành mạnh và áp lực học tập nặng nề, nhưng những thay đổi đơn giản về lối sống và lịch học có thể giải quyết được.',
+          '02': 'Có hai yếu tố thể chất và trường học làm yếu sự tập trung của trẻ. Thứ nhất, khi trẻ bỏ bữa sáng hoặc thiếu ngủ, não bộ không đủ năng lượng ổn định. Hơn nữa, ngồi học liên tục không có giờ nghỉ khiến các em mệt mỏi và giảm kết quả học tập.',
+          '03': 'May mắn là gia đình và nhà trường có thể phục hồi sự tập trung dễ dàng. Cha mẹ nên xây dựng thói quen sinh hoạt lành mạnh, trong khi trường học cho trẻ nghỉ giải lao ngắn và chơi ngoài trời giữa buổi để cải thiện sự tập trung.',
+          '04': 'Tóm lại, thói quen ăn sáng đủ chất, ngủ sớm và những giờ nghỉ vận động ngắn là chìa khóa giúp học sinh chú ý tốt trên lớp. Sự phối hợp nhẹ nhàng giữa gia đình và nhà trường sẽ giúp trẻ học tập vui vẻ và hiệu quả hơn.',
+          '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh, nêu rõ nguyên nhân sức khỏe/lịch học và giải pháp tương ứng.',
+        },
+      },
+      {
+        id: 't1cs-environment-guidance',
+        titleVi: 'Hướng 3: Gốc rễ Sĩ số lớp đông & Ít kèm cặp → Giải pháp Chia nhóm nhỏ & Kỷ luật tích cực',
+        stanceEn:
+          'Lack of focus in school also happens because large class sizes limit individual teacher attention and parents rarely guide study habits, requiring smaller learning groups and better parental support.',
+        stanceVi:
+          'Trẻ mất tập trung còn do lớp quá đông khiến giáo viên khó theo sát từng em và thiếu hướng dẫn học tại nhà; giải pháp là chia nhóm nhỏ hỗ trợ và tăng đồng hành của cha mẹ.',
+        introVi:
+          'Nêu vấn đề trẻ mất tập trung trên lớp. Hướng tiếp cận quản lý lớp học và gia đình: sĩ số lớp đông, thiếu rèn nề nếp từ nhỏ và các giải pháp đồng hành.',
+        body1: {
+          pointVi: 'Đoạn 1 (Causes): Lớp học quá đông học sinh & cha mẹ bận rộn ít hướng dẫn thói quen học.',
+          explainChain: {
+            causeA: '(A) Nhiều lớp học có tới bốn mươi học sinh trong một phòng ồn ào.',
+            mechanismB: '(B) Giáo viên không thể quan sát từng em, trong khi ở nhà cha mẹ bận việc ít ngồi kiểm tra bài và rèn tính kiên nhẫn cho con.',
+            outcomeC: '(C) Trẻ dễ nói chuyện riêng, xao nhãng bởi bạn bè xung quanh và mất chú ý.',
+          },
+          exampleVi: 'Ví dụ: Học sinh ngồi bàn cuối trong lớp đông thường khó nhìn bảng và dễ mất tập trung.',
+          linkVi: 'Vì vậy, thiếu sự quan tâm cá nhân là nguyên nhân lớn gây sao nhãng.',
+        },
+        body2: {
+          pointVi: 'Đoạn 2 (Solutions): Chia nhóm thảo luận nhỏ trong lớp + Cha mẹ rèn nề nếp học nhẹ nhàng ở nhà.',
+          explainChain: {
+            causeA: '(A) Nhà trường giảm sĩ số lớp hoặc chia nhóm nhỏ với nhiệm vụ cụ thể để mọi học sinh cùng tham gia.',
+            mechanismB: '(B) Đồng thời, cha mẹ dành thời gian kiểm tra bài tập bình tĩnh và khen ngợi khi con hoàn thành nhiệm vụ đúng giờ.',
+            outcomeC: '(C) Trẻ hình thành kỷ luật tự giác và giữ chú ý lâu hơn trên lớp.',
+          },
+          exampleVi: 'Ví dụ: Khi được giao vai trò trong nhóm 4 bạn, học sinh ít khi bị phân tâm hơn ngồi nghe thụ động.',
+          linkVi: 'Nhờ đó, khả năng tập trung của trẻ tiến bộ từng ngày.',
+        },
+        conclusionVi:
+          'Tóm lại, thu nhỏ quy mô nhóm học kết hợp với sự hướng dẫn kiên nhẫn từ cha mẹ sẽ khắc phục hiệu quả tình trạng mất tập trung ở học sinh.',
+        templateFrames: {
+          intro:
+            'Difficulty concentrating at school is a growing problem among young children. This issue often arises from overcrowded classrooms and weak study habits at home, and it can be improved through smaller learning groups and consistent parental guidance.',
+          body1:
+            'Two environmental factors explain why pupils lose focus. First, because [Cause A], teachers cannot [Mechanism B]. In addition, busy parents rarely guide daily study routines, causing [Outcome C].',
+          body2:
+            'Solving this issue requires better classroom organization and home support. Schools should [Cause A], while parents need to [Mechanism B], which helps children [Outcome C].',
+          conclusion:
+            'In conclusion, smaller class groups and calm parental guidance are practical ways to strengthen children’s concentration.',
+        },
+        bandTemplates: {
+          '4.5-5.5': {
+            intro:
+              'Difficulty concentrating at school is a growing problem among young children. This issue often arises from overcrowded classrooms and weak study habits at home, and it can be improved through smaller learning groups and consistent parental guidance.',
+            body1:
+              'Two environmental factors explain why pupils lose focus. First, because [Cause A], teachers cannot [Mechanism B]. In addition, busy parents rarely guide daily study routines, causing [Outcome C].',
+            body2:
+              'Solving this issue requires better classroom organization and home support. Schools should [Cause A], while parents need to [Mechanism B], which helps children [Outcome C].',
+            conclusion:
+              'In conclusion, smaller class groups and calm parental guidance are practical ways to strengthen children’s concentration.',
+          },
+          '6.0-6.5': {
+            intro:
+              'Maintaining classroom attention has grown increasingly challenging for elementary and secondary pupils. This trend often stems from oversized classes and insufficient home supervision, demanding structural classroom reforms alongside stronger parental involvement.',
+            body1:
+              'Overcrowded learning spaces and inconsistent discipline undermine focus. When [Cause A], instructors struggle to [Mechanism B], ultimately leading to [Outcome C].',
+            body2:
+              'Targeted support at both school and home can reverse this decline. By organizing [Cause A] and encouraging parents to [Mechanism B], adults help students [Outcome C].',
+            conclusion:
+              'In conclusion, combining smaller interactive groups with steady parental guidance fosters lasting academic focus.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Khó khăn trong việc tập trung ở trường là vấn đề ngày càng tăng ở trẻ nhỏ. Tình trạng này thường xuất phát từ lớp học quá đông và thói quen học ở nhà chưa tốt, và có thể cải thiện nhờ chia nhóm học nhỏ hơn cùng sự hướng dẫn đều đặn của cha mẹ.',
+          '02': 'Hai yếu tố môi trường giải thích vì sao học sinh mất tập trung. Thứ nhất, vì lớp học quá đông ồn ào, giáo viên không thể theo sát từng em. Ngoài ra, cha mẹ bận rộn ít hướng dẫn thói quen học hằng ngày, khiến trẻ dễ nói chuyện riêng và mất tập trung.',
+          '03': 'Giải quyết vấn đề đòi hỏi tổ chức lớp học tốt hơn và sự đồng hành tại nhà. Nhà trường nên chia nhóm thảo luận nhỏ để em nào cũng tham gia, trong khi cha mẹ bình tĩnh kiểm tra bài tập hằng ngày giúp trẻ cải thiện sự tập trung.',
+          '04': 'Tóm lại, nhóm học nhỏ hơn và sự hướng dẫn kiên nhẫn của cha mẹ là những cách thiết thực để nâng cao khả năng tập trung của trẻ. Khi cảm thấy được lắng nghe và hỗ trợ đúng lúc, học sinh sẽ hứng thú hơn với bài giảng trên lớp.',
+          '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh, làm rõ 2 nguyên nhân và 2 giải pháp tương ứng.',
         },
       },
     ],
@@ -662,6 +1372,168 @@ export const TIER_1_AND_2_TOPICS: IELTSTopic[] = [
           '05': 'Hãy dịch hoàn chỉnh cả bài 4 đoạn sang tiếng Anh chuẩn Band 6.5 với lập luận nhân–quả chặt chẽ.',
         },
       },
+      {
+        id: 't2pn-balanced',
+        titleVi: 'Hướng 2: Cân bằng 2 chiều (Tiện nghi cuộc sống & kinh tế, nhưng tiêu cực nếu chạy theo tiêu dùng lãng phí)',
+        stanceEn:
+          'While purchasing diverse household goods simplifies domestic chores and boosts economic activity, this trend becomes negative if it fuels throwaway consumerism and electronic waste.',
+        stanceVi:
+          'Dù mua sắm đồ gia dụng giúp giảm nhẹ việc nhà và kích thích kinh tế, xu hướng này trở nên tiêu cực nếu cổ súy văn hóa dùng một lần và rác thải điện tử.',
+        introVi:
+          'Paraphrase hiện tượng người dân mua sắm ngày càng nhiều đồ gia dụng. Nêu góc nhìn cân bằng: tốt khi đáp ứng nhu cầu nâng cao mức sống, nhưng tiêu cực khi mua quá mức gây lãng phí.',
+        body1: {
+          pointVi: 'Đoạn 1 (Mặt tích cực): Giải phóng sức lao động việc nhà và thúc đẩy tăng trưởng kinh tế.',
+          explainChain: {
+            causeA: '(A) Các gia đình hiện đại có lịch làm việc bận rộn cả ngày.',
+            mechanismB: '(B) Thiết bị gia dụng tiện ích như máy rửa bát hay máy hút bụi giúp giảm việc vặt trong nhà, đồng thời nhu cầu mua sắm tạo việc làm trong ngành bán lẻ.',
+            outcomeC: '(C) Nâng cao mức sống và cho các thành viên thêm thời gian nghỉ ngơi bên nhau.',
+          },
+          exampleVi: 'Ví dụ: Máy giặt tự động giúp cha mẹ đi làm có thêm buổi tối kèm con học bài.',
+          linkVi: 'Bởi thế, việc mua sắm đồ dùng thiết yếu mang lại lợi ích rõ rệt cho đời sống hiện đại.',
+        },
+        body2: {
+          pointVi: 'Đoạn 2 (Mặt tiêu cực đáng lo ngại): Chủ nghĩa tiêu dùng quá mức tạo rác thải và áp lực tài chính.',
+          explainChain: {
+            causeA: '(A) Nhiều sản phẩm giá rẻ có tuổi thọ ngắn kết hợp quảng cáo kích thích mua sắm bốc đồng.',
+            mechanismB: '(B) Người dân vứt bỏ đồ cũ để chạy theo mẫu mới thay vì sửa chữa, chất đầy rác thải điện tử tại bãi rác.',
+            outcomeC: '(C) Gây suy thoái môi trường và căng thẳng tài chính khi tiêu quá thu nhập.',
+          },
+          exampleVi: 'Ví dụ: Rất nhiều ấm đun nước hay thiết bị nhỏ giá rẻ bị thải bỏ ngay khi hết bảo hành.',
+          linkVi: 'Vì vậy, xu hướng chỉ thực sự tích cực khi đi kèm thói quen tiêu dùng có ý thức.',
+        },
+        conclusionVi:
+          'Tóm lại, mua nhiều đồ gia dụng vừa nâng cao tiện nghi sống vừa ẩn chứa rủi ro rác thải; người tiêu dùng cần ưu tiên độ bền và sửa chữa thay vì thay mới liên tục.',
+        templateFrames: {
+          intro:
+            'People today buy a wider range of household goods than ever before. Although modern appliances raise living standards and support economic growth, I believe this trend turns negative whenever it encourages wasteful throwaway habits.',
+          body1:
+            'On the one hand, purchasing useful home devices brings clear practical benefits. Because [Cause A], appliances help families [Mechanism B], resulting in [Outcome C].',
+          body2:
+            'On the other hand, unchecked buying harms both nature and household budgets. When [Cause A], consumers routinely [Mechanism B], which triggers [Outcome C].',
+          conclusion:
+            'In conclusion, owning helpful household appliances is positive in moderation, yet society must avoid mindless consumerism by choosing durable products.',
+        },
+        bandTemplates: {
+          '4.5-5.5': {
+            intro:
+              'Nowadays, people buy many kinds of household goods. While home machines save time for busy families, I think this trend becomes negative if people waste money and throw things away quickly.',
+            body1:
+              'On the one hand, modern home goods make daily life much easier. Because [Cause A], useful machines help people [Mechanism B], leading to [Outcome C].',
+            body2:
+              'On the other hand, buying too many cheap items creates serious waste. When [Cause A], people often [Mechanism B], which causes [Outcome C].',
+            conclusion:
+              'In conclusion, buying helpful home items is good, but people should buy less and keep things longer.',
+          },
+          '6.0-6.5': {
+            intro:
+              'People today buy a wider range of household goods than ever before. Although modern appliances raise living standards and support economic growth, I believe this trend turns negative whenever it encourages wasteful throwaway habits.',
+            body1:
+              'On the one hand, purchasing useful home devices brings clear practical benefits. Because [Cause A], appliances help families [Mechanism B], resulting in [Outcome C].',
+            body2:
+              'On the other hand, unchecked buying harms both nature and household budgets. When [Cause A], consumers routinely [Mechanism B], which triggers [Outcome C].',
+            conclusion:
+              'In conclusion, owning helpful household appliances is positive in moderation, yet society must avoid mindless consumerism by choosing durable products.',
+          },
+          '7.0-7.5': {
+            intro:
+              'Consumers are acquiring an unprecedented array of household goods. While domestic technology elevates convenience and stimulates retail output, I contend this pattern becomes detrimental once driven by planned obsolescence and impulse buying.',
+            body1:
+              'Admittedly, labor-saving appliances meaningfully improve daily life. Given [Cause A], automated tools [Mechanism B], thereby fostering [Outcome C].',
+            body2:
+              'Conversely, excessive acquisition carries severe ecological and fiscal costs. Where [Cause A], households habitually [Mechanism B], precipitating [Outcome C].',
+            conclusion:
+              'In conclusion, household innovation remains beneficial only when paired with mindful consumption and repairable design.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Ngày nay, người dân mua sắm đa dạng các mặt hàng gia dụng hơn bao giờ hết. Dù thiết bị hiện đại nâng cao mức sống và hỗ trợ tăng trưởng kinh tế, tôi tin xu hướng này trở nên tiêu cực khi khuyến khích thói quen dùng rồi vứt bỏ lãng phí.',
+          '02': 'Một mặt, mua thiết bị gia đình hữu ích mang lại lợi ích thực tế rõ rệt. Vì các gia đình hiện đại rất bận rộn, đồ gia dụng giúp giảm nhẹ việc vặt trong nhà, qua đó nâng cao mức sống và tạo thêm thời gian nghỉ ngơi.',
+          '03': 'Mặt khác, mua sắm thiếu kiểm soát gây hại cho cả thiên nhiên lẫn ngân sách gia đình. Khi sản phẩm giá rẻ có tuổi thọ ngắn và kích thích mua bốc đồng, người tiêu dùng thường vứt bỏ thay vì sửa chữa, dẫn tới rác thải điện tử và căng thẳng tài chính.',
+          '04': 'Tóm lại, sở hữu thiết bị gia dụng hữu ích là tích cực ở mức độ hợp lý, nhưng xã hội cần tránh chủ nghĩa tiêu dùng mù quáng bằng cách chọn sản phẩm bền lâu. Tiêu dùng có ý thức sẽ giúp hài hòa giữa tiện nghi gia đình và bảo vệ môi trường.',
+          '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh chuẩn Band 6.5, làm rõ hai chiều tích cực và tiêu cực.',
+        },
+      },
+      {
+        id: 't2pn-positive',
+        titleVi: 'Hướng 3: Nghiêng Tích cực (Nâng cao chất lượng sống, giải phóng phụ nữ & thúc đẩy kinh tế)',
+        stanceEn:
+          'Buying a wider variety of household goods is predominantly a positive development because it elevates living standards, frees up time from chores, and stimulates manufacturing employment.',
+        stanceVi:
+          'Mua sắm đa dạng đồ gia dụng nhìn chung là xu hướng tích cực vì nâng cao tiện nghi sống, giải phóng thời gian làm việc nhà và thúc đẩy việc làm sản xuất.',
+        introVi:
+          'Giới thiệu xu hướng mua nhiều loại đồ gia dụng hơn. Khẳng định lập trường tích cực: mang lại tiện nghi, bình đẳng việc nhà và động lực cho kinh tế.',
+        body1: {
+          pointVi: 'Đoạn 1: Tiết kiệm hàng giờ việc vặt trong nhà và nâng cao chất lượng sống.',
+          explainChain: {
+            causeA: '(A) Máy giặt, tủ lạnh thông minh và thiết bị bếp chuyên dụng ngày càng phổ biến với giá hợp lý.',
+            mechanismB: '(B) Công việc nội trợ nặng nhọc được tự động hóa, giảm gánh nặng cho cha mẹ đi làm và người cao tuổi.',
+            outcomeC: '(C) Cải thiện sức khỏe, mức sống và giúp mọi người có thời gian cho học tập hay gia đình.',
+          },
+          exampleVi: 'Ví dụ: Gia đình có máy hút bụi robot và máy rửa bát tiết kiệm được gần một giờ mỗi tối để nghỉ ngơi.',
+          linkVi: 'Rõ ràng, sự đa dạng đồ gia dụng nâng tầm tiện nghi vật chất hàng ngày.',
+        },
+        body2: {
+          pointVi: 'Đoạn 2: Kích thích tăng trưởng kinh tế và đổi mới công nghệ tiết kiệm năng lượng.',
+          explainChain: {
+            causeA: '(A) Nhu cầu tiêu dùng cao tạo doanh thu ổn định cho ngành sản xuất, vận tải và bán lẻ.',
+            mechanismB: '(B) Doanh nghiệp mở rộng việc làm cho công nhân kỹ sư, đồng thời cạnh tranh thiết kế các dòng máy tiết kiệm điện nước hơn.',
+            outcomeC: '(C) Thúc đẩy tăng trưởng kinh tế bền vững và lan tỏa tiện ích hiện đại tới nhiều tầng lớp.',
+          },
+          exampleVi: 'Ví dụ: Cạnh tranh giữa các hãng điện máy đã tạo ra nhiều mẫu điều hòa tiết kiệm điện với giá dễ tiếp cận.',
+          linkVi: 'Do đó, xu hướng này đóng góp tích cực cho cả hộ gia đình lẫn nền kinh tế.',
+        },
+        conclusionVi:
+          'Tóm lại, mua sắm đa dạng đồ gia dụng là bước phát triển tích cực giúp giải phóng sức lao động gia đình và tạo động lực kinh tế mạnh mẽ.',
+        templateFrames: {
+          intro:
+            'In modern society, consumers are purchasing an increasingly wide variety of household goods. I strongly view this as a positive development because it improves daily living standards and drives economic growth.',
+          body1:
+            'First, diverse home appliances save valuable time and physical effort. Because [Cause A], families can automate [Mechanism B], leading to [Outcome C].',
+          body2:
+            'Second, strong consumer demand brings clear economic and technological benefits. As [Cause A], businesses invest in [Mechanism B], which promotes [Outcome C].',
+          conclusion:
+            'In conclusion, expanding access to household goods is a positive trend that enriches family comfort and supports national prosperity.',
+        },
+        bandTemplates: {
+          '4.5-5.5': {
+            intro:
+              'Today, people are buying many more types of household goods than in the past. I believe this is a positive trend because modern items make home life easier and help the economy grow.',
+            body1:
+              'First, useful appliances save time for working families. Because [Cause A], parents can reduce [Mechanism B], bringing [Outcome C].',
+            body2:
+              'Second, strong shopping demand creates many jobs. When [Cause A], factories and shops [Mechanism B], supporting [Outcome C].',
+            conclusion:
+              'In conclusion, buying diverse home goods is a positive change for families and businesses.',
+          },
+          '6.0-6.5': {
+            intro:
+              'In modern society, consumers are purchasing an increasingly wide variety of household goods. I strongly view this as a positive development because it improves daily living standards and drives economic growth.',
+            body1:
+              'First, diverse home appliances save valuable time and physical effort. Because [Cause A], families can automate [Mechanism B], leading to [Outcome C].',
+            body2:
+              'Second, strong consumer demand brings clear economic and technological benefits. As [Cause A], businesses invest in [Mechanism B], which promotes [Outcome C].',
+            conclusion:
+              'In conclusion, expanding access to household goods is a positive trend that enriches family comfort and supports national prosperity.',
+          },
+          '7.0-7.5': {
+            intro:
+              'Households today acquire a remarkably broad spectrum of domestic goods. I contend that this trend is predominantly positive, as modern appliances enhance quality of life while fueling industrial innovation and employment.',
+            body1:
+              'Foremost among its merits is the liberation of families from time-consuming domestic chores. Given [Cause A], households readily [Mechanism B], yielding [Outcome C].',
+            body2:
+              'Equally significant is the stimulus provided to manufacturing and eco-engineering. Because [Cause A], competitive enterprises [Mechanism B], fostering [Outcome C].',
+            conclusion:
+              'In conclusion, broader ownership of household technologies represents constructive material and economic progress.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Trong xã hội hiện đại, người tiêu dùng đang mua sắm ngày càng đa dạng các mặt hàng gia dụng. Tôi hoàn toàn xem đây là một xu hướng tích cực vì nó cải thiện mức sống hằng ngày và thúc đẩy tăng trưởng kinh tế.',
+          '02': 'Thứ nhất, các thiết bị gia dụng đa dạng giúp tiết kiệm thời gian và công sức quý báu. Vì các thiết bị thông minh ngày càng phổ biến, gia đình có thể tự động hóa công việc vặt trong nhà, nâng cao mức sống và dành thời gian cho người thân. Ví dụ, máy hút bụi robot và máy rửa bát giải phóng gần một giờ buổi tối.',
+          '03': 'Thứ hai, nhu cầu tiêu dùng mạnh mẽ mang lại lợi ích kinh tế và công nghệ rõ rệt. Khi doanh số bán lẻ tăng, các doanh nghiệp tạo thêm việc làm và đầu tư sản xuất thiết bị tiết kiệm năng lượng, thúc đẩy tăng trưởng kinh tế bền vững.',
+          '04': 'Tóm lại, việc tiếp cận rộng rãi các mặt hàng gia dụng là xu hướng tích cực giúp làm phong phú tiện nghi gia đình và hỗ trợ thịnh vượng chung. Nếu kết hợp lựa chọn sản phẩm tiết kiệm điện và tái chế đúng cách, lợi ích càng thêm bền vững.',
+          '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh chuẩn Band 6.5, bảo vệ quan điểm tích cực.',
+        },
+      },
     ],
     independentPromptEn:
       'In many countries, fast fashion encourages people to buy cheap clothes and throw them away quickly. Is this a positive or negative development?',
@@ -770,6 +1642,168 @@ export const TIER_1_AND_2_TOPICS: IELTSTopic[] = [
           '03': 'Tuy nhiên, lợi ích này thường bị triệt tiêu bởi ranh giới công việc – cuộc sống bị xóa nhòa. Vì smartphone giữ kết nối liên tục, nhân viên thấy áp lực phải phản hồi email ngay buổi tối và dễ bị mạng xã hội ngốn hết phút rảnh, dẫn tới mệt mỏi tinh thần. Ví dụ, nhiều người vẫn đọc tin nhắn công việc lúc tối muộn.',
           '04': 'Tóm lại, công nghệ hiện đại tạo ra tiềm năng thời gian rảnh, nhưng thư giãn đích thực vẫn phụ thuộc vào việc đặt giới hạn kết nối số. Cả doanh nghiệp lẫn cá nhân nên tôn trọng ranh giới giữa giờ làm việc và thời gian nghỉ ngơi để bảo vệ sức khỏe tinh thần.',
           '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh chuẩn Band 6.5, làm rõ hai chiều đồng ý và phản biện.',
+        },
+      },
+      {
+        id: 't2ad-agree',
+        titleVi: 'Hướng 2: Đồng ý hoàn toàn (Công nghệ giải phóng đáng kể thời gian rảnh & linh hoạt làm việc)',
+        stanceEn:
+          'I strongly agree that 21st-century technology has given people significantly more free time by automating domestic chores, simplifying administrative tasks, and enabling flexible remote work.',
+        stanceVi:
+          'Tôi hoàn toàn đồng ý công nghệ thế kỷ 21 mang lại nhiều thời gian rảnh hơn nhờ tự động hóa việc nhà, giao dịch số nhanh gọn và làm việc từ xa tiết kiệm giờ đi lại.',
+        introVi:
+          'Paraphrase nhận định tiến bộ công nghệ thế kỷ 21 tạo thêm thời gian rảnh. Khẳng định đồng ý hoàn toàn nhờ tự động hóa việc vặt và loại bỏ thời gian di chuyển.',
+        body1: {
+          pointVi: 'Đoạn 1: Tự động hóa việc nhà, mua sắm và giao dịch trực tuyến tiết kiệm hàng giờ mỗi tuần.',
+          explainChain: {
+            causeA: '(A) Ngân hàng số, ứng dụng giao đồ và thiết bị thông minh xử lý các tác vụ thường ngày chỉ trong vài chạm.',
+            mechanismB: '(B) Người dân không còn tốn thời gian xếp hàng ngân hàng, đi chợ xa hay dọn dẹp thủ công.',
+            outcomeC: '(C) Giải phóng hàng giờ rảnh rỗi mỗi tuần cho nghỉ ngơi, gia đình và sở thích cá nhân.',
+          },
+          exampleVi: 'Ví dụ: Đặt thực phẩm và thanh toán hóa đơn trên điện thoại giúp giải quyết việc vặt trong 5 phút thay vì cả buổi cuối tuần.',
+          linkVi: 'Rõ ràng, công nghệ đã cắt giảm đáng kể thời gian cho các công việc lặp đi lặp lại.',
+        },
+        body2: {
+          pointVi: 'Đoạn 2: Công cụ phần mềm và làm việc trực tuyến rút ngắn giờ làm việc hành chính và di chuyển.',
+          explainChain: {
+            causeA: '(A) Phần mềm tự động hóa báo cáo cùng nền tảng họp trực tuyến cho phép làm việc linh hoạt.',
+            mechanismB: '(B) Nhân viên hoàn thành đầu việc nhanh hơn và không mất 1–2 giờ kẹt xe đi làm mỗi ngày.',
+            outcomeC: '(C) Tạo thêm thời gian chất lượng bên người thân và thư giãn thực sự sau giờ làm.',
+          },
+          exampleVi: 'Ví dụ: Nhiều nhân sự làm việc kết hợp (hybrid) có thêm hơn một giờ mỗi sáng để tập thể dục hoặc ăn sáng cùng gia đình.',
+          linkVi: 'Vì vậy, tiến bộ công nghệ thực sự mở rộng quỹ thời gian rảnh cho con người hiện đại.',
+        },
+        conclusionVi:
+          'Tóm lại, tôi hoàn toàn đồng ý rằng công nghệ thế kỷ 21 đã tặng cho con người nhiều thời gian rảnh hơn hẳn các thế hệ trước.',
+        templateFrames: {
+          intro:
+            'Advances in 21st-century technology have transformed daily routines worldwide. I strongly agree that these innovations have given people significantly more leisure time by streamlining chores and cutting commuting hours.',
+          body1:
+            'First, digital tools and smart appliances dramatically reduce time spent on everyday errands. Because [Cause A], households no longer waste hours on [Mechanism B], which liberates [Outcome C].',
+          body2:
+            'Second, workplace technology makes professional tasks faster and more flexible. By using [Cause A], employees avoid [Mechanism B], giving them [Outcome C].',
+          conclusion:
+            'In conclusion, modern technological advancements undeniably create greater free time for rest, family, and personal pursuits.',
+        },
+        bandTemplates: {
+          '4.5-5.5': {
+            intro:
+              'Modern technology in the 21st century has changed how people live and work. I strongly agree that technology gives people more free time because machines do housework and online apps save hours every day.',
+            body1:
+              'First, smart machines and apps make daily chores much faster. Because [Cause A], families do not spend time on [Mechanism B], giving them [Outcome C].',
+            body2:
+              'Second, computers and the internet also save time at work. Using [Cause A], workers avoid [Mechanism B] and enjoy [Outcome C].',
+            conclusion:
+              'In conclusion, 21st-century technology clearly helps people have more free time to relax.',
+          },
+          '6.0-6.5': {
+            intro:
+              'Advances in 21st-century technology have transformed daily routines worldwide. I strongly agree that these innovations have given people significantly more leisure time by streamlining chores and cutting commuting hours.',
+            body1:
+              'First, digital tools and smart appliances dramatically reduce time spent on everyday errands. Because [Cause A], households no longer waste hours on [Mechanism B], which liberates [Outcome C].',
+            body2:
+              'Second, workplace technology makes professional tasks faster and more flexible. By using [Cause A], employees avoid [Mechanism B], giving them [Outcome C].',
+            conclusion:
+              'In conclusion, modern technological advancements undeniably create greater free time for rest, family, and personal pursuits.',
+          },
+          '7.0-7.5': {
+            intro:
+              'Twenty-first-century technological breakthroughs have fundamentally reorganized how individuals allocate their days. I firmly agree that digital automation and remote connectivity have expanded personal leisure by eliminating tedious chores and lengthy commutes.',
+            body1:
+              'Foremost is how smart domestic devices and online services compress routine administration. Given [Cause A], citizens effortlessly bypass [Mechanism B], freeing up [Outcome C].',
+            body2:
+              'Equally impactful is the efficiency of cloud-based collaboration. Leveraging [Cause A], professionals curtail [Mechanism B], thereby reclaiming [Outcome C].',
+            conclusion:
+              'In conclusion, contemporary technology represents a decisive victory for human leisure when applied thoughtfully.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Những tiến bộ công nghệ trong thế kỷ 21 đã thay đổi thói quen sinh hoạt toàn cầu. Tôi hoàn toàn đồng ý rằng các đổi mới này mang lại cho con người nhiều thời gian rảnh hơn hẳn nhờ tối giản việc vặt và cắt giảm giờ đi lại.',
+          '02': 'Thứ nhất, công cụ số và thiết bị thông minh giảm mạnh thời gian làm việc thường ngày. Vì giao dịch trực tuyến và ứng dụng giao hàng xử lý việc vặt trong vài giây, các gia đình không phải xếp hàng dài hay dọn dẹp thủ công, giải phóng hàng giờ nghỉ ngơi mỗi tuần.',
+          '03': 'Thứ hai, công nghệ nơi làm việc giúp công việc chuyên môn nhanh và linh hoạt hơn. Nhờ phần mềm tự động hóa và họp trực tuyến, nhân viên tránh được kẹt xe giờ cao điểm và có thêm thời gian chất lượng bên gia đình.',
+          '04': 'Tóm lại, tiến bộ công nghệ hiện đại chắc chắn tạo ra nhiều thời gian rảnh hơn cho nghỉ ngơi, gia đình và sở thích cá nhân. Miễn là biết quản lý thiết bị hợp lý, con người hoàn toàn tận hưởng trọn vẹn thành quả tiết kiệm thời gian này.',
+          '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh chuẩn Band 6.5, bảo vệ quan điểm đồng ý hoàn toàn.',
+        },
+      },
+      {
+        id: 't2ad-disagree',
+        titleVi: 'Hướng 3: Không đồng ý (Nghịch lý công nghệ khiến con người bận rộn và kiệt sức hơn)',
+        stanceEn:
+          'I disagree with the belief that modern technology creates more free time, as rising productivity expectations and digital distractions leave people working longer hours and feeling busier than ever.',
+        stanceVi:
+          'Tôi không đồng ý công nghệ giúp rảnh hơn vì kỳ vọng năng suất tăng theo công cụ và sự xao nhãng mạng xã hội khiến con người làm việc dài giờ và bận rộn hơn xưa.',
+        introVi:
+          'Paraphrase ý kiến công nghệ thế kỷ 21 giúp có thêm thời gian rảnh. Khẳng định lập trường không đồng ý vì áp lực làm việc 24/7 và bẫy tiêu tốn thời gian của smartphone.',
+        body1: {
+          pointVi: 'Đoạn 1: Tốc độ công cụ nhanh hơn kéo theo kỳ vọng khối lượng công việc nặng hơn và giờ làm kéo dài.',
+          explainChain: {
+            causeA: '(A) Khi email và laptop cho phép xử lý công việc nhanh, doanh nghiệp đặt chỉ tiêu sản lượng cao hơn.',
+            mechanismB: '(B) Nhân viên bị buộc phải phản hồi tin nhắn ngay cả buổi tối và cuối tuần, làm mờ ranh giới công việc – gia đình.',
+            outcomeC: '(C) Thời gian làm việc thực tế bị kéo dài và gây mệt mỏi tinh thần triền miên.',
+          },
+          exampleVi: 'Ví dụ: Nhiều nhân viên văn phòng mang laptop đi nghỉ mát để kịp trả lời email khẩn của khách hàng.',
+          linkVi: 'Vì vậy, thời gian rảnh lẽ ra có được lại bị công việc lấn chiếm hoàn toàn.',
+        },
+        body2: {
+          pointVi: 'Đoạn 2: Khoảng trống thời gian bị mạng xã hội và thuật toán giải trí nuốt chửng.',
+          explainChain: {
+            causeA: '(A) Các nền tảng video ngắn và thông báo mạng xã hội được thiết kế để giữ chân người dùng liên tục.',
+            mechanismB: '(B) Những khoảng rảnh sau giờ làm bị tiêu tốn vào việc lướt màn hình vô thức thay vì nghỉ ngơi thật sự.',
+            outcomeC: '(C) Con người cảm thấy thiếu thời gian hơn bao giờ hết và giảm thư giãn đích thực.',
+          },
+          exampleVi: 'Ví dụ: Nhiều người dự định nghỉ 15 phút buổi tối nhưng lại mất hai giờ lướt video trên điện thoại.',
+          linkVi: 'Do đó, công nghệ không hề làm tăng thời gian rảnh thực chất.',
+        },
+        conclusionVi:
+          'Tóm lại, tôi không đồng ý rằng công nghệ hiện đại giúp chúng ta rảnh rỗi hơn; ngược lại, nó làm tăng áp lực công việc và rút cạn sự nghỉ ngơi tinh thần.',
+        templateFrames: {
+          intro:
+            'It is widely claimed that 21st-century technology has expanded people’s free time. I disagree with this view because modern connectivity extends working hours while digital platforms silently consume our spare moments.',
+          body1:
+            'First, faster tools have triggered rising workplace expectations rather than shorter hours. Because [Cause A], staff feel pressured to [Mechanism B], resulting in [Outcome C].',
+          body2:
+            'Second, leftover leisure moments are easily absorbed by digital distractions. When [Cause A], people habitually [Mechanism B], which leaves them with [Outcome C].',
+          conclusion:
+            'In conclusion, rather than liberating free time, contemporary technology has paradoxically made modern life feel busier and more exhausting.',
+        },
+        bandTemplates: {
+          '4.5-5.5': {
+            intro:
+              'Many people say modern technology gives us more free time. I disagree with this idea because smartphones make people work late and waste hours on social media.',
+            body1:
+              'First, fast internet often increases work pressure. Because [Cause A], workers have to [Mechanism B], leading to [Outcome C].',
+            body2:
+              'Second, phones and apps steal our relaxing time at home. When [Cause A], users quickly [Mechanism B], causing [Outcome C].',
+            conclusion:
+              'In conclusion, 21st-century technology actually makes people feel busier instead of giving them real free time.',
+          },
+          '6.0-6.5': {
+            intro:
+              'It is widely claimed that 21st-century technology has expanded people’s free time. I disagree with this view because modern connectivity extends working hours while digital platforms silently consume our spare moments.',
+            body1:
+              'First, faster tools have triggered rising workplace expectations rather than shorter hours. Because [Cause A], staff feel pressured to [Mechanism B], resulting in [Outcome C].',
+            body2:
+              'Second, leftover leisure moments are easily absorbed by digital distractions. When [Cause A], people habitually [Mechanism B], which leaves them with [Outcome C].',
+            conclusion:
+              'In conclusion, rather than liberating free time, contemporary technology has paradoxically made modern life feel busier and more exhausting.',
+          },
+          '7.0-7.5': {
+            intro:
+              'While 21st-century technology promises efficiency, I strongly disagree that it has generated greater leisure. On the contrary, hyper-connectivity stretches professional demands into private life while algorithmic feeds erode genuine rest.',
+            body1:
+              'Primarily, digital efficiency fuels escalating output quotas. Given [Cause A], employees routinely [Mechanism B], culminating in [Outcome C].',
+            body2:
+              'Compounding this strain, addictive interfaces monetize attention during evenings. Because [Cause A], individuals involuntarily [Mechanism B], forfeiting [Outcome C].',
+            conclusion:
+              'In conclusion, contemporary technology has paradoxically compressed genuine leisure rather than expanding it.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Nhiều người khẳng định công nghệ thế kỷ 21 đã mở rộng thời gian rảnh của con người. Tôi không đồng ý với quan điểm này vì sự kết nối hiện đại kéo dài giờ làm việc trong khi các nền tảng số âm thầm ngốn hết phút nghỉ ngơi.',
+          '02': 'Thứ nhất, công cụ nhanh hơn kéo theo kỳ vọng công việc cao hơn chứ không rút ngắn giờ làm. Vì laptop và email cho phép liên lạc mọi lúc, nhân viên chịu áp lực phản hồi ngay cả buổi tối và cuối tuần, dẫn tới mệt mỏi tinh thần.',
+          '03': 'Thứ hai, những khoảng rảnh ít ỏi dễ bị cuốn vào phiền nhiễu kỹ thuật số. Khi thông báo và video ngắn liên tục giữ chân người dùng, con người lướt màn hình vô thức thay vì thư giãn đích thực.',
+          '04': 'Tóm lại, thay vì giải phóng thời gian rảnh, công nghệ đương đại nghịch lý thay lại khiến cuộc sống hiện đại bận rộn và kiệt sức hơn. Con người cần chủ động ngắt kết nối số để tìm lại sự nghỉ ngơi thực sự.',
+          '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh chuẩn Band 6.5, bảo vệ quan điểm không đồng ý.',
         },
       },
     ],
@@ -882,6 +1916,168 @@ export const TIER_1_AND_2_TOPICS: IELTSTopic[] = [
           '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh chuẩn Band 6.5, trình bày rõ hai luồng quan điểm và lập trường cá nhân.',
         },
       },
+      {
+        id: 't2db-streaming',
+        titleVi: 'Hướng 2: Thảo luận 2 chiều & Ủng hộ phân lớp theo năng lực (Để dạy đúng trình độ từng nhóm)',
+        stanceEn:
+          'While mixed classes encourage mutual empathy, I believe grouping students by academic ability is more effective because teachers can tailor instruction to help both gifted and struggling learners progress.',
+        stanceVi:
+          'Dù lớp chung giúp tăng đồng cảm, tôi tin xếp lớp theo năng lực hiệu quả hơn vì giáo viên điều chỉnh tốc độ dạy sát trình độ, giúp cả học sinh giỏi lẫn yếu tiến bộ tối đa.',
+        introVi:
+          'Nêu tranh luận xếp lớp theo năng lực hay học chung đa trình độ. Thảo luận cả 2 chiều và nêu quan điểm ủng hộ xếp lớp theo năng lực kèm chuyển lớp linh hoạt.',
+        body1: {
+          pointVi: 'Quan điểm 1 (Lớp chung): Học chung giúp hòa nhập xã hội và bạn khá kèm bạn yếu.',
+          explainChain: {
+            causeA: '(A) Học sinh nhiều trình độ cùng chia sẻ một phòng học và dự án nhóm.',
+            mechanismB: '(B) Học sinh tiếp thu chậm tránh cảm giác tự ti bị tách biệt và học hỏi cách làm bài từ bạn giỏi.',
+            outcomeC: '(C) Góp phần nuôi dưỡng tinh thần hợp tác và sự gắn kết xã hội.',
+          },
+          exampleVi: 'Ví dụ: Trong giờ thảo luận nhóm, học sinh khác năng lực có thể bổ trợ ý tưởng cho nhau.',
+          linkVi: 'Tuy vậy, sự chênh lệch quá lớn về tốc độ tiếp thu gây khó khăn cho giảng dạy trên lớp.',
+        },
+        body2: {
+          pointVi: 'Quan điểm 2 & Ủng hộ (Phân lớp): Giảng đúng tốc độ giúp tối ưu tiềm năng cho mọi nhóm.',
+          explainChain: {
+            causeA: '(A) Trong một lớp quá chênh lệch trình độ, giáo viên buộc phải dạy ở mức trung bình.',
+            mechanismB: '(B) Học sinh năng khiếu bị kìm hãm vì bài quá dễ trong khi học sinh yếu không theo kịp nên dễ nản chí; ngược lại phân nhóm cho phép giảng dạy phù hợp từng bậc.',
+            outcomeC: '(C) Học sinh giỏi phát huy hết tiềm năng còn nhóm yếu được giảng kỹ từng bước để lấy lại tự tin.',
+          },
+          exampleVi: 'Ví dụ: Lớp toán phân theo trình độ cho phép nhóm cần phụ đạo luyện kỹ nền tảng trước khi học phần nâng cao.',
+          linkVi: 'Vì thế, phân lớp theo năng lực mang lại hiệu quả học tập cao hơn hẳn.',
+        },
+        conclusionVi:
+          'Tóm lại, dù lớp chung có giá trị hòa nhập, phân nhóm theo năng lực học thuật giúp giáo viên giảng dạy hiệu quả nhất cho từng học sinh.',
+        templateFrames: {
+          intro:
+            'Whether students should be streamed by academic ability or placed in mixed-ability classes sparks ongoing debate. Although mixed classes promote social harmony, I believe ability grouping is preferable because it allows tailored instruction for every learner.',
+          body1:
+            'On the one hand, inclusive classrooms carry clear social benefits. When [Cause A], struggling students avoid [Mechanism B] and strengthen [Outcome C].',
+          body2:
+            'On the other hand, separating classes by ability maximizes academic progress. Because [Cause A], ability grouping prevents high achievers from being held back while ensuring weaker pupils receive [Mechanism B], helping everyone reach [Outcome C].',
+          conclusion:
+            'In conclusion, while social cohesion matters, grouping students by academic ability delivers far stronger educational outcomes.',
+        },
+        bandTemplates: {
+          '4.5-5.5': {
+            intro:
+              'Some people think schools should group students by ability, while others prefer mixed classes. Even though mixed classes build friendship, I believe ability grouping is better because teachers can teach at the right speed.',
+            body1:
+              'On the one hand, mixed classes help students learn together. When [Cause A], weaker pupils avoid [Mechanism B] and build [Outcome C].',
+            body2:
+              'On the other hand, grouping by ability helps every student learn faster. Because [Cause A], teachers can give [Mechanism B], helping students achieve [Outcome C].',
+            conclusion:
+              'In conclusion, putting students with similar ability in the same class is better for academic success.',
+          },
+          '6.0-6.5': {
+            intro:
+              'Whether students should be streamed by academic ability or placed in mixed-ability classes sparks ongoing debate. Although mixed classes promote social harmony, I believe ability grouping is preferable because it allows tailored instruction for every learner.',
+            body1:
+              'On the one hand, inclusive classrooms carry clear social benefits. When [Cause A], struggling students avoid [Mechanism B] and strengthen [Outcome C].',
+            body2:
+              'On the other hand, separating classes by ability maximizes academic progress. Because [Cause A], ability grouping prevents high achievers from being held back while ensuring weaker pupils receive [Mechanism B], helping everyone reach [Outcome C].',
+            conclusion:
+              'In conclusion, while social cohesion matters, grouping students by academic ability delivers far stronger educational outcomes.',
+          },
+          '7.0-7.5': {
+            intro:
+              'Schools continue to debate whether academic streaming outperforms mixed-ability classrooms. While inclusive cohorts cultivate social cohesion, I contend that grouping learners by aptitude enables tailored pedagogy that benefits both gifted and struggling pupils.',
+            body1:
+              'Advocates of mixed classes rightly highlight emotional inclusion. By [Cause A], schools mitigate [Mechanism B] and nurture [Outcome C].',
+            body2:
+              'Nevertheless, mismatched pacing compromises instructional quality. Because [Cause A], streamed tiers deliver [Mechanism B], empowering each student to achieve [Outcome C].',
+            conclusion:
+              'In conclusion, flexible ability grouping remains the most effective structure for maximizing academic potential.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Việc trường học nên phân lớp theo năng lực học thuật hay cho học sinh học chung đa trình độ gây nhiều tranh luận. Dù lớp chung thúc đẩy sự hòa nhập xã hội, tôi tin phân nhóm theo năng lực tốt hơn vì cho phép giảng dạy phù hợp cho từng học sinh.',
+          '02': 'Một mặt, lớp học hòa nhập mang lại lợi ích xã hội rõ rệt. Khi học sinh nhiều trình độ học chung, các em tiếp thu chậm tránh cảm giác tự ti và tăng cường sự gắn kết bạn bè.',
+          '03': 'Mặt khác, tách lớp theo năng lực giúp tối đa hóa tiến bộ học tập. Vì dạy chung dễ làm học sinh giỏi bị kìm hãm còn học sinh yếu mất động lực, phân nhóm giúp giáo viên điều chỉnh tốc độ giảng sát trình độ để mọi em phát huy hết tiềm năng.',
+          '04': 'Tóm lại, dù gắn kết xã hội rất quan trọng, xếp lớp theo năng lực học thuật mang lại kết quả giáo dục vượt trội hơn. Nhà trường chỉ cần giữ các hoạt động thể thao và nghệ thuật chung để học sinh vẫn giao lưu đa dạng.',
+          '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh chuẩn Band 6.5, trình bày rõ hai chiều và bảo vệ hướng phân lớp theo năng lực.',
+        },
+      },
+      {
+        id: 't2db-hybrid-subjects',
+        titleVi: 'Hướng 3: Mô hình Kết hợp (Học chung các môn xã hội/kỹ năng, chỉ tách nhóm ở môn lõi như Toán/Ngoại ngữ)',
+        stanceEn:
+          'Because both ability streaming and mixed classrooms have distinct merits, schools should adopt a balanced hybrid model: streaming core subjects like mathematics while keeping arts and humanities mixed.',
+        stanceVi:
+          'Vì cả hai cách đều có ưu điểm riêng, trường học nên kết hợp linh hoạt: tách nhóm ở các môn lõi có tính phân tầng cao như Toán/Ngoại ngữ nhưng giữ học chung ở các môn xã hội và nghệ thuật.',
+        introVi:
+          'Nêu tranh luận phân lớp theo năng lực hay học chung. Đề xuất giải pháp dung hòa: kết hợp học chung ở môn kỹ năng/xã hội và phân nhóm linh hoạt ở môn học thuật lõi.',
+        body1: {
+          pointVi: 'Đoạn 1: Lý do cần phân nhóm cho các môn đòi hỏi nền tảng kế tiếp như Toán và Ngoại ngữ.',
+          explainChain: {
+            causeA: '(A) Toán học và ngoại ngữ đòi hỏi học sinh nắm chắc từng bậc kiến thức trước khi lên mức khó hơn.',
+            mechanismB: '(B) Tách nhóm theo trình độ ở các môn này giúp giáo viên dạy đúng tốc độ và hỗ trợ kịp thời người học yếu.',
+            outcomeC: '(C) Tránh tình trạng học sinh giỏi chán nản còn học sinh yếu bị hổng kiến thức.',
+          },
+          exampleVi: 'Ví dụ: Xếp lớp tiếng Anh theo trình độ đầu vào giúp học sinh tự tin thực hành nói cùng bạn ngang sức.',
+          linkVi: 'Bởi thế, phân nhóm môn lõi giải quyết bài toán tốc độ giảng.',
+        },
+        body2: {
+          pointVi: 'Đoạn 2: Lý do nên giữ lớp đa trình độ ở các môn xã hội, thể chất và dự án nhóm.',
+          explainChain: {
+            causeA: '(A) Các môn lịch sử, giáo dục công dân và nghệ thuật đề cao góc nhìn đa dạng và kỹ năng sống.',
+            mechanismB: '(B) Học chung giúp học sinh từ mọi nền tảng giao lưu, học hỏi lẫn nhau và xóa bỏ tâm lý phân biệt lớp chọn – lớp thường.',
+            outcomeC: '(C) Tạo môi trường hòa nhập giàu tính tôn trọng lẫn nhau và tinh thần hợp tác.',
+          },
+          exampleVi: 'Ví dụ: Trong dự án lịch sử hoặc hoạt động ngoại khóa, mọi học sinh đều có thế mạnh riêng để đóng góp.',
+          linkVi: 'Do đó, kết hợp hai mô hình giúp tận dụng ưu điểm của cả hai phía.',
+        },
+        conclusionVi:
+          'Tóm lại, thay vì áp dụng cứng nhắc một cách xếp lớp, mô hình kết hợp theo từng môn học là lựa chọn toàn diện và công bằng nhất.',
+        templateFrames: {
+          intro:
+            'Educators often disagree on whether to separate students by academic ability or educate mixed-ability groups together. Since both methods bring valuable benefits, I believe schools should combine them depending on the subject.',
+          body1:
+            'On the one hand, ability grouping works well for cumulative subjects such as mathematics and languages. Because [Cause A], tailored groups let teachers [Mechanism B], preventing [Outcome C].',
+          body2:
+            'On the other hand, mixed-ability classes remain essential for humanities, arts, and group projects. When [Cause A], diverse peers learn to [Mechanism B], fostering [Outcome C].',
+          conclusion:
+            'In conclusion, streaming core academic subjects while keeping other lessons mixed achieves the best balance between academic excellence and social inclusion.',
+        },
+        bandTemplates: {
+          '4.5-5.5': {
+            intro:
+              'Schools sometimes separate students by ability, while other schools mix all levels together. Since both ideas have good points, I think schools should mix classes for some subjects and group by level for others.',
+            body1:
+              'On the one hand, grouping by level helps in maths and English. Because [Cause A], teachers can [Mechanism B], helping avoid [Outcome C].',
+            body2:
+              'On the other hand, mixed classes are great for art, sport, and history. When [Cause A], classmates learn to [Mechanism B] and build [Outcome C].',
+            conclusion:
+              'In conclusion, combining both methods gives students strong grades and good friendships.',
+          },
+          '6.0-6.5': {
+            intro:
+              'Educators often disagree on whether to separate students by academic ability or educate mixed-ability groups together. Since both methods bring valuable benefits, I believe schools should combine them depending on the subject.',
+            body1:
+              'On the one hand, ability grouping works well for cumulative subjects such as mathematics and languages. Because [Cause A], tailored groups let teachers [Mechanism B], preventing [Outcome C].',
+            body2:
+              'On the other hand, mixed-ability classes remain essential for humanities, arts, and group projects. When [Cause A], diverse peers learn to [Mechanism B], fostering [Outcome C].',
+            conclusion:
+              'In conclusion, streaming core academic subjects while keeping other lessons mixed achieves the best balance between academic excellence and social inclusion.',
+          },
+          '7.0-7.5': {
+            intro:
+              'Whether pupils ought to be streamed by academic aptitude or taught in mixed cohorts need not be an all-or-nothing choice. I contend that combining ability grouping in sequential subjects with mixed-ability learning in collaborative courses yields optimal outcomes.',
+            body1:
+              'For cumulative disciplines like mathematics, calibrated grouping is highly effective. Given [Cause A], instructors deliver [Mechanism B], eliminating [Outcome C].',
+            body2:
+              'Conversely, mixed classrooms excel in fostering civic empathy across humanities and projects. Where [Cause A], pupils practice [Mechanism B], cultivating [Outcome C].',
+            conclusion:
+              'In conclusion, a hybrid subject-based approach captures academic efficiency without sacrificing an inclusive school culture.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Các nhà giáo dục thường bất đồng về việc tách học sinh theo năng lực học thuật hay dạy chung nhóm đa trình độ. Vì cả hai phương pháp đều mang lại lợi ích giá trị, tôi tin nhà trường nên kết hợp linh hoạt tùy theo từng môn học.',
+          '02': 'Một mặt, phân nhóm theo năng lực phát huy hiệu quả ở các môn có tính tích lũy như toán và ngoại ngữ. Vì học sinh cần nắm chắc từng bậc kiến thức, nhóm phù hợp trình độ giúp giáo viên dạy đúng tốc độ và tránh để em giỏi chán hay em yếu hổng bài.',
+          '03': 'Mặt khác, lớp học đa trình độ vẫn thiết yếu cho các môn xã hội, nghệ thuật và dự án nhóm. Khi các môn này đề cao góc nhìn đa dạng, bạn học từ nhiều nền tảng hỗ trợ nhau, nuôi dưỡng sự tôn trọng lẫn nhau và môi trường hòa nhập.',
+          '04': 'Tóm lại, phân nhóm ở các môn lõi kết hợp học chung ở các môn khác tạo ra sự cân bằng tốt nhất giữa thành tích học thuật và hòa nhập xã hội. Cách làm linh hoạt này vừa giúp từng học sinh tiến bộ vừa giữ tinh thần đoàn kết trong trường.',
+          '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh chuẩn Band 6.5, trình bày rõ cách kết hợp hai mô hình.',
+        },
+      },
     ],
     independentPromptEn:
       'Some people think schools should focus only on academic subjects, while others believe practical life skills are equally important. Discuss both views and give your opinion.',
@@ -990,6 +2186,168 @@ export const TIER_1_AND_2_TOPICS: IELTSTopic[] = [
           '03': 'Mặt khác, học tập quốc tế mang lại lợi thế lớn về học thuật và sự nghiệp. Nhờ cơ sở nghiên cứu hiện đại và giao tiếp liên văn hóa hằng ngày, sinh viên rèn tính tự lập và nâng cao triển vọng nghề nghiệp tại các tập đoàn đa quốc gia.',
           '04': 'Tóm lại, dù học phí và sốc văn hóa là thử thách lúc đầu, góc nhìn toàn cầu và lợi thế cạnh tranh khi du học giá trị hơn rất nhiều. Sinh viên nên chuẩn bị kỹ ngoại ngữ và tìm kiếm học bổng từ sớm để tận dụng tối đa cơ hội học tập quốc tế.',
           '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh chuẩn Band 6.5, làm rõ bên lợi ích nặng hơn bên bất lợi.',
+        },
+      },
+      {
+        id: 't2av-problems',
+        titleVi: 'Hướng 2: Bất lợi/Vấn đề vượt trội hơn (Nợ học phí, cô lập tâm lý & chảy máu chất xám)',
+        stanceEn:
+          'Although studying abroad widens academic horizons, I believe the financial burden, psychological isolation, and risk of family debt outweigh the benefits for many ordinary students.',
+        stanceVi:
+          'Dù du học mở rộng chân trời học thuật, tôi tin gánh nặng học phí, sự cô lập tâm lý và rủi ro nợ nần gia đình vượt trội hơn lợi ích đối với nhiều sinh viên phổ thông.',
+        introVi:
+          'Giới thiệu xu hướng sinh viên ra nước ngoài học đại học. Nêu lập trường rõ: vấn đề về chi phí, rào cản văn hóa và áp lực tâm lý nặng nề hơn lợi ích.',
+        body1: {
+          pointVi: 'Đoạn 1 (Ưu điểm thừa nhận): Tiếp cận cơ sở nghiên cứu tốt và cải thiện ngoại ngữ.',
+          explainChain: {
+            causeA: '(A) Nhiều đại học nước ngoài đầu tư phòng thí nghiệm hiện đại và giảng dạy bằng ngôn ngữ quốc tế.',
+            mechanismB: '(B) Sinh viên có cơ hội nâng cao trình độ ngoại ngữ và trải nghiệm môi trường đa văn hóa.',
+            outcomeC: '(C) Hỗ trợ phần nào cho hồ sơ xin việc sau khi tốt nghiệp.',
+          },
+          exampleVi: 'Ví dụ: Sống ở nước ngoài giúp sinh viên luyện phản xạ giao tiếp tiếng Anh hằng ngày.',
+          linkVi: 'Tuy nhiên, những lợi ích này có thể đạt được ít tốn kém hơn ngay trong nước, trong khi rủi ro du học lại quá lớn.',
+        },
+        body2: {
+          pointVi: 'Đoạn 2 (Vấn đề nặng hơn): Học phí đắt đỏ gây hy sinh tài chính + rào cản ngôn ngữ gây cô lập.',
+          explainChain: {
+            causeA: '(A) Học phí sinh viên quốc tế cao gấp nhiều lần trong nước, buộc nhiều gia đình bán tài sản hoặc vay nợ.',
+            mechanismB: '(B) Khi sang nước lạ, rào cản ngôn ngữ và sốc văn hóa đẩy sinh viên vào cô lập xã hội hoặc làm thêm quá sức để trả nợ.',
+            outcomeC: '(C) Gây suy sụp tinh thần và áp lực tài chính kéo dài nhiều năm ngay cả khi đã ra trường.',
+          },
+          exampleVi: 'Ví dụ: Nhiều du học sinh rơi vào lo âu hoặc bỏ dở giữa chừng vì không theo kịp bài giảng học thuật và hết tiền trang trải.',
+          linkVi: 'Bởi thế, các vấn đề phát sinh nặng nề hơn lợi ích mang lại.',
+        },
+        conclusionVi:
+          'Tóm lại, trước chi phí đắt đỏ và tổn thương tâm lý nơi xứ người, bất lợi của việc du học đại học vượt trội hơn lợi ích trừ khi có học bổng toàn phần.',
+        templateFrames: {
+          intro:
+            'Studying at foreign universities has attracted growing numbers of young people. While overseas education improves language skills and academic exposure, I believe the heavy financial sacrifice and emotional isolation outweigh these advantages.',
+          body1:
+            'Admittedly, moving abroad for a degree offers notable educational perks. Through [Cause A], students can enhance [Mechanism B], strengthening [Outcome C].',
+          body2:
+            'Nevertheless, the problems created by overseas study are often underestimated. Because [Cause A], international students frequently endure [Mechanism B], culminating in [Outcome C].',
+          conclusion:
+            'In conclusion, unless supported by full scholarships, the financial and psychological costs of studying abroad outweigh its potential rewards.',
+        },
+        bandTemplates: {
+          '4.5-5.5': {
+            intro:
+              'More students today move to another country to study at university. Although living abroad helps them practice foreign languages, I think the high costs and loneliness cause bigger problems than benefits.',
+            body1:
+              'On the one hand, studying in a foreign country brings useful experiences. With [Cause A], students improve [Mechanism B] and gain [Outcome C].',
+            body2:
+              'On the other hand, overseas study creates serious money and mental problems. Because [Cause A], learners often feel [Mechanism B], leading to [Outcome C].',
+            conclusion:
+              'In conclusion, high fees and homesickness make studying abroad more problematic than helpful for many families.',
+          },
+          '6.0-6.5': {
+            intro:
+              'Studying at foreign universities has attracted growing numbers of young people. While overseas education improves language skills and academic exposure, I believe the heavy financial sacrifice and emotional isolation outweigh these advantages.',
+            body1:
+              'Admittedly, moving abroad for a degree offers notable educational perks. Through [Cause A], students can enhance [Mechanism B], strengthening [Outcome C].',
+            body2:
+              'Nevertheless, the problems created by overseas study are often underestimated. Because [Cause A], international students frequently endure [Mechanism B], culminating in [Outcome C].',
+            conclusion:
+              'In conclusion, unless supported by full scholarships, the financial and psychological costs of studying abroad outweigh its potential rewards.',
+          },
+          '7.0-7.5': {
+            intro:
+              'Pursuing undergraduate degrees overseas has grown remarkably common. Although cross-border education offers linguistic immersion and modern facilities, I contend that crippling tuition burdens and acute social isolation outweigh these rewards.',
+            body1:
+              'Proponents rightly highlight academic enrichment. Exposure to [Cause A] cultivates [Mechanism B], enhancing [Outcome C].',
+            body2:
+              'Even so, severe economic and psychological risks persist. Given [Cause A], young expatriates routinely suffer [Mechanism B], resulting in [Outcome C].',
+            conclusion:
+              'In conclusion, absent substantial financial aid, the hardships of studying abroad exceed its career advantages.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Học đại học tại nước ngoài đang thu hút ngày càng nhiều người trẻ. Dù giáo dục quốc tế cải thiện ngoại ngữ và cơ hội học thuật, tôi tin sự hy sinh tài chính nặng nề và cô lập tâm lý vượt trội hơn những lợi ích này.',
+          '02': 'Phải thừa nhận rằng ra nước ngoài lấy bằng mang lại điểm cộng học tập đáng kể. Nhờ phòng thí nghiệm hiện đại và môi trường bản xứ, sinh viên nâng cao thành thạo ngôn ngữ và củng cố hồ sơ nghề nghiệp.',
+          '03': 'Tuy nhiên, những vấn đề do du học gây ra thường bị xem nhẹ. Vì học phí quốc tế quá cao khiến gia đình phải vay mượn, nhiều du học sinh đồng thời chịu rào cản ngôn ngữ và cô lập xã hội, dẫn tới áp lực tinh thần và gánh nặng tài chính kéo dài.',
+          '04': 'Tóm lại, trừ khi nhận được học bổng giá trị lớn, chi phí tài chính và tâm lý khi du học vượt trội hơn phần thưởng mang lại. Sinh viên hoàn toàn có thể tận dụng chương trình liên kết quốc tế trong nước để tiết kiệm và an toàn hơn.',
+          '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh chuẩn Band 6.5, làm rõ bên vấn đề nặng hơn bên lợi ích.',
+        },
+      },
+      {
+        id: 't2av-balanced-scholarships',
+        titleVi: 'Hướng 3: Lợi ích vượt trội CÓ ĐIỀU KIỆN (Khi tận dụng học bổng & chuẩn bị ngoại ngữ vững)',
+        stanceEn:
+          'Studying in another country brings career advantages that outweigh the drawbacks, provided students secure sufficient language proficiency and scholarship funding before departing.',
+        stanceVi:
+          'Du học mang lại lợi thế nghề nghiệp vượt trội hơn bất lợi, với điều kiện sinh viên chuẩn bị vững ngoại ngữ và tìm học bổng để tránh kiệt quệ tài chính.',
+        introVi:
+          'Giới thiệu xu hướng sinh viên ra nước ngoài học tập. Nêu lập trường: lợi ích vượt trội hơn các vấn đề phát sinh nếu có sự chuẩn bị kỹ về ngoại ngữ và tài chính.',
+        body1: {
+          pointVi: 'Đoạn 1 (Vấn đề nếu đi vội vàng): Khó khăn giao tiếp và gánh nặng học phí tự túc.',
+          explainChain: {
+            causeA: '(A) Một số sinh viên ra đi khi ngoại ngữ chưa vững hoặc phụ thuộc hoàn toàn vào tiền gia đình vay mượn.',
+            mechanismB: '(B) Các em vấp phải rào cản ngôn ngữ trên giảng đường và căng thẳng vì chi phí sinh hoạt đắt đỏ.',
+            outcomeC: '(C) Dễ rơi vào áp lực tài chính và cô đơn trong năm đầu.',
+          },
+          exampleVi: 'Ví dụ: Người chưa đạt trình độ nghe hiểu tốt thường ngại phát biểu và khó kết bạn bản xứ.',
+          linkVi: 'Tuy nhiên, rủi ro này hoàn toàn có thể kiểm soát trước khi lên đường.',
+        },
+        body2: {
+          pointVi: 'Đoạn 2 (Lợi ích vượt trội khi chuẩn bị tốt): Góc nhìn toàn cầu, mạng lưới quốc tế & sức bật sự nghiệp.',
+          explainChain: {
+            causeA: '(A) Sinh viên săn cơ hội học bổng và đạt chuẩn ngoại ngữ cao ngay từ quê nhà.',
+            mechanismB: '(B) Khi sang học, họ tự tin giao tiếp liên văn hóa, tiếp cận chuẩn học thuật cao và hòa nhập văn hóa nhanh.',
+            outcomeC: '(C) Khoản đầu tư dài hạn này tạo lợi thế cạnh tranh vượt trội tại các tập đoàn đa quốc gia.',
+          },
+          exampleVi: 'Ví dụ: Du học sinh nhận học bổng bán phần vừa giảm gánh nặng cho cha mẹ vừa tự tin thực tập tại công ty nước ngoài.',
+          linkVi: 'Do đó, với sự chuẩn bị bài bản, lợi ích hoàn toàn áp đảo vấn đề.',
+        },
+        conclusionVi:
+          'Tóm lại, du học đại học xứng đáng là khoản đầu tư dài hạn mang lại lợi ích vượt trội miễn là sinh viên chuẩn bị kỹ năng ngoại ngữ và kế hoạch tài chính từ sớm.',
+        templateFrames: {
+          intro:
+            'More students are choosing to pursue higher education abroad. While studying overseas involves notable expenses and adjustment challenges, I believe the long-term benefits far outweigh these problems provided students prepare adequately in language and finances.',
+          body1:
+            'On the one hand, traveling abroad without preparation can trigger avoidable difficulties. When [Cause A], newcomers struggle with [Mechanism B], causing [Outcome C].',
+          body2:
+            'On the other hand, well-prepared international students unlock priceless rewards. By securing [Cause A], learners enjoy smooth [Mechanism B] and build [Outcome C].',
+          conclusion:
+            'In conclusion, overseas degrees deliver decisive career and personal advantages as long as students mitigate financial and linguistic hurdles beforehand.',
+        },
+        bandTemplates: {
+          '4.5-5.5': {
+            intro:
+              'Today, more students go abroad for university study. Even though overseas life is expensive and strange at first, I think the benefits outweigh the problems if students prepare well.',
+            body1:
+              'On the one hand, unprepared students can face hard times. When [Cause A], young learners suffer from [Mechanism B], which leads to [Outcome C].',
+            body2:
+              'On the other hand, students with good English and scholarships gain huge benefits. Because [Cause A], they enjoy [Mechanism B] and reach [Outcome C].',
+            conclusion:
+              'In conclusion, studying abroad is a great investment when students prepare language skills and money plans early.',
+          },
+          '6.0-6.5': {
+            intro:
+              'More students are choosing to pursue higher education abroad. While studying overseas involves notable expenses and adjustment challenges, I believe the long-term benefits far outweigh these problems provided students prepare adequately in language and finances.',
+            body1:
+              'On the one hand, traveling abroad without preparation can trigger avoidable difficulties. When [Cause A], newcomers struggle with [Mechanism B], causing [Outcome C].',
+            body2:
+              'On the other hand, well-prepared international students unlock priceless rewards. By securing [Cause A], learners enjoy smooth [Mechanism B] and build [Outcome C].',
+            conclusion:
+              'In conclusion, overseas degrees deliver decisive career and personal advantages as long as students mitigate financial and linguistic hurdles beforehand.',
+          },
+          '7.0-7.5': {
+            intro:
+              'Cross-border university enrollment continues to expand globally. Although tuition costs and cultural adjustment pose real obstacles, I maintain that the long-term career dividends outweigh these problems when students secure scholarships and strong linguistic readiness beforehand.',
+            body1:
+              'Admittedly, ill-prepared departures amplify stress. Where [Cause A], undergraduates encounter [Mechanism B], precipitating [Outcome C].',
+            body2:
+              'Conversely, proactive preparation turns overseas study into a transformative long-term investment. Having arranged [Cause A], students maximize [Mechanism B] and attain [Outcome C].',
+            conclusion:
+              'In conclusion, deliberate linguistic and financial planning ensures that international study rewards far exceed its initial challenges.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Ngày càng nhiều sinh viên chọn theo đuổi giáo dục đại học ở nước ngoài. Dù việc du học có chi phí đáng kể và thử thách thích nghi, tôi tin lợi ích dài hạn vượt trội hơn hẳn miễn là sinh viên chuẩn bị vững về ngoại ngữ và tài chính.',
+          '02': 'Một mặt, đi du học thiếu chuẩn bị dễ gây ra những khó khăn không đáng có. Khi trình độ ngoại ngữ còn yếu hoặc phụ thuộc tiền vay, sinh viên mới sang gặp rào cản ngôn ngữ và căng thẳng chi phí, dẫn tới cô lập và áp lực tâm lý.',
+          '03': 'Mặt khác, du học sinh chuẩn bị kỹ càng sẽ mở khóa những giá trị vô giá. Nhờ săn cơ hội học bổng và luyện ngoại ngữ vững từ sớm, người học giao tiếp liên văn hóa suôn sẻ và sở hữu lợi thế cạnh tranh tại các tập đoàn đa quốc gia.',
+          '04': 'Tóm lại, bằng cấp quốc tế mang lại lợi thế sự nghiệp và trưởng thành rõ rệt miễn là sinh viên giảm thiểu rủi ro tài chính và ngôn ngữ ngay từ đầu. Sự chuẩn bị bài bản biến du học thành khoản đầu tư dài hạn xứng đáng.',
+          '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh chuẩn Band 6.5, làm rõ điều kiện giúp lợi ích vượt trội hơn.',
         },
       },
     ],
@@ -1101,6 +2459,168 @@ export const TIER_1_AND_2_TOPICS: IELTSTopic[] = [
           '03': 'Để khắc phục, chính quyền đô thị cần kết hợp sự thuận tiện với ưu đãi tài chính. Nhà nước nên đặt thùng phân loại theo màu kèm thu gom tận cửa, đồng thời áp dụng mô hình đặt cọc hoàn tiền vỏ chai để khuyến khích thu hồi vật liệu sạch. Ví dụ, máy hoàn tiền tại siêu thị giúp tăng mạnh tỷ lệ trả vỏ lon.',
           '04': 'Tóm lại, mở rộng thùng thu gom và tạo động lực hoàn tiền là con đường hiệu quả nhất để thúc đẩy tái chế bền vững. Khi hạ tầng tiện lợi song hành với giáo dục cộng đồng, thói quen phân loại rác sẽ trở thành nếp sống thường nhật.',
           '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh chuẩn Band 6.5, trình bày rõ nguyên nhân và giải pháp tương ứng.',
+        },
+      },
+      {
+        id: 't2cs-education-rules',
+        titleVi: 'Hướng 2: Gốc rễ Thói quen & Quy định lỏng → Giải pháp Giáo dục học đường + Chế tài bắt buộc',
+        stanceEn:
+          'Low recycling also results from outdated household habits and the absence of strict legal penalties, which can be resolved through practical school education and mandatory sorting rules.',
+        stanceVi:
+          'Tỷ lệ tái chế thấp còn do thói quen sinh hoạt cũ kỹ và thiếu quy định xử phạt bắt buộc; giải pháp là giáo dục thực hành từ trường học và áp dụng chế tài phân loại rác.',
+        introVi:
+          'Paraphrase vấn đề thiếu tái chế giấy, thủy tinh và lon. Nêu góc nhìn hành vi – pháp lý: nguyên nhân do thói quen vứt lẫn rác và thiếu chế tài, giải pháp là giáo dục kết hợp quy định nghiêm.',
+        body1: {
+          pointVi: 'Đoạn 1 (Reasons): Thói quen xả rác chung ăn sâu & thiếu kiến thức làm hỏng lô tái chế.',
+          explainChain: {
+            causeA: '(A) Nhiều gia đình quen vứt mọi loại rác vào chung một túi ni lông vì không bị kiểm tra hay xử phạt.',
+            mechanismB: '(B) Đồng thời, nhiều người không biết rằng thức ăn thừa làm nhiễm bẩn giấy bìa và hỏng cả lô vật liệu.',
+            outcomeC: '(C) Lượng giấy, thủy tinh và lon có thể tái chế bị chôn lấp lãng phí, tốn nguyên liệu thô.',
+          },
+          exampleVi: 'Ví dụ: Chỉ một hộp đồ ăn dính dầu mỡ bỏ chung thùng giấy cũng khiến cả lô bìa carton không tái chế được.',
+          linkVi: 'Đây là hai nguyên nhân về nhận thức và kỷ luật xã hội.',
+        },
+        body2: {
+          pointVi: 'Đoạn 2 (Solutions): Giáo dục phân loại từ trường học + Áp dụng hình phạt nghiêm khi xả rác lẫn.',
+          explainChain: {
+            causeA: '(A) Nhà trường đưa thực hành phân loại rác và kinh tế tuần hoàn vào hoạt động thường ngày cho học sinh.',
+            mechanismB: '(B) Song song đó, chính quyền đô thị ban hành quy định phân loại bắt buộc kèm chế tài phạt tiền rõ ràng với hộ gia đình và doanh nghiệp vi phạm.',
+            outcomeC: '(C) Nâng cao nhận thức cộng đồng và hình thành kỷ luật phân loại bền vững tại nguồn.',
+          },
+          exampleVi: 'Ví dụ: Tại Nhật Bản, trẻ em học cách rửa sạch vỏ lon và tách rác ngay từ tiểu học, kết hợp lịch thu gom quy định chặt.',
+          linkVi: 'Do đó, kết hợp giáo dục và pháp luật sẽ giải quyết hiệu quả tình trạng thiếu tái chế.',
+        },
+        conclusionVi:
+          'Tóm lại, thay đổi thói quen thông qua giáo dục học đường kết hợp chế tài nghiêm minh sẽ giúp các quốc gia bảo tồn tài nguyên và tăng mạnh tỷ lệ tái chế.',
+        templateFrames: {
+          intro:
+            'In numerous nations, valuable materials like paper, glass, and metal cans are still rarely recycled. This gap stems largely from ingrained wasteful habits and weak legal enforcement, and can be solved through early education alongside mandatory regulations.',
+          body1:
+            'Two behavioral and regulatory reasons explain this low recycling rate. First, because [Cause A], households rarely sort trash properly. Second, a lack of clear public guidance causes [Mechanism B], leading to [Outcome C].',
+          body2:
+            'Reversing this trend requires pairing long-term education with enforceable rules. Schools should [Cause A], while municipal authorities must [Mechanism B] to build [Outcome C].',
+          conclusion:
+            'In conclusion, cultivating public awareness from childhood alongside strict sorting penalties offers a dependable solution to insufficient recycling.',
+        },
+        bandTemplates: {
+          '4.5-5.5': {
+            intro:
+              'In many countries, people do not recycle enough paper, glass, and cans. This problem comes from bad habits and weak rules, and it can be solved by school education and strict fines.',
+            body1:
+              'First, many families still throw all rubbish into one bin because [Cause A]. Moreover, without clear rules, people [Mechanism B], causing [Outcome C].',
+            body2:
+              'To fix this, schools and governments must act together. Teachers should [Cause A], while city leaders can [Mechanism B] to protect [Outcome C].',
+            conclusion:
+              'In conclusion, teaching students early and using clear fines will greatly increase recycling.',
+          },
+          '6.0-6.5': {
+            intro:
+              'In numerous nations, valuable materials like paper, glass, and metal cans are still rarely recycled. This gap stems largely from ingrained wasteful habits and weak legal enforcement, and can be solved through early education alongside mandatory regulations.',
+            body1:
+              'Two behavioral and regulatory reasons explain this low recycling rate. First, because [Cause A], households rarely sort trash properly. Second, a lack of clear public guidance causes [Mechanism B], leading to [Outcome C].',
+            body2:
+              'Reversing this trend requires pairing long-term education with enforceable rules. Schools should [Cause A], while municipal authorities must [Mechanism B] to build [Outcome C].',
+            conclusion:
+              'In conclusion, cultivating public awareness from childhood alongside strict sorting penalties offers a dependable solution to insufficient recycling.',
+          },
+          '7.0-7.5': {
+            intro:
+              'Despite ecological urgency, recovery rates for paper, glass, and aluminum remain inadequate across many states. This shortfall reflects entrenched disposal habits and regulatory leniency, both of which respond well to early pedagogy and binding legislation.',
+            body1:
+              'Behavioral inertia and poor literacy impede domestic sorting. When [Cause A], misplaced food waste can [Mechanism B], ultimately causing [Outcome C].',
+            body2:
+              'Addressing these roots demands cultural and legal reform. Embedding [Cause A] alongside [Mechanism B] systematically builds [Outcome C].',
+            conclusion:
+              'In conclusion, uniting lifelong environmental education with consistent municipal penalties ensures durable recycling compliance.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Tại nhiều quốc gia, các vật liệu giá trị như giấy, thủy tinh và lon kim loại vẫn ít được tái chế. Khoảng trống này bắt nguồn từ thói quen lãng phí ăn sâu và thực thi luật lỏng lẻo, và có thể giải quyết bằng giáo dục sớm kết hợp quy định bắt buộc.',
+          '02': 'Hai nguyên nhân về hành vi và quản lý giải thích tỷ lệ tái chế thấp. Thứ nhất, vì nhiều gia đình quen vứt chung mọi rác vào một túi mà không bị phạt, rác không được tách riêng. Thứ hai, thiếu hướng dẫn rõ khiến thức ăn thừa làm nhiễm bẩn giấy bìa, gây lãng phí nguyên liệu thô.',
+          '03': 'Đảo ngược xu hướng đòi hỏi kết hợp giáo dục dài hạn với quy định thực thi được. Nhà trường nên dạy thực hành phân loại rác cho học sinh, trong khi chính quyền đô thị áp đặt hình phạt nghiêm khi xả rác lẫn để hình thành kỷ luật bền vững.',
+          '04': 'Tóm lại, nuôi dưỡng nhận thức cộng đồng từ nhỏ song song với chế tài phân loại nghiêm khắc là giải pháp đáng tin cậy cho tình trạng thiếu tái chế. Mỗi công dân đều có vai trò trong việc bảo tồn tài nguyên cho tương lai.',
+          '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh chuẩn Band 6.5, làm rõ nguyên nhân hành vi – quy định và giải pháp tương ứng.',
+        },
+      },
+      {
+        id: 't2cs-corporate-tech',
+        titleVi: 'Hướng 3: Gốc rễ Bao bì phức tạp & Thiếu nhà máy → Giải pháp Trách nhiệm doanh nghiệp + Thu gom tận cửa',
+        stanceEn:
+          'Insufficient recycling is also driven by unrecyclable mixed packaging and a shortage of processing plants, calling for producer responsibility laws and expanded curbside collection.',
+        stanceVi:
+          'Tái chế kém còn do doanh nghiệp dùng bao bì pha tạp khó tách và thiếu nhà máy xử lý; giải pháp là buộc hãng sản xuất chịu trách nhiệm bao bì và mở rộng thu gom tận cửa.',
+        introVi:
+          'Nêu vấn đề thiếu tái chế giấy, thủy tinh và lon. Góc nhìn công nghiệp & hạ tầng: bao bì đa lớp khó xử lý, thiếu nhà máy tái chế và giải pháp chuẩn hóa bao bì cùng đầu tư công nghệ.',
+        body1: {
+          pointVi: 'Đoạn 1 (Reasons): Doanh nghiệp thiết kế bao bì hỗn hợp khó tách & địa phương thiếu nhà máy xử lý.',
+          explainChain: {
+            causeA: '(A) Nhiều nhà sản xuất dùng bao bì trộn lẫn nhựa, giấy và màng nhôm để tiết kiệm chi phí.',
+            mechanismB: '(B) Trong khi đó, nhiều thành phố thiếu nhà máy xử lý hiện đại để phân loại vật liệu phức tạp.',
+            outcomeC: '(C) Rác dù được thu gom vẫn bị đưa ra bãi chôn lấp thay vì quay lại chu trình kinh tế tuần hoàn.',
+          },
+          exampleVi: 'Ví dụ: Nhiều hộp đồ uống ghép nhiều lớp giấy – nhựa – nhôm không thể tái chế tại các xưởng thông thường.',
+          linkVi: 'Vì vậy, nút thắt lớn nằm ở khâu sản xuất và năng lực xử lý công nghiệp.',
+        },
+        body2: {
+          pointVi: 'Đoạn 2 (Solutions): Luật Trách nhiệm nhà sản xuất mở rộng (EPR) + đầu tư nhà máy và thu gom tận cửa.',
+          explainChain: {
+            causeA: '(A) Chính phủ yêu cầu doanh nghiệp thiết kế bao bì đơn chất dễ tái chế và đóng quỹ tái chế.',
+            mechanismB: '(B) Nguồn vốn này giúp xây thêm nhà máy xử lý hiện đại và triển khai xe thu gom tận cửa hằng tuần.',
+            outcomeC: '(C) Khép kín vòng đời vật liệu, bảo tồn tài nguyên và thúc đẩy kinh tế tuần hoàn.',
+          },
+          exampleVi: 'Ví dụ: Khi bị đánh phí bao bì khó tái chế, nhiều hãng đồ uống đã chuyển sang dùng lon nhôm nguyên chất dễ thu hồi.',
+          linkVi: 'Nhờ vậy, bài toán thiếu tái chế được giải quyết ngay từ nguồn sản xuất.',
+        },
+        conclusionVi:
+          'Tóm lại, siết trách nhiệm thiết kế bao bì của doanh nghiệp kết hợp nâng cấp nhà máy và thu gom tận cửa sẽ nâng tỷ lệ tái chế lên bền vững.',
+        templateFrames: {
+          intro:
+            'Recycling rates for paper, glass, and cans remain disappointingly low in many parts of the world. Beyond individual habits, this shortfall stems from complex packaging and a shortage of processing plants, requiring producer responsibility rules and upgraded collection networks.',
+          body1:
+            'Industrial and infrastructural barriers greatly restrict recycling capacity. Because [Cause A], local towns lacking [Mechanism B] end up sending [Outcome C].',
+          body2:
+            'Effective reform must target both manufacturers and waste systems. Authorities should require firms to [Cause A] while funding [Mechanism B], thereby building [Outcome C].',
+          conclusion:
+            'In conclusion, standardizing recyclable packaging alongside expanding processing plants and curbside pickup will decisively solve the recycling deficit.',
+        },
+        bandTemplates: {
+          '4.5-5.5': {
+            intro:
+              'Recycling of paper, glass, and cans is still too low in many nations. This happens because companies use hard-to-recycle packaging and cities lack good factories, so governments must regulate businesses and improve collection.',
+            body1:
+              'First, packaging design and weak factories block recycling. Because [Cause A], cities without [Mechanism B] still send [Outcome C].',
+            body2:
+              'To improve this, governments should push companies to help. Authorities can ask firms to [Cause A] and build [Mechanism B], supporting [Outcome C].',
+            conclusion:
+              'In conclusion, better packaging rules and modern recycling factories are key to protecting resources.',
+          },
+          '6.0-6.5': {
+            intro:
+              'Recycling rates for paper, glass, and cans remain disappointingly low in many parts of the world. Beyond individual habits, this shortfall stems from complex packaging and a shortage of processing plants, requiring producer responsibility rules and upgraded collection networks.',
+            body1:
+              'Industrial and infrastructural barriers greatly restrict recycling capacity. Because [Cause A], local towns lacking [Mechanism B] end up sending [Outcome C].',
+            body2:
+              'Effective reform must target both manufacturers and waste systems. Authorities should require firms to [Cause A] while funding [Mechanism B], thereby building [Outcome C].',
+            conclusion:
+              'In conclusion, standardizing recyclable packaging alongside expanding processing plants and curbside pickup will decisively solve the recycling deficit.',
+          },
+          '7.0-7.5': {
+            intro:
+              'Insufficient recovery of paper, glass, and metal remains an urgent challenge globally. Rather than blaming citizens alone, this deficit reflects unrecyclable multi-layer packaging and underfunded processing infrastructure, demanding corporate accountability and modernized municipal plants.',
+            body1:
+              'Systemic bottlenecks begin on factory production lines. Given [Cause A], municipalities lacking [Mechanism B] inevitably witness [Outcome C].',
+            body2:
+              'Solving this deficit entails enforcing extended producer responsibility. Requiring corporations to [Cause A] and financing [Mechanism B] accelerates [Outcome C].',
+            conclusion:
+              'In conclusion, reforming industrial packaging alongside upgrading processing facilities unlocks a viable circular economy.',
+          },
+        },
+        translationScaffolds: {
+          '01': 'Tỷ lệ tái chế giấy, thủy tinh và lon vẫn thấp đáng thất vọng ở nhiều nơi trên thế giới. Bên cạnh thói quen cá nhân, sự thiếu hụt này bắt nguồn từ bao bì phức tạp và thiếu nhà máy xử lý, đòi hỏi quy định trách nhiệm nhà sản xuất và mạng lưới thu gom nâng cấp.',
+          '02': 'Những rào cản công nghiệp và hạ tầng hạn chế lớn năng lực tái chế. Vì doanh nghiệp dùng bao bì pha trộn nhiều lớp khó tách trong khi địa phương thiếu nhà máy xử lý hiện đại, vật liệu giá trị vẫn bị đưa ra bãi chôn lấp thay vì tái chế.',
+          '03': 'Cải cách hiệu quả phải nhắm vào cả nhà sản xuất lẫn hệ thống thu gom. Chính quyền nên buộc doanh nghiệp dùng bao bì đơn chất dễ tái chế, đồng thời tài trợ nhà máy xử lý và thu gom tận cửa để xây dựng kinh tế tuần hoàn.',
+          '04': 'Tóm lại, chuẩn hóa bao bì tái chế song song mở rộng nhà máy xử lý và thu gom tận cửa sẽ giải quyết triệt để sự thiếu hụt tái chế. Chính sách đồng bộ từ khâu sản xuất đến thu hồi giúp bảo tồn tài nguyên lâu dài.',
+          '05': 'Hãy dịch cả bài 4 đoạn sang tiếng Anh chuẩn Band 6.5, làm rõ vai trò doanh nghiệp và hạ tầng xử lý.',
         },
       },
     ],

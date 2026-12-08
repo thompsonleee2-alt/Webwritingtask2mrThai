@@ -22,7 +22,7 @@ export const STAGE_SEQUENCE: { id: StageId; shortTitle: string; fullTitle: strin
   { id: '04', shortTitle: '04 · Dịch Kết luận', fullTitle: 'Dịch Kết luận khẳng định lập trường' },
   { id: '05', shortTitle: '05 · Dịch Cả bài', fullTitle: 'Dịch & ghép hoàn chỉnh cả bài Task 2' },
   { id: '06', shortTitle: '06 · Tự viết độc lập', fullTitle: 'Tự viết độc lập áp dụng PEEL + A → B → C' },
-  { id: '07', shortTitle: '07 · Báo cáo cải thiện', fullTitle: 'Biểu đồ & 2 Bảng đối chiếu lỗi / Band 7.5+' },
+  { id: '07', shortTitle: '07 · Báo cáo cải thiện', fullTitle: 'Biểu đồ & 2 Bảng đối chiếu lỗi / Câu chuẩn theo Band' },
   {
     id: '08',
     shortTitle: '08 · Ôn tập & Lên Band',

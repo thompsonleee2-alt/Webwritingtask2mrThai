@@ -1,5 +1,5 @@
-import type { BandTierKey, IELTSTopic, TopicApproach, VocabItem } from '../types';
-import { getBandTierProfile } from './bandRules';
+import type { IELTSTopic, TopicApproach, VocabItem } from '../types';
+import { normalizeIeltsBand } from './bandRules';
 
 export interface SentenceBreakdownRow {
   id: string;
@@ -243,27 +243,40 @@ function pickVocabSlice(vocabList: VocabItem[], startIdx: number, count: number)
   return picked;
 }
 
-const BAND_STARTERS: Record<
-  BandTierKey,
-  {
-    intro1: string;
-    intro2: string;
-    body1P: string;
-    body1Explain: string;
-    body1Ex: string;
-    body1L: string;
-    body2P: string;
-    body2Explain: string;
-    body2Ex: string;
-    body2L: string;
-    concl1: string;
-    concl2: string;
-  }
-> = {
-  '4.5-5.5': {
+interface StarterStructureSet {
+  intro1: string;
+  intro2: string;
+  body1P: string;
+  body1Explain: string;
+  body1Ex: string;
+  body1L: string;
+  body2P: string;
+  body2Explain: string;
+  body2Ex: string;
+  body2L: string;
+  concl1: string;
+  concl2: string;
+}
+
+const BAND_SPECIFIC_STARTERS: Record<string, StarterStructureSet> = {
+  '4.5': {
     intro1: 'Nowadays, [Chủ đề chính] is very common in [Bối cảnh].',
+    intro2: 'In my opinion, [Lập trường của bạn] because [Lý do chính].',
+    body1P: 'First, [Luận điểm thân bài 1] is a problem for [Đối tượng].',
+    body1Explain: 'When [Nguyên nhân A], [Chủ thể] will [Cơ chế B]. So, it causes [Hệ quả C].',
+    body1Ex: 'For example, [Ví dụ thực tế ngắn gọn].',
+    body1L: 'Therefore, [Chốt lại tác động ngắn].',
+    body2P: 'Second, [Chủ đề] also brings good things to [Đối tượng].',
+    body2Explain: 'If [Nguyên nhân A], [Chủ thể] can [Cơ chế B]. This helps [Hệ quả C].',
+    body2Ex: 'For example, [Ví dụ thực tế đơn giản].',
+    body2L: 'So, [Chốt lại lợi ích chính].',
+    concl1: 'In conclusion, I think that [Khẳng định lại quan điểm].',
+    concl2: 'People should [Khuyến nghị hành động đơn giản].',
+  },
+  '5.0': {
+    intro1: 'Nowadays, [Chủ đề chính] is becoming very popular in [Bối cảnh].',
     intro2: 'Although [Ý kiến trái chiều], I think that [Lập trường của bạn] because [Lý do chính].',
-    body1P: 'First, [Luận điểm thân bài 1] can cause problems for [Đối tượng].',
+    body1P: 'First, [Luận điểm thân bài 1] can cause difficulties for [Đối tượng].',
     body1Explain: 'Because [Nguyên nhân A], [Chủ thể] often [Cơ chế B], and this leads to [Hệ quả C].',
     body1Ex: 'For example, in [Bối cảnh thực tế], [Bằng chứng cụ thể].',
     body1L: 'Therefore, [Chốt lại tác động ngắn gọn].',
@@ -272,37 +285,79 @@ const BAND_STARTERS: Record<
     body2Ex: 'For example, [Ví dụ thực tế đơn giản].',
     body2L: 'As a result, [Chốt lại lợi ích chính].',
     concl1: 'In conclusion, although [Nhượng bộ ngắn], I still think that [Khẳng định lại quan điểm].',
-    concl2: 'We should [Khuyến nghị hành động đơn giản] to make the situation better.',
+    concl2: 'Governments and families should [Khuyến nghị hành động đơn giản] to improve this situation.',
   },
-  '6.0-6.5': {
+  '5.5': {
+    intro1: 'In recent years, [Chủ đề chính] has become an important issue in [Bối cảnh].',
+    intro2: 'While some people support [Ý kiến trái chiều], I believe that [Lập trường của bạn] because [Lý do chính].',
+    body1P: 'On the one hand, [Luận điểm thân bài 1] creates noticeable problems for [Đối tượng].',
+    body1Explain: 'Because [Nguyên nhân A], [Chủ thể] tend to [Cơ chế B], which leads to [Hệ quả C].',
+    body1Ex: 'For instance, in [Bối cảnh thực tế], [Bằng chứng cụ thể].',
+    body1L: 'As a result, [Chốt lại tác động nếu không giải quyết].',
+    body2P: 'On the other hand, [Chủ đề] brings valuable benefits to [Xã hội / Người dân].',
+    body2Explain: 'When [Nguyên nhân A], [Chủ thể] are able to [Cơ chế B], helping [Đối tượng] achieve [Hệ quả C].',
+    body2Ex: 'A clear example is [Ví dụ thực tế minh họa].',
+    body2L: 'Therefore, [Chốt lại lý do quan điểm này hợp lý hơn].',
+    concl1: 'In conclusion, although [Nhượng bộ ngắn], I believe that [Khẳng định lại quan điểm].',
+    concl2: 'Authorities should [Khuyến nghị hành động cụ thể] to achieve better results.',
+  },
+  '6.0': {
     intro1: 'Nowadays, [Chủ đề chính] has become increasingly common in [Bối cảnh].',
-    intro2: 'Although [Ý kiến trái chiều], I believe that [Lập trường của bạn] if [Điều kiện].',
-    body1P: 'On the one hand, [Luận điểm thân bài 1] can create noticeable challenges for [Đối tượng].',
+    intro2: 'Although [Ý kiến trái chiều], I believe that [Lập trường của bạn] if [Điều kiện / Lý do].',
+    body1P: 'On the one hand, [Luận điểm thân bài 1] can create significant challenges for [Đối tượng].',
     body1Explain: 'Because [Nguyên nhân A], [Chủ thể] often [Cơ chế B], which leads to [Hệ quả C].',
     body1Ex: 'For example, in [Bối cảnh thực tế], [Bằng chứng cụ thể].',
     body1L: 'As a result, [Chốt lại tác động nếu thiếu giải pháp].',
     body2P: 'On the other hand, [Chủ đề] brings substantial long-term benefits to [Xã hội / Kinh tế].',
     body2Explain: 'When [Nguyên nhân A], [Chủ thể] can [Cơ chế B], helping [Đối tượng] achieve [Hệ quả C].',
     body2Ex: 'A good example is [Ví dụ thực tế minh họa].',
-    body2L: 'Therefore, the advantages clearly outweigh the drawbacks when [Điều kiện hỗ trợ].',
+    body2L: 'Therefore, the advantages outweigh the drawbacks when [Điều kiện hỗ trợ].',
     concl1: 'In conclusion, although [Nhượng bộ ngắn hạn], I maintain that [Khẳng định lại quan điểm].',
-    concl2: 'Governments and organizations should [Khuyến nghị hành động tương lai] to ensure sustainable results.',
+    concl2: 'Governments and organizations should [Khuyến nghị hành động tương lai] to ensure better outcomes.',
   },
-  '7.0-7.5': {
-    intro1: 'In recent years, the rapid proliferation of [Chủ đề chính] has fundamentally reshaped [Bối cảnh].',
-    intro2: 'While some raise valid concerns regarding [Rủi ro / Phản biện], I contend that [Lập trường] provided that [Điều kiện].',
-    body1P: 'Admittedly, the rapid adoption of [Chủ đề] can trigger noticeable friction for [Đối tượng].',
+  '6.5': {
+    intro1: 'In recent years, the growing prevalence of [Chủ đề chính] has noticeably shaped [Bối cảnh].',
+    intro2: 'While [Ý kiến trái chiều] raises valid points, I contend that [Lập trường của bạn] provided that [Điều kiện].',
+    body1P: 'On the one hand, [Luận điểm thân bài 1] imposes considerable pressure on [Đối tượng].',
+    body1Explain: 'This happens because [Nguyên nhân A], prompting [Chủ thể] to [Cơ chế B] and ultimately causing [Hệ quả C].',
+    body1Ex: 'For instance, in [Bối cảnh thực tế], [Bằng chứng cụ thể].',
+    body1L: 'Consequently, without timely intervention, [Hệ quả C] may intensify.',
+    body2P: 'On the other hand, [Chủ đề] delivers meaningful long-term gains for [Xã hội / Kinh tế].',
+    body2Explain: 'By [Nguyên nhân A], [Chủ thể] can [Cơ chế B], thereby enabling [Đối tượng] to achieve [Hệ quả C].',
+    body2Ex: 'A notable illustration is [Ví dụ thực tế minh họa].',
+    body2L: 'Hence, the long-term rewards clearly outweigh temporary drawbacks when [Điều kiện hỗ trợ].',
+    concl1: 'In conclusion, despite [Nhượng bộ ngắn hạn], I remain convinced that [Khẳng định lại quan điểm].',
+    concl2: 'Policymakers should prioritize [Khuyến nghị hành động] to secure sustainable progress.',
+  },
+  '7.0': {
+    intro1: 'In recent years, the rapid expansion of [Chủ đề chính] has reshaped [Bối cảnh].',
+    intro2: 'Although critics highlight concerns over [Rủi ro / Phản biện], I argue that [Lập trường] provided that [Điều kiện].',
+    body1P: 'Admittedly, [Luận điểm thân bài 1] can trigger noticeable friction for [Đối tượng].',
     body1Explain: 'This occurs because [Nguyên nhân A], which compels [Chủ thể] to [Cơ chế B], ultimately resulting in [Hệ quả C].',
     body1Ex: 'For instance, in [Ngành / Quốc gia], [Dẫn chứng thực tế cụ thể].',
-    body1L: 'Consequently, failing to address [Vấn đề B] risks intensifying [Hệ quả C].',
-    body2P: 'Nevertheless, the long-term dividends of [Chủ đề] clearly outweigh these transitional hurdles.',
+    body1L: 'Consequently, failing to address [Vấn đề B] risks deepening [Hệ quả C].',
+    body2P: 'Nevertheless, the long-term advantages of [Chủ đề] clearly outweigh these transitional hurdles.',
     body2Explain: 'By [Nguyên nhân A], [Chủ thể] are able to [Cơ chế B], thereby enabling [Đối tượng] to [Hệ quả C].',
-    body2Ex: 'A compelling illustration of this is [Ví dụ chính sách / mô hình thực tế].',
-    body2L: 'Hence, strategic intervention transforms [Thách thức] into sustainable progress.',
-    concl1: 'In conclusion, while [Nhượng bộ], its capacity to [Lợi ích cốt lõi] makes this a largely positive trajectory.',
-    concl2: 'Looking ahead, proactive [Giải pháp chính sách] will be essential to safeguard long-term equity.',
+    body2Ex: 'A compelling example of this is [Ví dụ chính sách / mô hình thực tế].',
+    body2L: 'Hence, targeted intervention transforms [Thách thức] into sustainable growth.',
+    concl1: 'In conclusion, while [Nhượng bộ], its capacity to [Lợi ích cốt lõi] makes this a largely constructive development.',
+    concl2: 'Looking ahead, coordinated [Giải pháp chính sách] will be essential to protect long-term fairness.',
   },
-  '8.0-9.0': {
+  '7.5': {
+    intro1: 'In recent decades, the rapid proliferation of [Chủ đề chính] has fundamentally reshaped [Bối cảnh].',
+    intro2: 'While some raise legitimate concerns regarding [Rủi ro / Phản biện], I contend that [Lập trường] provided that [Điều kiện].',
+    body1P: 'Admittedly, the unchecked spread of [Chủ đề] can precipitate tangible friction for [Đối tượng].',
+    body1Explain: 'Given that [Nguyên nhân A], [Chủ thể] are compelled to [Cơ chế B], ultimately culminating in [Hệ quả C].',
+    body1Ex: 'For instance, in [Ngành / Quốc gia], [Dẫn chứng thực tế cụ thể].',
+    body1L: 'Consequently, neglecting [Vấn đề B] threatens to entrench [Hệ quả C].',
+    body2P: 'Nevertheless, the long-term dividends of [Chủ đề] decisively outweigh these transitional costs.',
+    body2Explain: 'By leveraging [Nguyên nhân A], [Chủ thể] can [Cơ chế B], thereby empowering [Đối tượng] to achieve [Hệ quả C].',
+    body2Ex: 'A compelling illustration of this is [Ví dụ chính sách / mô hình thực tế].',
+    body2L: 'Hence, strategic governance converts [Thách thức] into shared long-term progress.',
+    concl1: 'In conclusion, although [Nhượng bộ], its potential to [Lợi ích cốt lõi] renders this a predominantly positive trajectory.',
+    concl2: 'Moving forward, proactive [Giải pháp chính sách] remains indispensable to safeguarding equitable outcomes.',
+  },
+  '8.0+': {
     intro1: 'In recent decades, the relentless proliferation of [Chủ đề chính] has fundamentally restructured [Bối cảnh toàn cầu].',
     intro2: 'Notwithstanding critics’ warnings over [Phản biện], I maintain that [Lập trường] provided that [Điều kiện tiên quyết].',
     body1P: 'Admittedly, unbridled [Yếu tố A] can precipitate acute socio-economic friction across [Lĩnh vực].',
@@ -318,14 +373,25 @@ const BAND_STARTERS: Record<
   },
 };
 
+function getStarterSetForBand(targetBand: number): StarterStructureSet {
+  const b = normalizeIeltsBand(targetBand);
+  if (b <= 4.5) return BAND_SPECIFIC_STARTERS['4.5'];
+  if (b === 5.0) return BAND_SPECIFIC_STARTERS['5.0'];
+  if (b === 5.5) return BAND_SPECIFIC_STARTERS['5.5'];
+  if (b === 6.0) return BAND_SPECIFIC_STARTERS['6.0'];
+  if (b === 6.5) return BAND_SPECIFIC_STARTERS['6.5'];
+  if (b === 7.0) return BAND_SPECIFIC_STARTERS['7.0'];
+  if (b === 7.5) return BAND_SPECIFIC_STARTERS['7.5'];
+  return BAND_SPECIFIC_STARTERS['8.0+'];
+}
+
 export function buildSentenceBreakdowns(
   stageId: '01' | '02' | '03' | '04',
   approach: TopicApproach,
   vocabList: VocabItem[],
   targetBand: number
 ): SentenceBreakdownRow[] {
-  const tierKey = getBandTierProfile(targetBand).tierKey;
-  const starters = BAND_STARTERS[tierKey];
+  const starters = getStarterSetForBand(targetBand);
   const canonicalSents = buildStageVietnameseSentences(stageId, approach);
 
   if (stageId === '01') {
@@ -439,8 +505,7 @@ export function buildSentenceBreakdowns(
 }
 
 export function buildStage06StarterReference(targetBand: number): Stage06StarterItem[] {
-  const tierKey = getBandTierProfile(targetBand).tierKey;
-  const s = BAND_STARTERS[tierKey];
+  const s = getStarterSetForBand(targetBand);
   return [
     { stageTag: '01. Mở bài', roleVi: 'Hook & Paraphrase', structureEn: s.intro1 },
     { stageTag: '01. Mở bài', roleVi: 'Thesis Statement', structureEn: s.intro2 },

@@ -123,6 +123,26 @@ export function getTopicsVisibleForLearner(
   return [...required, ...custom];
 }
 
+export function getTemplateFramesForBand(
+  approach: IELTSTopic['approaches'][number],
+  targetBand: number
+): IELTSTopic['approaches'][number]['templateFrames'] {
+  const tierKey = getBandTierProfile(targetBand).tierKey;
+  const bt = approach.bandTemplates;
+  if (!bt) return approach.templateFrames;
+  if (bt[tierKey]) return bt[tierKey]!;
+  if (tierKey === '4.5-5.5') {
+    return bt['6.0-6.5'] || approach.templateFrames;
+  }
+  if (tierKey === '6.0-6.5') {
+    return bt['7.0-7.5'] || bt['4.5-5.5'] || approach.templateFrames;
+  }
+  if (tierKey === '7.0-7.5') {
+    return bt['6.0-6.5'] || bt['8.0-9.0'] || approach.templateFrames;
+  }
+  return bt['7.0-7.5'] || approach.templateFrames;
+}
+
 export function getTopicForTargetBand(topic: IELTSTopic, targetBand: number): IELTSTopic {
   const profile = getBandTierProfile(targetBand);
   const slicedVocab = topic.vocabList.slice(0, profile.vocabCount).map((item, idx) => ({
@@ -130,15 +150,10 @@ export function getTopicForTargetBand(topic: IELTSTopic, targetBand: number): IE
     stt: idx + 1,
   }));
 
-  const adaptedApproaches = topic.approaches.map((app) => {
-    const tierFrames =
-      app.bandTemplates?.[profile.tierKey] ||
-      (profile.tierKey === '4.5-5.5' ? app.bandTemplates?.['6.0-6.5'] : undefined);
-    return {
-      ...app,
-      templateFrames: tierFrames || app.templateFrames,
-    };
-  });
+  const adaptedApproaches = topic.approaches.map((app) => ({
+    ...app,
+    templateFrames: getTemplateFramesForBand(app, targetBand),
+  }));
 
   return {
     ...topic,
@@ -149,15 +164,25 @@ export function getTopicForTargetBand(topic: IELTSTopic, targetBand: number): IE
 
 const REQUIRED_WRITING_STAGES: WritingStageId[] = ['01', '02', '03', '04', '05', '06'];
 
+/**
+ * Điều kiện qua từng bước (01 -> 06):
+ * - Trình độ mục tiêu >= 6.0: yêu cầu cả 4 tiêu chí (TR, CC, LR, GRA) đạt >= 6.0.
+ * - Trình độ mục tiêu < 6.0 (4.5, 5.0, 5.5): chỉ cần Overall Band đạt >= số band đã chọn.
+ */
 export function getMinCriterionScoreForTarget(targetBand: number): number {
   const target = normalizeIeltsBand(targetBand);
-  if (target <= 5.5) {
-    return Math.max(4.5, target - 0.5);
+  if (target < 6.0) {
+    return target;
   }
-  if (target === 6.0) {
-    return 5.5;
+  return 6.0;
+}
+
+export function getPassRuleBadgeText(targetBand: number): string {
+  const target = normalizeIeltsBand(targetBand);
+  if (target < 6.0) {
+    return `Qua bước: Đạt ≥ ${target.toFixed(1)} (theo Band đã chọn)`;
   }
-  return 6.5;
+  return 'Qua bước: TR, CC, LR, GRA ≥ 6.0';
 }
 
 export function doesScoresMeetTargetPass(
@@ -165,16 +190,17 @@ export function doesScoresMeetTargetPass(
   targetBand: number
 ): boolean {
   const target = normalizeIeltsBand(targetBand);
-  const minCrit = getMinCriterionScoreForTarget(target);
-  const allCriteriaOk =
+  if (target < 6.0) {
+    return normalizeIeltsBand(scores.overallBand) >= target;
+  }
+  const minCrit = 6.0;
+  return (
     scores.tr >= minCrit &&
     scores.cc >= minCrit &&
     scores.lr >= minCrit &&
-    scores.gra >= minCrit;
-  if (target <= 6.0) {
-    return allCriteriaOk && normalizeIeltsBand(scores.overallBand) >= target;
-  }
-  return allCriteriaOk;
+    scores.gra >= minCrit &&
+    normalizeIeltsBand(scores.overallBand) >= minCrit
+  );
 }
 
 export interface TopicBandCheckItem {
