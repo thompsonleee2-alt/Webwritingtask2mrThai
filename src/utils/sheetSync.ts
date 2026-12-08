@@ -511,19 +511,30 @@ export async function checkLearnerAccessRemote(
   return { checked: false };
 }
 
-export async function fetchLearnersFromSheet(ownerToken?: string): Promise<SheetFetchResult> {
+export async function fetchLearnersFromSheet(
+  ownerToken?: string,
+  firebaseIdToken?: string
+): Promise<SheetFetchResult> {
   const clientWebhookUrl = (import.meta.env.VITE_APPS_SCRIPT_WEBHOOK_URL || '').trim();
 
   // 1. Prefer same-origin server proxy first when logged in with a server owner token (bypasses Brave Shields / CORS)
   if (
-    ownerToken &&
-    !ownerToken.startsWith('local-owner-') &&
-    !ownerToken.startsWith('firebase-owner-')
+    (ownerToken &&
+      !ownerToken.startsWith('local-owner-') &&
+      !ownerToken.startsWith('firebase-owner-')) ||
+    firebaseIdToken
   ) {
     try {
+      const headers: Record<string, string> = {};
+      if (ownerToken && !ownerToken.startsWith('local-owner-') && !ownerToken.startsWith('firebase-owner-')) {
+        headers.Authorization = `Bearer ${ownerToken}`;
+      }
+      if (firebaseIdToken) {
+        headers['X-Firebase-Id-Token'] = firebaseIdToken;
+      }
       const res = await fetch(`/api/admin/sheet-learners?t=${Date.now()}`, {
         cache: 'no-store',
-        headers: { Authorization: `Bearer ${ownerToken}` },
+        headers,
       });
       if (res.ok) {
         const data = await parseJsonResponse<{

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { signInWithPopup, signOut } from 'firebase/auth';
 import { Cloud, Lock, ShieldCheck, X } from 'lucide-react';
 import { auth, googleProvider, OWNER_FIREBASE_EMAIL } from '../firebase';
@@ -8,19 +8,33 @@ import { localAdminLogin } from '../utils/localLearnerStore';
 
 interface OwnerPortalModalProps {
   open: boolean;
+  defaultEmail?: string;
+  noticeMessage?: string;
   onClose: () => void;
   onSuccess: (token: string, owner: OwnerSessionInfo) => void;
 }
 
 export const OwnerPortalModal: React.FC<OwnerPortalModalProps> = ({
   open,
+  defaultEmail,
+  noticeMessage,
   onClose,
   onSuccess,
 }) => {
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(defaultEmail || '');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (open) {
+      setError('');
+      setPassword('');
+      if (defaultEmail) {
+        setEmail(defaultEmail);
+      }
+    }
+  }, [open, defaultEmail]);
 
   if (!open) return null;
 
@@ -49,10 +63,11 @@ export const OwnerPortalModal: React.FC<OwnerPortalModalProps> = ({
           owner?: OwnerSessionInfo;
           error?: string;
         }>(res);
-        if (res.ok && data.token && data.owner) {
-          onSuccess(data.token, data.owner);
-          return;
+        if (!res.ok || !data.token || !data.owner) {
+          throw new Error(data.error || 'Không thể xác thực Google Chính chủ với máy chủ.');
         }
+        onSuccess(data.token, data.owner);
+        return;
       } catch (apiErr) {
         if (!isApiUnavailableError(apiErr)) {
           throw apiErr;
@@ -143,6 +158,12 @@ export const OwnerPortalModal: React.FC<OwnerPortalModalProps> = ({
             <X className="h-4 w-4" />
           </button>
         </div>
+
+        {noticeMessage && (
+          <div className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-bold leading-relaxed text-amber-950">
+            {noticeMessage}
+          </div>
+        )}
 
         <div className="mt-5 rounded-2xl border border-teal-200 bg-teal-50/75 p-4">
           <div className="text-xs font-bold text-teal-950">

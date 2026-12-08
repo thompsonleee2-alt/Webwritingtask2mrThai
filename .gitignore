@@ -6,3 +6,6 @@ coverage/
 *.log
 .env*
 !.env.example
+.owner-session-secret
+data/.owner-session-secret
+

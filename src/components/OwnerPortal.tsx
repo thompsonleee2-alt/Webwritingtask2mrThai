@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
 import {
   AlertTriangle,
@@ -18,7 +18,7 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
-import { OWNER_FIREBASE_EMAIL } from '../firebase';
+import { auth, OWNER_FIREBASE_EMAIL } from '../firebase';
 import type {
   IELTSTopic,
   LearnerAccessStatus,
@@ -58,6 +58,8 @@ interface OwnerPortalProps {
   firebaseUser: User | null;
   topics: IELTSTopic[];
   onConnectOwnerGoogle: () => Promise<void>;
+  onRefreshOwnerSession?: (token: string, owner: OwnerSessionInfo) => void;
+  onRequireOwnerReauth?: (message: string) => void;
   onLogoutOwner: () => void;
   onTopicAdded: (topic: IELTSTopic) => void;
   onBackToStudio: () => void;
@@ -676,6 +678,8 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
   firebaseUser,
   topics,
   onConnectOwnerGoogle,
+  onRefreshOwnerSession,
+  onRequireOwnerReauth,
   onLogoutOwner,
   onTopicAdded,
   onBackToStudio,
@@ -707,6 +711,8 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
   const [newPromptEn, setNewPromptEn] = useState('');
   const [addingTopic, setAddingTopic] = useState(false);
   const [showScriptCode, setShowScriptCode] = useState(false);
+  const ownerTokenRef = useRef(ownerToken);
+  ownerTokenRef.current = ownerToken;
 
   const isOwnerGoogleConnected = Boolean(
     firebaseUser &&
@@ -716,6 +722,96 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
 
   const isFirebaseSessionToken =
     ownerToken.startsWith('firebase-owner-') || isLocalOwnerToken(ownerToken);
+
+  const getActiveFirebaseIdToken = async (forceRefresh = false): Promise<string | undefined> => {
+    const fbUser = isOwnerGoogleConnected ? firebaseUser || auth.currentUser : null;
+    if (!fbUser) return undefined;
+    try {
+      const idToken = await fbUser.getIdToken(forceRefresh);
+      return idToken || undefined;
+    } catch {
+      return undefined;
+    }
+  };
+
+  const ownerApiFetch = async (url: string, init: RequestInit = {}): Promise<Response> => {
+    const buildHeaders = async (tokenOverride?: string, forceFbRefresh = false) => {
+      const headers: Record<string, string> = {};
+      if (init.headers) {
+        new Headers(init.headers).forEach((val, key) => {
+          headers[key] = val;
+        });
+      }
+      const activeToken = tokenOverride ?? ownerTokenRef.current;
+      if (
+        activeToken &&
+        !isLocalOwnerToken(activeToken) &&
+        !activeToken.startsWith('firebase-owner-')
+      ) {
+        headers.Authorization = `Bearer ${activeToken}`;
+      }
+      const fbIdToken = await getActiveFirebaseIdToken(forceFbRefresh);
+      if (fbIdToken) {
+        headers['X-Firebase-Id-Token'] = fbIdToken;
+      }
+      return headers;
+    };
+
+    let res = await fetch(url, {
+      ...init,
+      headers: await buildHeaders(),
+    });
+
+    const refreshed = res.headers.get('X-Refreshed-Owner-Token');
+    if (refreshed && refreshed !== ownerTokenRef.current) {
+      ownerTokenRef.current = refreshed;
+      onRefreshOwnerSession?.(refreshed, owner);
+    }
+
+    if (res.status === 401) {
+      const freshFbToken = await getActiveFirebaseIdToken(true);
+      if (freshFbToken) {
+        try {
+          const fbLoginRes = await fetch('/api/admin/firebase-login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ idToken: freshFbToken }),
+          });
+          if (fbLoginRes.ok) {
+            const fbData = await parseJsonResponse<{
+              token?: string;
+              owner?: OwnerSessionInfo;
+            }>(fbLoginRes);
+            if (fbData.token && fbData.owner) {
+              ownerTokenRef.current = fbData.token;
+              onRefreshOwnerSession?.(fbData.token, fbData.owner);
+              const retryHeaders = await buildHeaders(fbData.token, false);
+              retryHeaders['X-Firebase-Id-Token'] = freshFbToken;
+              res = await fetch(url, {
+                ...init,
+                headers: retryHeaders,
+              });
+              const retryRefreshed = res.headers.get('X-Refreshed-Owner-Token');
+              if (retryRefreshed && retryRefreshed !== ownerTokenRef.current) {
+                ownerTokenRef.current = retryRefreshed;
+                onRefreshOwnerSession?.(retryRefreshed, fbData.owner);
+              }
+            }
+          }
+        } catch {
+          // ignore refresh attempt error and fall through to 401 reauth
+        }
+      }
+
+      if (res.status === 401) {
+        onRequireOwnerReauth?.(
+          'Phiên đăng nhập Chính chủ không hợp lệ hoặc đã hết hạn. Vui lòng xác nhận lại để tiếp tục thao tác.'
+        );
+      }
+    }
+
+    return res;
+  };
 
   const learners = useMemo(() => {
     const deletedIds = new Set<string>([
@@ -771,7 +867,8 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
     }
     setError('');
 
-    const sheetPromise = fetchLearnersFromSheet(ownerToken).catch(() => ({
+    const fbIdToken = await getActiveFirebaseIdToken();
+    const sheetPromise = fetchLearnersFromSheet(ownerTokenRef.current, fbIdToken).catch(() => ({
       configured: false,
       needsScriptUpdate: false,
       fetchFailed: false,
@@ -781,16 +878,15 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
     }));
 
     const localOrServerPromise = (async () => {
-      if (isFirebaseSessionToken) {
+      if (isFirebaseSessionToken && !fbIdToken) {
         return {
           learners: getLocalAllLearners(),
           deletedLearners: [] as Array<{ id: string; email: string }>,
         };
       }
       try {
-        const res = await fetch(`/api/admin/learners?t=${Date.now()}`, {
+        const res = await ownerApiFetch(`/api/admin/learners?t=${Date.now()}`, {
           cache: 'no-store',
-          headers: { Authorization: `Bearer ${ownerToken}` },
         });
         const data = await parseJsonResponse<{
           learners?: LearnerProfile[];
@@ -978,7 +1074,7 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
         }
       }
 
-      if (isFirebaseSessionToken) {
+      if (isFirebaseSessionToken && !isOwnerGoogleConnected) {
         const localUpdated = localUpdateLearnerAccess(target.id, action, months, target);
         updatedProfile = updatedProfile || localUpdated;
         if (updatedProfile) {
@@ -986,11 +1082,10 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
         }
       } else {
         try {
-          const res = await fetch(`/api/admin/learners/${encodeURIComponent(target.id)}/access`, {
+          const res = await ownerApiFetch(`/api/admin/learners/${encodeURIComponent(target.id)}/access`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              Authorization: `Bearer ${ownerToken}`,
             },
             body: JSON.stringify({
               action,
@@ -1075,15 +1170,14 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
         }
       }
 
-      if (isFirebaseSessionToken) {
+      if (isFirebaseSessionToken && !isOwnerGoogleConnected) {
         await pushDeleteLearnerToSheet(id, emailLower);
       } else {
         try {
-          const res = await fetch(
+          const res = await ownerApiFetch(
             `/api/admin/learners/${encodeURIComponent(id)}?email=${encodeURIComponent(emailLower)}`,
             {
               method: 'DELETE',
-              headers: { Authorization: `Bearer ${ownerToken}` },
             }
           );
           if (!res.ok) {
@@ -1132,7 +1226,7 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
         setError(err instanceof Error ? err.message : 'Không thể đặt lại tiến độ trên Firestore.');
       }
     }
-    if (isFirebaseSessionToken) {
+    if (isFirebaseSessionToken && !isOwnerGoogleConnected) {
       const updated = localResetLearnerStage(id, targetStage);
       if (updated) {
         setServerLearners((prev) => prev.map((l) => (l.id === id ? updated : l)));
@@ -1140,16 +1234,19 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
       return;
     }
     try {
-      const res = await fetch(`/api/admin/learners/${id}/reset-stage`, {
+      const res = await ownerApiFetch(`/api/admin/learners/${id}/reset-stage`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${ownerToken}`,
         },
         body: JSON.stringify({ targetStage }),
       });
-      const data = await parseJsonResponse<{ learner?: LearnerProfile }>(res);
-      if (res.ok && data.learner) {
+      const data = await parseJsonResponse<{ learner?: LearnerProfile; error?: string }>(res);
+      if (!res.ok) {
+        setError(data.error || 'Không thể đặt lại tiến độ học viên.');
+        return;
+      }
+      if (data.learner) {
         setServerLearners((prev) => prev.map((l) => (l.id === id ? data.learner! : l)));
       }
     } catch (err) {
@@ -1158,6 +1255,8 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
         if (updated) {
           setServerLearners((prev) => prev.map((l) => (l.id === id ? updated : l)));
         }
+      } else {
+        setError(err instanceof Error ? err.message : 'Không thể đặt lại tiến độ học viên.');
       }
     }
   };

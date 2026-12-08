@@ -44,7 +44,52 @@ const OWNER_SALT = 'lqt_ielts_studio_2026_salt';
 const OWNER_HASH_HEX =
   '399939c8ca31fe3a6560d7cb9c4209b4436c0672d3d8763b3684f623498b7615511b437c7e1116be4954ea7bdc7fbee983a7502e5887bb278bfa09879e273058';
 
-const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+let cachedRuntimeSessionSecret = '';
+function getSessionSecret(): string {
+  const explicit = process.env.SESSION_SECRET?.trim().replace(/^["']|["']$/g, '');
+  if (explicit) return explicit;
+
+  const envMaterial = [
+    process.env.GEMINI_API_KEY?.trim().replace(/^["']|["']$/g, ''),
+    process.env.VITE_GEMINI_API_KEY?.trim().replace(/^["']|["']$/g, ''),
+    process.env.OWNER_PASSCODE?.trim().replace(/^["']|["']$/g, ''),
+    process.env.APPS_SCRIPT_WEBHOOK_URL?.trim(),
+    process.env.VITE_APPS_SCRIPT_WEBHOOK_URL?.trim(),
+  ].find((v) => Boolean(v && v !== 'MY_GEMINI_API_KEY'));
+
+  if (envMaterial) {
+    return crypto
+      .createHmac('sha256', envMaterial)
+      .update('lqt-ielts-owner-session-secret-v1')
+      .digest('hex');
+  }
+
+  if (cachedRuntimeSessionSecret) {
+    return cachedRuntimeSessionSecret;
+  }
+
+  const secretPath = path.resolve(DATA_DIR, '.owner-session-secret');
+  try {
+    if (fs.existsSync(secretPath)) {
+      const existing = fs.readFileSync(secretPath, 'utf8').trim();
+      if (existing.length >= 32) {
+        cachedRuntimeSessionSecret = existing;
+        return cachedRuntimeSessionSecret;
+      }
+    }
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    const generated = crypto.randomBytes(32).toString('hex');
+    fs.writeFileSync(secretPath, generated, { encoding: 'utf8', mode: 0o600 });
+    cachedRuntimeSessionSecret = generated;
+    return cachedRuntimeSessionSecret;
+  } catch {
+    cachedRuntimeSessionSecret = crypto.randomBytes(32).toString('hex');
+    return cachedRuntimeSessionSecret;
+  }
+}
+
 const revokedTokens = new Set<string>();
 
 function getAppsScriptWebhookUrl(): string {
@@ -1248,7 +1293,7 @@ function verifyOwnerCredentials(email: string, password: string): boolean {
   if (email.trim().toLowerCase() !== OWNER_EMAIL) {
     return false;
   }
-  const envPasscode = process.env.OWNER_PASSCODE?.trim();
+  const envPasscode = process.env.OWNER_PASSCODE?.trim().replace(/^["']|["']$/g, '');
   if (envPasscode) {
     const a = Buffer.from(password, 'utf8');
     const b = Buffer.from(envPasscode, 'utf8');
@@ -1260,15 +1305,16 @@ function verifyOwnerCredentials(email: string, password: string): boolean {
 }
 
 function createOwnerToken(): string {
+  const secret = getSessionSecret();
   const payload = Buffer.from(
     JSON.stringify({
       email: OWNER_EMAIL,
       role: 'owner',
-      exp: Date.now() + 1000 * 60 * 60 * 12,
+      exp: Date.now() + 1000 * 60 * 60 * 24 * 7,
       nonce: crypto.randomBytes(8).toString('hex'),
     })
   ).toString('base64url');
-  const sig = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
+  const sig = crypto.createHmac('sha256', secret).update(payload).digest('base64url');
   return `${payload}.${sig}`;
 }
 
@@ -1281,7 +1327,8 @@ function verifyOwnerToken(token: string): boolean {
     return false;
   }
   const [payload, sig] = parts;
-  const expectedSig = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
+  const secret = getSessionSecret();
+  const expectedSig = crypto.createHmac('sha256', secret).update(payload).digest('base64url');
   const sigBuf = Buffer.from(sig, 'utf8');
   const expBuf = Buffer.from(expectedSig, 'utf8');
   if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
@@ -1304,14 +1351,65 @@ function verifyOwnerToken(token: string): boolean {
   }
 }
 
-function requireOwner(req: Request, res: Response, next: NextFunction): void {
-  const auth = req.headers.authorization || '';
-  const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
-  if (!verifyOwnerToken(token)) {
-    res.status(401).json({ error: 'Phiên đăng nhập Chính chủ không hợp lệ hoặc đã hết hạn.' });
+async function verifyFirebaseOwnerIdToken(
+  idToken: string
+): Promise<{ ok: true } | { ok: false; status: number; error: string }> {
+  const apiKey = getFirebaseApiKey();
+  if (!idToken || typeof idToken !== 'string' || !apiKey) {
+    return { ok: false, status: 400, error: 'Thiếu mã xác thực Google Chính chủ.' };
+  }
+  try {
+    const verifyRes = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken }),
+      }
+    );
+    if (!verifyRes.ok) {
+      return { ok: false, status: 401, error: 'Phiên đăng nhập Google Chính chủ không hợp lệ.' };
+    }
+    const data = (await verifyRes.json()) as {
+      users?: Array<{ email?: string; emailVerified?: boolean }>;
+    };
+    const user = data.users?.[0];
+    const verifiedEmail = (user?.email || '').trim().toLowerCase();
+    if (!user?.emailVerified || verifiedEmail !== OWNER_EMAIL) {
+      return { ok: false, status: 403, error: 'Tài khoản Google này không phải email Chính chủ.' };
+    }
+    return { ok: true };
+  } catch {
+    return { ok: false, status: 502, error: 'Không thể xác minh tài khoản Google Chính chủ lúc này.' };
+  }
+}
+
+async function requireOwner(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const authHeader = req.headers.authorization || '';
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  if (verifyOwnerToken(token)) {
+    next();
     return;
   }
-  next();
+
+  const fbHeader = req.headers['x-firebase-id-token'];
+  const firebaseIdToken =
+    typeof fbHeader === 'string' && fbHeader.trim()
+      ? fbHeader.trim()
+      : token.split('.').length === 3
+        ? token
+        : '';
+
+  if (firebaseIdToken) {
+    const fbCheck = await verifyFirebaseOwnerIdToken(firebaseIdToken);
+    if (fbCheck.ok) {
+      res.setHeader('X-Refreshed-Owner-Token', createOwnerToken());
+      next();
+      return;
+    }
+  }
+
+  res.status(401).json({ error: 'Phiên đăng nhập Chính chủ không hợp lệ hoặc đã hết hạn.' });
 }
 
 function getGeminiClient(): GoogleGenAI {
@@ -2123,45 +2221,20 @@ function createApp(): express.Express {
   // Owner authentication via verified Firebase Google ID token
   app.post('/api/admin/firebase-login', async (req, res) => {
     const { idToken } = req.body as { idToken?: string };
-    const apiKey = getFirebaseApiKey();
-    if (!idToken || typeof idToken !== 'string' || !apiKey) {
-      res.status(400).json({ error: 'Thiếu mã xác thực Google Chính chủ.' });
+    const result = await verifyFirebaseOwnerIdToken(typeof idToken === 'string' ? idToken : '');
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
       return;
     }
-    try {
-      const verifyRes = await fetch(
-        `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(apiKey)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ idToken }),
-        }
-      );
-      if (!verifyRes.ok) {
-        res.status(401).json({ error: 'Phiên đăng nhập Google Chính chủ không hợp lệ.' });
-        return;
-      }
-      const data = (await verifyRes.json()) as {
-        users?: Array<{ email?: string; emailVerified?: boolean }>;
-      };
-      const user = data.users?.[0];
-      const verifiedEmail = (user?.email || '').trim().toLowerCase();
-      if (!user?.emailVerified || verifiedEmail !== OWNER_EMAIL) {
-        res.status(403).json({ error: 'Tài khoản Google này không phải email Chính chủ.' });
-        return;
-      }
-      const token = createOwnerToken();
-      res.json({
-        token,
-        owner: {
-          fullName: OWNER_NAME,
-          email: 'Thompsonleee2@gmail.com',
-          role: 'owner',
-        },
-      });
-    } catch {
-      res.status(502).json({ error: 'Không thể xác minh tài khoản Google Chính chủ lúc này.' });
-    }
+    const token = createOwnerToken();
+    res.json({
+      token,
+      owner: {
+        fullName: OWNER_NAME,
+        email: 'Thompsonleee2@gmail.com',
+        role: 'owner',
+      },
+    });
   });
 
   app.post('/api/admin/logout', (req, res) => {
@@ -2304,12 +2377,12 @@ function createApp(): express.Express {
           l.email.toLowerCase() === learnerSnapshot.email.trim().toLowerCase())
     );
 
-    if (!learner && learnerSnapshot?.email) {
+    if (!learner && (learnerSnapshot?.email || learnerSnapshot?.fullName)) {
       const firstTopic = BUILTIN_TOPICS[0];
       learner = {
         id,
-        fullName: learnerSnapshot.fullName || learnerSnapshot.email,
-        email: learnerSnapshot.email.trim().toLowerCase(),
+        fullName: learnerSnapshot.fullName || learnerSnapshot.email || 'Học viên',
+        email: (learnerSnapshot.email || '').trim().toLowerCase(),
         dob: learnerSnapshot.dob || '',
         currentBand: Number(learnerSnapshot.currentBand) || 5.5,
         targetBand: Number(learnerSnapshot.targetBand) || 6.5,

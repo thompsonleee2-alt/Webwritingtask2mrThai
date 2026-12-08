@@ -4901,6 +4901,41 @@
           "evaluationHistory": []
         }
       }
+    },
+    {
+      "id": "learner-404b71f2",
+      "fullName": "Dương Nhật Quỳnh",
+      "email": "nhatqinhh3110@gmail.com",
+      "dob": "2008-10-31",
+      "currentBand": 5,
+      "targetBand": 6,
+      "isDemo": false,
+      "accessStatus": "active",
+      "expiresAt": "2027-05-07T02:25:06.551Z",
+      "grantedMonths": 5,
+      "createdAt": "2026-12-07T02:18:43.356Z",
+      "lastActiveAt": "2026-12-07T02:18:43.356Z",
+      "activeTopicId": "t2-pos-neg",
+      "topicProgress": {
+        "t2-pos-neg": {
+          "topicId": "t2-pos-neg",
+          "selectedApproachId": "",
+          "stage00ACompleted": false,
+          "stage00B": {
+            "copiedToNotebook": false,
+            "flashcardStatus": {},
+            "flashcardsCompleted": false,
+            "quizPassed100": false,
+            "unmasteredIds": [],
+            "quizAttempts": 0
+          },
+          "unlockedStage": "00A",
+          "drafts": {},
+          "evaluations": {},
+          "evaluationHistory": []
+        }
+      },
+      "accessUpdatedAt": "2026-12-07T02:25:06.551Z"
     }
   ],
   "deletedLearners": [],

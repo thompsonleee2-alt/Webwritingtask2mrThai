@@ -102,6 +102,7 @@ export default function App() {
   const [ownerToken, setOwnerToken] = useState<string | null>(null);
   const [ownerInfo, setOwnerInfo] = useState<OwnerSessionInfo | null>(null);
   const [ownerModalOpen, setOwnerModalOpen] = useState(false);
+  const [ownerReauthNotice, setOwnerReauthNotice] = useState('');
   const [showOwnerPortal, setShowOwnerPortal] = useState(false);
   const [firebaseUser, setFirebaseUser] = useState<User | null>(auth.currentUser);
 
@@ -579,6 +580,7 @@ export default function App() {
   const handleOwnerLoginSuccess = (token: string, owner: OwnerSessionInfo) => {
     setOwnerToken(token);
     setOwnerInfo(owner);
+    setOwnerReauthNotice('');
     setOwnerModalOpen(false);
     setShowOwnerPortal(true);
   };
@@ -596,6 +598,7 @@ export default function App() {
     }
     setOwnerToken(null);
     setOwnerInfo(null);
+    setOwnerReauthNotice('');
     setShowOwnerPortal(false);
   };
 
@@ -773,6 +776,15 @@ export default function App() {
             firebaseUser={firebaseUser}
             topics={allTopics}
             onConnectOwnerGoogle={handleConnectOwnerGoogle}
+            onRefreshOwnerSession={(token, nextOwner) => {
+              setOwnerToken(token);
+              setOwnerInfo(nextOwner);
+              setOwnerReauthNotice('');
+            }}
+            onRequireOwnerReauth={(message) => {
+              setOwnerReauthNotice((prev) => prev || message);
+              setOwnerModalOpen(true);
+            }}
             onLogoutOwner={handleLogoutOwner}
             onTopicAdded={(t) => setCustomTopics((prev) => [...prev, t])}
             onBackToStudio={() => setShowOwnerPortal(false)}
@@ -982,7 +994,12 @@ export default function App() {
 
       <OwnerPortalModal
         open={ownerModalOpen}
-        onClose={() => setOwnerModalOpen(false)}
+        defaultEmail={showOwnerPortal ? 'Thompsonleee2@gmail.com' : undefined}
+        noticeMessage={ownerReauthNotice}
+        onClose={() => {
+          setOwnerReauthNotice('');
+          setOwnerModalOpen(false);
+        }}
         onSuccess={handleOwnerLoginSuccess}
       />
     </div>
