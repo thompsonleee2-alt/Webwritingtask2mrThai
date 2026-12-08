@@ -1,5 +1,6 @@
 import { BUILTIN_TOPICS } from '../data/topics';
 import type {
+  AdminAccessAction,
   BandLevelRecord,
   IELTSTopic,
   LearnerAccessStatus,
@@ -11,7 +12,12 @@ import type {
   TopicProgress,
   WritingStageId,
 } from '../types';
-import { addMonthsToAccessExpiry, computeEffectiveAccessStatus } from './accessControl';
+import {
+  addMonthsToAccessExpiry,
+  applyAdminAccessAction,
+  computeEffectiveAccessStatus,
+  type AdminAccessMutationOptions,
+} from './accessControl';
 import { deriveScryptHex } from './scryptBrowser';
 import {
   evaluateAllTopicsBandMastery,
@@ -707,8 +713,8 @@ export function localUpsertLearnerSnapshot(learner: LearnerProfile): void {
 
 export function localUpdateLearnerAccess(
   id: string,
-  action: 'grant_months' | 'approve' | 'lock' | 'unlock',
-  months?: number,
+  action: AdminAccessAction,
+  monthsOrOptions?: number | AdminAccessMutationOptions,
   fallbackLearner?: LearnerProfile
 ): LearnerProfile | null {
   const learners = loadLocalLearners();
@@ -719,37 +725,16 @@ export function localUpdateLearnerAccess(
   }
   if (idx < 0) return null;
   const target = learners[idx];
-  const nowIso = new Date().toISOString();
-
-  let nextStatus: LearnerAccessStatus = 'active';
-  let nextExpiresAt = target.expiresAt || '';
-  let nextGrantedMonths = target.grantedMonths || 0;
-
-  if (action === 'lock') {
-    nextStatus = 'locked';
-  } else if (action === 'unlock') {
-    const expMs = nextExpiresAt ? new Date(nextExpiresAt).getTime() : NaN;
-    nextStatus = !Number.isNaN(expMs) && expMs <= Date.now() ? 'expired' : 'active';
-  } else if (action === 'approve') {
-    nextStatus = 'active';
-    const currentExpMs = nextExpiresAt ? new Date(nextExpiresAt).getTime() : NaN;
-    if (Number.isNaN(currentExpMs) || currentExpMs <= Date.now()) {
-      nextExpiresAt = addMonthsToAccessExpiry(undefined, 1);
-      nextGrantedMonths += 1;
-    }
-  } else if (action === 'grant_months') {
-    const addM = Math.max(1, Math.min(12, Math.floor(Number(months) || 1)));
-    nextStatus = 'active';
-    nextExpiresAt = addMonthsToAccessExpiry(nextExpiresAt, addM);
-    nextGrantedMonths += addM;
-  }
+  const options: AdminAccessMutationOptions =
+    typeof monthsOrOptions === 'number' ? { months: monthsOrOptions } : monthsOrOptions || {};
+  const mutatedAccess = applyAdminAccessAction(target, action, options);
 
   const updated: LearnerProfile = {
     ...target,
-    accessStatus: nextStatus,
-    expiresAt: nextExpiresAt,
-    grantedMonths: nextGrantedMonths,
-    accessUpdatedAt: nowIso,
+    accessStatus: mutatedAccess.accessStatus,
+    expiresAt: mutatedAccess.expiresAt,
+    grantedMonths: mutatedAccess.grantedMonths,
+    accessUpdatedAt: mutatedAccess.accessUpdatedAt,
   };
   learners[idx] = updated;
   saveLocalLearners(learners);

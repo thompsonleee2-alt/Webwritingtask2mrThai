@@ -206,6 +206,14 @@ export interface BandLevelRecord {
 
 export type LearnerAccessStatus = 'active' | 'pending' | 'expired' | 'locked';
 
+export type AdminAccessAction =
+  | 'grant_months'
+  | 'reduce_months'
+  | 'set_expiry'
+  | 'approve'
+  | 'lock'
+  | 'unlock';
+
 export interface LearnerProfile {
   id: string;
   ownerUid?: string;

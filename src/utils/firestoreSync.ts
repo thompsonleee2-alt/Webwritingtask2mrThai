@@ -15,13 +15,17 @@ import {
 import { BUILTIN_TOPICS } from '../data/topics';
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import type {
+  AdminAccessAction,
   BandLevelRecord,
   LearnerAccessStatus,
   LearnerProfile,
   StageId,
   TopicProgress,
 } from '../types';
-import { addMonthsToAccessExpiry } from './accessControl';
+import {
+  applyAdminAccessAction,
+  type AdminAccessMutationOptions,
+} from './accessControl';
 import {
   evaluateAllTopicsBandMastery,
   getBandTierProfile,
@@ -583,35 +587,20 @@ export function subscribeFirestoreLearner(
 
 export async function updateFirestoreLearnerAccess(
   learner: LearnerProfile,
-  action: 'grant_months' | 'approve' | 'lock' | 'unlock',
-  months?: number
+  action: AdminAccessAction,
+  monthsOrOptions?: number | AdminAccessMutationOptions
 ): Promise<LearnerProfile> {
   const uid = learner.id;
   const docPath = `${LEARNERS_COLLECTION}/${uid}`;
-  const nowIso = new Date().toISOString();
+  const options: AdminAccessMutationOptions =
+    typeof monthsOrOptions === 'number' ? { months: monthsOrOptions } : monthsOrOptions || {};
 
-  let nextStatus: LearnerAccessStatus = 'active';
-  let nextExpiresAt = learner.expiresAt || '';
-  let nextGrantedMonths = learner.grantedMonths || 0;
-
-  if (action === 'lock') {
-    nextStatus = 'locked';
-  } else if (action === 'unlock') {
-    const expMs = nextExpiresAt ? new Date(nextExpiresAt).getTime() : NaN;
-    nextStatus = !Number.isNaN(expMs) && expMs <= Date.now() ? 'expired' : 'active';
-  } else if (action === 'approve') {
-    nextStatus = 'active';
-    const currentExpMs = nextExpiresAt ? new Date(nextExpiresAt).getTime() : NaN;
-    if (Number.isNaN(currentExpMs) || currentExpMs <= Date.now()) {
-      nextExpiresAt = addMonthsToAccessExpiry(undefined, 1);
-      nextGrantedMonths += 1;
-    }
-  } else if (action === 'grant_months') {
-    const addM = Math.max(1, Math.min(12, Math.floor(Number(months) || 1)));
-    nextStatus = 'active';
-    nextExpiresAt = addMonthsToAccessExpiry(nextExpiresAt, addM);
-    nextGrantedMonths += addM;
-  }
+  const {
+    accessStatus: nextStatus,
+    expiresAt: nextExpiresAt,
+    grantedMonths: nextGrantedMonths,
+    accessUpdatedAt: nowIso,
+  } = applyAdminAccessAction(learner, action, options);
 
   try {
     await updateDoc(

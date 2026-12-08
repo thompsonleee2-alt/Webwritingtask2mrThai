@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { auth, OWNER_FIREBASE_EMAIL } from '../firebase';
 import type {
+  AdminAccessAction,
   IELTSTopic,
   LearnerAccessStatus,
   LearnerProfile,
@@ -29,7 +30,13 @@ import type {
   TopicProgress,
   WritingStageId,
 } from '../types';
-import { computeEffectiveAccessStatus, formatAccessDateDDMMYYYY } from '../utils/accessControl';
+import {
+  applyAdminAccessAction,
+  computeEffectiveAccessStatus,
+  formatAccessDateDDMMYYYY,
+  toLocalDateInputValue,
+  type AdminAccessMutationOptions,
+} from '../utils/accessControl';
 import {
   deleteFirestoreLearner,
   resetFirestoreLearnerStage,
@@ -318,7 +325,7 @@ function doGet(e) {
   const action = params.action ? String(params.action) : '';
   const ss = SpreadsheetApp.getActiveSpreadsheet();
 
-  if (action === 'grant_months' || action === 'approve' || action === 'lock' || action === 'unlock' || action === 'delete' || action === 'delete_learner') {
+  if (action === 'grant_months' || action === 'reduce_months' || action === 'set_expiry' || action === 'approve' || action === 'lock' || action === 'unlock' || action === 'delete' || action === 'delete_learner') {
     const email = String(params.email || '').trim().toLowerCase();
     const learnerId = String(params.learnerId || '').trim();
     const sheet = getOrInitSheet(ss);
@@ -359,20 +366,27 @@ function doGet(e) {
       const curMs = curExp ? new Date(curExp).getTime() : NaN;
       if (params.expiresAt) {
         nextExp = String(params.expiresAt);
-        if (params.grantedMonths !== undefined) nextMonths = Number(params.grantedMonths) || curMonths;
+        if (params.grantedMonths !== undefined && params.grantedMonths !== '') nextMonths = Number(params.grantedMonths) || 0;
       } else if (isNaN(curMs) || curMs <= Date.now()) {
         nextExp = addMonthsIso('', 1);
         nextMonths = curMonths + 1;
       }
     } else if (action === 'grant_months') {
-      const addM = Math.max(1, Math.min(12, Math.floor(Number(params.months) || 1)));
+      const addM = Math.max(1, Math.min(24, Math.floor(Number(params.months) || 1)));
       nextStatus = 'active';
       if (params.expiresAt) {
         nextExp = String(params.expiresAt);
-        nextMonths = params.grantedMonths !== undefined ? (Number(params.grantedMonths) || (curMonths + addM)) : (curMonths + addM);
+        nextMonths = (params.grantedMonths !== undefined && params.grantedMonths !== '') ? Number(params.grantedMonths) : (curMonths + addM);
       } else {
         nextExp = addMonthsIso(curExp, addM);
         nextMonths = curMonths + addM;
+      }
+    } else if (action === 'reduce_months' || action === 'set_expiry') {
+      nextExp = params.expiresAt ? String(params.expiresAt) : new Date().toISOString();
+      const expMs = new Date(nextExp).getTime();
+      nextStatus = (!isNaN(expMs) && expMs <= Date.now()) ? 'expired' : 'active';
+      if (params.grantedMonths !== undefined && params.grantedMonths !== '') {
+        nextMonths = Math.max(0, Number(params.grantedMonths) || 0);
       }
     }
 
@@ -703,7 +717,9 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | LearnerAccessStatus>('all');
   const [selectedLearnerId, setSelectedLearnerId] = useState<string | null>(null);
+  const [adjustMode, setAdjustMode] = useState<'add' | 'reduce' | 'set'>('add');
   const [grantMonths, setGrantMonths] = useState<number>(3);
+  const [customExpiryDate, setCustomExpiryDate] = useState<string>('');
   const [accessBusy, setAccessBusy] = useState(false);
   const [accessFeedback, setAccessFeedback] = useState('');
   const [pendingDeleteLearner, setPendingDeleteLearner] = useState<LearnerProfile | null>(null);
@@ -1053,32 +1069,50 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
     );
   };
 
+  useEffect(() => {
+    if (!selectedLearner) {
+      setCustomExpiryDate('');
+      return;
+    }
+    const existingDate = toLocalDateInputValue(selectedLearner.expiresAt);
+    if (existingDate) {
+      setCustomExpiryDate(existingDate);
+    } else {
+      const fallbackNext = new Date();
+      fallbackNext.setMonth(fallbackNext.getMonth() + 1);
+      setCustomExpiryDate(toLocalDateInputValue(fallbackNext.toISOString()));
+    }
+  }, [selectedLearner?.id, selectedLearner?.expiresAt]);
+
   const handleAccessControl = async (
     target: LearnerProfile,
-    action: 'grant_months' | 'approve' | 'lock' | 'unlock',
-    months?: number
+    action: AdminAccessAction,
+    monthsOrOptions?: number | AdminAccessMutationOptions
   ) => {
     if (target.isDemo) return;
     setError('');
     setAccessFeedback('');
     setAccessBusy(true);
 
+    const options: AdminAccessMutationOptions =
+      typeof monthsOrOptions === 'number' ? { months: monthsOrOptions } : monthsOrOptions || {};
+
     try {
       let updatedProfile: LearnerProfile | null = null;
 
       if (isOwnerGoogleConnected && target.ownerUid) {
         try {
-          updatedProfile = await updateFirestoreLearnerAccess(target, action, months);
+          updatedProfile = await updateFirestoreLearnerAccess(target, action, options);
         } catch (fbErr) {
           console.warn('[Firestore Admin Access]', fbErr);
         }
       }
 
       if (isFirebaseSessionToken && !isOwnerGoogleConnected) {
-        const localUpdated = localUpdateLearnerAccess(target.id, action, months, target);
+        const localUpdated = localUpdateLearnerAccess(target.id, action, options, target);
         updatedProfile = updatedProfile || localUpdated;
         if (updatedProfile) {
-          await pushAdminAccessUpdateToSheet(updatedProfile, topics, action, months);
+          await pushAdminAccessUpdateToSheet(updatedProfile, topics, action, options.months);
         }
       } else {
         try {
@@ -1089,8 +1123,10 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
             },
             body: JSON.stringify({
               action,
-              months,
-              learnerSnapshot: updatedProfile || target,
+              months: options.months,
+              expiresAt: options.expiresAt,
+              grantedMonths: options.grantedMonths,
+              learnerSnapshot: target,
             }),
           });
           const data = await parseJsonResponse<{
@@ -1103,14 +1139,14 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
           }
           updatedProfile = data.learner;
           if (!data.sheetSynced) {
-            await pushAdminAccessUpdateToSheet(updatedProfile, topics, action, months);
+            await pushAdminAccessUpdateToSheet(updatedProfile, topics, action, options.months);
           }
         } catch (err) {
           if (isApiUnavailableError(err)) {
-            const localUpdated = localUpdateLearnerAccess(target.id, action, months, target);
+            const localUpdated = localUpdateLearnerAccess(target.id, action, options, target);
             updatedProfile = updatedProfile || localUpdated;
             if (updatedProfile) {
-              await pushAdminAccessUpdateToSheet(updatedProfile, topics, action, months);
+              await pushAdminAccessUpdateToSheet(updatedProfile, topics, action, options.months);
             }
           } else {
             throw err;
@@ -1133,9 +1169,21 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
           setAccessFeedback(
             `Đã xác nhận duyệt học cho ${updatedProfile.fullName} (Hạn ${expText}).`
           );
+        } else if (action === 'reduce_months') {
+          setAccessFeedback(
+            updatedProfile.accessStatus === 'expired'
+              ? `Đã giảm ${options.months || 1} tháng của ${updatedProfile.fullName} • Tài khoản chuyển sang Hết hạn (Còn ${updatedProfile.grantedMonths || 0} tháng).`
+              : `Đã giảm ${options.months || 1} tháng của ${updatedProfile.fullName} • Hạn mới ${expText} (Còn ${updatedProfile.grantedMonths || 0} tháng).`
+          );
+        } else if (action === 'set_expiry') {
+          setAccessFeedback(
+            updatedProfile.accessStatus === 'expired'
+              ? `Đã cập nhật hạn ${expText || 'hôm nay'} cho ${updatedProfile.fullName} • Trạng thái: Hết hạn.`
+              : `Đã cập nhật hạn mới (${expText}) cho ${updatedProfile.fullName}.`
+          );
         } else {
           setAccessFeedback(
-            `Đã cấp thêm ${months || 1} tháng cho ${updatedProfile.fullName} • Hạn mới ${expText} (Tổng đã cấp: ${updatedProfile.grantedMonths || 0} tháng).`
+            `Đã cấp thêm ${options.months || 1} tháng cho ${updatedProfile.fullName} • Hạn mới ${expText} (Tổng đã cấp: ${updatedProfile.grantedMonths || 0} tháng).`
           );
         }
       }
@@ -1680,41 +1728,220 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
                       </div>
                     </div>
 
-                    {/* Hàng 1: Cấp thời hạn 1–12 tháng & Gia hạn */}
-                    <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-teal-200 bg-white p-2.5">
-                      <div className="flex items-center gap-2">
-                        <label
-                          htmlFor="grant-months-select"
-                          className="text-xs font-extrabold text-slate-800 whitespace-nowrap"
-                        >
-                          Chọn thời hạn:
-                        </label>
-                        <select
-                          id="grant-months-select"
-                          disabled={isDemoAccount || accessBusy}
-                          value={grantMonths}
-                          onChange={(e) => setGrantMonths(Number(e.target.value))}
-                          className="rounded-lg border border-teal-200 bg-[#FFFDF9] px-2.5 py-1.5 text-xs font-extrabold text-teal-900 outline-none focus:border-teal-600 disabled:opacity-50 cursor-pointer"
-                        >
-                          {Array.from({ length: 12 }, (_, idx) => idx + 1).map((m) => (
-                            <option key={m} value={m}>
-                              + {m} tháng
-                            </option>
-                          ))}
-                        </select>
-                      </div>
+                    {/* Hàng 1: Điều chỉnh thời hạn (Tăng / Giảm / Đặt hạn tùy chỉnh) */}
+                    {(() => {
+                      const futureExpMs = selectedLearner.expiresAt
+                        ? new Date(selectedLearner.expiresAt).getTime()
+                        : NaN;
+                      const hasFutureExpiry = !Number.isNaN(futureExpMs) && futureExpMs > Date.now();
+                      const canReduceDuration = Boolean(
+                        hasFutureExpiry || (selectedLearner.grantedMonths || 0) > 0
+                      );
 
-                      <button
-                        type="button"
-                        disabled={isDemoAccount || accessBusy}
-                        onClick={() =>
-                          void handleAccessControl(selectedLearner, 'grant_months', grantMonths)
+                      const parsedCustomIso = (() => {
+                        if (!customExpiryDate || !/^\d{4}-\d{2}-\d{2}$/.test(customExpiryDate)) {
+                          return '';
                         }
-                        className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-2 text-xs font-extrabold text-white shadow-xs transition hover:from-emerald-700 hover:to-teal-700 disabled:opacity-50 cursor-pointer"
-                      >
-                        <span>{isExpired ? '↻ Gia hạn thêm tháng' : '✦ Cấp quyền / Gia hạn'}</span>
-                      </button>
-                    </div>
+                        const [yy, mm, dd] = customExpiryDate.split('-').map(Number);
+                        return new Date(yy, mm - 1, dd, 23, 59, 59, 999).toISOString();
+                      })();
+
+                      const previewResult =
+                        adjustMode === 'add'
+                          ? applyAdminAccessAction(selectedLearner, 'grant_months', {
+                              months: grantMonths,
+                            })
+                          : adjustMode === 'reduce'
+                            ? applyAdminAccessAction(selectedLearner, 'reduce_months', {
+                                months: grantMonths,
+                              })
+                            : parsedCustomIso
+                              ? applyAdminAccessAction(selectedLearner, 'set_expiry', {
+                                  expiresAt: parsedCustomIso,
+                                })
+                              : null;
+
+                      const previewDateText = previewResult
+                        ? formatAccessDateDDMMYYYY(previewResult.expiresAt)
+                        : '';
+
+                      return (
+                        <div className="space-y-2.5 rounded-xl border border-teal-200 bg-white p-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-xs font-extrabold text-slate-800">
+                              Điều chỉnh thời hạn học:
+                            </span>
+                            <div
+                              role="group"
+                              aria-label="Chế độ điều chỉnh thời hạn"
+                              className="inline-flex rounded-xl border border-slate-200 bg-slate-100/80 p-0.5 text-[11px] font-extrabold"
+                            >
+                              <button
+                                type="button"
+                                disabled={isDemoAccount || accessBusy}
+                                onClick={() => setAdjustMode('add')}
+                                className={`rounded-lg px-2.5 py-1 transition cursor-pointer ${
+                                  adjustMode === 'add'
+                                    ? 'bg-emerald-600 text-white shadow-xs'
+                                    : 'text-slate-600 hover:text-slate-900'
+                                }`}
+                              >
+                                + Tăng hạn
+                              </button>
+                              <button
+                                type="button"
+                                disabled={isDemoAccount || accessBusy}
+                                onClick={() => setAdjustMode('reduce')}
+                                className={`rounded-lg px-2.5 py-1 transition cursor-pointer ${
+                                  adjustMode === 'reduce'
+                                    ? 'bg-amber-600 text-white shadow-xs'
+                                    : 'text-slate-600 hover:text-slate-900'
+                                }`}
+                              >
+                                − Giảm hạn
+                              </button>
+                              <button
+                                type="button"
+                                disabled={isDemoAccount || accessBusy}
+                                onClick={() => setAdjustMode('set')}
+                                className={`rounded-lg px-2.5 py-1 transition cursor-pointer ${
+                                  adjustMode === 'set'
+                                    ? 'bg-violet-600 text-white shadow-xs'
+                                    : 'text-slate-600 hover:text-slate-900'
+                                }`}
+                              >
+                                Đặt ngày
+                              </button>
+                            </div>
+                          </div>
+
+                          {adjustMode === 'set' ? (
+                            <div className="flex flex-wrap items-center justify-between gap-2.5">
+                              <div className="flex items-center gap-2">
+                                <label
+                                  htmlFor="custom-expiry-date"
+                                  className="text-xs font-bold text-slate-700 whitespace-nowrap"
+                                >
+                                  Hạn mới:
+                                </label>
+                                <input
+                                  id="custom-expiry-date"
+                                  type="date"
+                                  disabled={isDemoAccount || accessBusy}
+                                  value={customExpiryDate}
+                                  onChange={(e) => setCustomExpiryDate(e.target.value)}
+                                  className="rounded-lg border border-violet-200 bg-[#FFFDF9] px-2.5 py-1.5 text-xs font-extrabold text-violet-950 outline-none focus:border-violet-600 disabled:opacity-50 cursor-pointer"
+                                />
+                              </div>
+
+                              <button
+                                type="button"
+                                disabled={isDemoAccount || accessBusy || !parsedCustomIso}
+                                onClick={() =>
+                                  void handleAccessControl(selectedLearner, 'set_expiry', {
+                                    expiresAt: parsedCustomIso,
+                                  })
+                                }
+                                className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-2 text-xs font-extrabold text-white shadow-xs transition hover:from-violet-700 hover:to-indigo-700 disabled:opacity-50 cursor-pointer"
+                              >
+                                <span>✓ Lưu ngày hết hạn</span>
+                              </button>
+                            </div>
+                          ) : (
+                            <div className="flex flex-wrap items-center justify-between gap-2.5">
+                              <div className="flex items-center gap-2">
+                                <label
+                                  htmlFor="grant-months-select"
+                                  className="text-xs font-bold text-slate-700 whitespace-nowrap"
+                                >
+                                  {adjustMode === 'add' ? 'Cộng thêm:' : 'Giảm bớt:'}
+                                </label>
+                                <select
+                                  id="grant-months-select"
+                                  disabled={isDemoAccount || accessBusy}
+                                  value={grantMonths}
+                                  onChange={(e) => setGrantMonths(Number(e.target.value))}
+                                  className={`rounded-lg border bg-[#FFFDF9] px-2.5 py-1.5 text-xs font-extrabold outline-none disabled:opacity-50 cursor-pointer ${
+                                    adjustMode === 'reduce'
+                                      ? 'border-amber-300 text-amber-950 focus:border-amber-600'
+                                      : 'border-teal-200 text-teal-900 focus:border-teal-600'
+                                  }`}
+                                >
+                                  {Array.from({ length: 12 }, (_, idx) => idx + 1).map((m) => (
+                                    <option key={m} value={m}>
+                                      {adjustMode === 'add' ? `+ ${m} tháng` : `− ${m} tháng`}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+
+                              {adjustMode === 'add' ? (
+                                <button
+                                  type="button"
+                                  disabled={isDemoAccount || accessBusy}
+                                  onClick={() =>
+                                    void handleAccessControl(
+                                      selectedLearner,
+                                      'grant_months',
+                                      grantMonths
+                                    )
+                                  }
+                                  className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-2 text-xs font-extrabold text-white shadow-xs transition hover:from-emerald-700 hover:to-teal-700 disabled:opacity-50 cursor-pointer"
+                                >
+                                  <span>
+                                    {isExpired
+                                      ? `↻ Gia hạn +${grantMonths} tháng`
+                                      : `✦ Cộng thêm ${grantMonths} tháng`}
+                                  </span>
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  disabled={
+                                    isDemoAccount || accessBusy || !canReduceDuration
+                                  }
+                                  onClick={() =>
+                                    void handleAccessControl(
+                                      selectedLearner,
+                                      'reduce_months',
+                                      grantMonths
+                                    )
+                                  }
+                                  className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 px-4 py-2 text-xs font-extrabold text-white shadow-xs transition hover:from-amber-700 hover:to-orange-700 disabled:opacity-50 cursor-pointer"
+                                >
+                                  <span>− Giảm {grantMonths} tháng</span>
+                                </button>
+                              )}
+                            </div>
+                          )}
+
+                          {!isDemoAccount && previewResult && (
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2 text-[11px] font-semibold">
+                              {adjustMode === 'reduce' && !canReduceDuration ? (
+                                <span className="text-amber-800">
+                                  Học viên hiện chưa có thời hạn nào để giảm. Hãy chọn «+ Tăng hạn» hoặc «Đặt ngày».
+                                </span>
+                              ) : (
+                                <span
+                                  className={
+                                    previewResult.accessStatus === 'expired'
+                                      ? 'text-rose-800'
+                                      : 'text-teal-900'
+                                  }
+                                >
+                                  Dự kiến sau lưu: Hạn <strong>{previewDateText || '—'}</strong> ·{' '}
+                                  {previewResult.accessStatus === 'expired'
+                                    ? 'Chuyển sang Hết hạn'
+                                    : previewResult.accessStatus === 'locked'
+                                      ? `Giữ trạng thái Khóa (${previewResult.grantedMonths} tháng)`
+                                      : `Đang hoạt động (${previewResult.grantedMonths} tháng)`}
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
 
                     {/* Hàng 2: 3 nút hành động nhanh */}
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">

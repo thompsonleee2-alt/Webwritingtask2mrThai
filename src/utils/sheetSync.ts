@@ -1,4 +1,5 @@
 import type {
+  AdminAccessAction,
   IELTSTopic,
   LearnerAccessStatus,
   LearnerProfile,
@@ -272,6 +273,16 @@ function sheetRowToLearnerProfile(row: Record<string, unknown>): LearnerProfile 
         : 'active';
   const expiresAt = String(row.expiresAt || '').trim();
   const grantedMonths = Math.max(0, Number(row.grantedMonths) || 0);
+  const rowAction = String(row.action || '').trim().toLowerCase();
+  const isAdminActionRow = [
+    'admin_access',
+    'grant_months',
+    'reduce_months',
+    'set_expiry',
+    'approve',
+    'lock',
+    'unlock',
+  ].includes(rowAction);
 
   return {
     id,
@@ -284,6 +295,7 @@ function sheetRowToLearnerProfile(row: Record<string, unknown>): LearnerProfile 
     accessStatus,
     expiresAt,
     grantedMonths,
+    ...(isAdminActionRow ? { accessUpdatedAt: timestamp } : {}),
     createdAt: timestamp,
     lastActiveAt: timestamp,
     activeTopicId,
@@ -334,7 +346,7 @@ export async function pushSheetEventDirectFallback(
 }
 
 export async function callAppsScriptAdminActionDirect(params: {
-  action: 'grant_months' | 'approve' | 'lock' | 'unlock' | 'delete';
+  action: AdminAccessAction | 'delete';
   email: string;
   learnerId: string;
   months?: number;
@@ -345,6 +357,24 @@ export async function callAppsScriptAdminActionDirect(params: {
   if (!clientWebhookUrl) return false;
 
   const cleanEmail = params.email.trim().toLowerCase();
+
+  // For reduce_months / set_expiry, POST admin_access directly so both legacy and updated Apps Script write exact status/expiresAt/grantedMonths (including 0)
+  if (
+    (params.action === 'reduce_months' || params.action === 'set_expiry') &&
+    params.learner
+  ) {
+    const summary = buildSheetSummaryPayload(params.learner, 'progress', params.topics || []);
+    await pushSheetEventDirectFallback({
+      ...summary,
+      action: 'admin_access',
+      timestamp: params.learner.accessUpdatedAt || new Date().toISOString(),
+      accessStatus: params.learner.accessStatus || 'active',
+      expiresAt: params.learner.expiresAt || '',
+      grantedMonths: params.learner.grantedMonths || 0,
+    });
+    return true;
+  }
+
   const sep = clientWebhookUrl.includes('?') ? '&' : '?';
   const qs = new URLSearchParams({
     action: params.action,
@@ -388,7 +418,7 @@ export async function callAppsScriptAdminActionDirect(params: {
     await pushSheetEventDirectFallback({
       ...summary,
       action: 'admin_access',
-      timestamp: new Date().toISOString(),
+      timestamp: params.learner.accessUpdatedAt || new Date().toISOString(),
       accessStatus: params.learner.accessStatus || 'active',
       expiresAt: params.learner.expiresAt || '',
       grantedMonths: params.learner.grantedMonths || 0,
@@ -401,7 +431,7 @@ export async function callAppsScriptAdminActionDirect(params: {
 export async function pushAdminAccessUpdateToSheet(
   learner: LearnerProfile,
   topics: IELTSTopic[],
-  action: 'grant_months' | 'approve' | 'lock' | 'unlock' = 'grant_months',
+  action: AdminAccessAction = 'grant_months',
   months?: number
 ): Promise<void> {
   await callAppsScriptAdminActionDirect({

@@ -6,6 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import type {
+  AdminAccessAction,
   BandLevelRecord,
   IELTSTopic,
   LearnerAccessStatus,
@@ -18,6 +19,7 @@ import type {
 } from './src/types.ts';
 import {
   addMonthsToAccessExpiry,
+  applyAdminAccessAction,
   computeEffectiveAccessStatus,
 } from './src/utils/accessControl.ts';
 import {
@@ -2354,13 +2356,17 @@ function createApp(): express.Express {
 
   app.post('/api/admin/learners/:id/access', requireOwner, async (req, res) => {
     const { id } = req.params;
-    const { action, months, learnerSnapshot } = req.body as {
-      action?: 'grant_months' | 'approve' | 'lock' | 'unlock';
+    const { action, months, expiresAt, grantedMonths, learnerSnapshot } = req.body as {
+      action?: AdminAccessAction;
       months?: number;
+      expiresAt?: string;
+      grantedMonths?: number;
       learnerSnapshot?: Partial<LearnerProfile>;
     };
     if (
       action !== 'grant_months' &&
+      action !== 'reduce_months' &&
+      action !== 'set_expiry' &&
       action !== 'approve' &&
       action !== 'lock' &&
       action !== 'unlock'
@@ -2408,33 +2414,16 @@ function createApp(): express.Express {
       return;
     }
 
-    const nowIso = new Date().toISOString();
-    let nextStatus: LearnerAccessStatus = 'active';
-    let nextExpiresAt = learner.expiresAt || '';
-    let nextGrantedMonths = learner.grantedMonths || 0;
+    const mutatedAccess = applyAdminAccessAction(learner, action, {
+      months,
+      expiresAt,
+      grantedMonths,
+    });
+    const nowIso = mutatedAccess.accessUpdatedAt;
 
-    if (action === 'lock') {
-      nextStatus = 'locked';
-    } else if (action === 'unlock') {
-      const expMs = nextExpiresAt ? new Date(nextExpiresAt).getTime() : NaN;
-      nextStatus = !Number.isNaN(expMs) && expMs <= Date.now() ? 'expired' : 'active';
-    } else if (action === 'approve') {
-      nextStatus = 'active';
-      const currentExpMs = nextExpiresAt ? new Date(nextExpiresAt).getTime() : NaN;
-      if (Number.isNaN(currentExpMs) || currentExpMs <= Date.now()) {
-        nextExpiresAt = addMonthsToAccessExpiry(undefined, 1);
-        nextGrantedMonths += 1;
-      }
-    } else if (action === 'grant_months') {
-      const addM = Math.max(1, Math.min(12, Math.floor(Number(months) || 1)));
-      nextStatus = 'active';
-      nextExpiresAt = addMonthsToAccessExpiry(nextExpiresAt, addM);
-      nextGrantedMonths += addM;
-    }
-
-    learner.accessStatus = nextStatus;
-    learner.expiresAt = nextExpiresAt;
-    learner.grantedMonths = nextGrantedMonths;
+    learner.accessStatus = mutatedAccess.accessStatus;
+    learner.expiresAt = mutatedAccess.expiresAt;
+    learner.grantedMonths = mutatedAccess.grantedMonths;
     learner.accessUpdatedAt = nowIso;
 
     if (Array.isArray(db.deletedLearners)) {
@@ -2445,15 +2434,28 @@ function createApp(): express.Express {
 
     saveDatabase(db);
 
+    const legacyGetAction =
+      action === 'grant_months' ||
+      action === 'approve' ||
+      action === 'lock' ||
+      action === 'unlock'
+        ? action
+        : null;
+
     const [sheetGetOk, sheetPostOk] = await Promise.all([
-      callAppsScriptAdminGet({
-        action,
-        email: learner.email,
-        learnerId: learner.id,
-        months: action === 'grant_months' ? Math.max(1, Math.min(12, Math.floor(Number(months) || 1))) : undefined,
-        expiresAt: learner.expiresAt,
-        grantedMonths: learner.grantedMonths,
-      }),
+      legacyGetAction
+        ? callAppsScriptAdminGet({
+            action: legacyGetAction,
+            email: learner.email,
+            learnerId: learner.id,
+            months:
+              action === 'grant_months'
+                ? Math.max(1, Math.min(24, Math.floor(Number(months) || 1)))
+                : undefined,
+            expiresAt: learner.expiresAt,
+            grantedMonths: learner.grantedMonths,
+          })
+        : Promise.resolve(false),
       forwardLeadToAppsScript({
         action: 'admin_access',
         fullName: learner.fullName,
@@ -2462,7 +2464,7 @@ function createApp(): express.Express {
         currentBand: learner.currentBand,
         targetBand: learner.targetBand,
         learnerId: learner.id,
-        timestamp: learner.lastActiveAt,
+        timestamp: nowIso,
         activeTopicId: learner.activeTopicId,
         unlockedStage: learner.topicProgress[learner.activeTopicId]?.unlockedStage || '00A',
         quizPassed100: Boolean(learner.topicProgress[learner.activeTopicId]?.stage00B?.quizPassed100),
