@@ -6,9 +6,9 @@ import type {
   StageEvaluation,
   StageId,
   WritingStageId,
-} from '../types';
-import { computeEffectiveAccessStatus } from './accessControl';
-import { isApiUnavailableError, parseJsonResponse } from './safeFetch';
+} from '../types.ts';
+import { computeEffectiveAccessStatus } from './accessControl.ts';
+import { isApiUnavailableError, parseJsonResponse } from './safeFetch.ts';
 
 export interface SheetLearnerPayload {
   timestamp: string;
@@ -126,7 +126,7 @@ export async function pushLearnerSummaryToSheet(
   }
 
   // 2. Direct client webhook fallback for static shared preview links
-  const clientWebhookUrl = (import.meta.env.VITE_APPS_SCRIPT_WEBHOOK_URL || '').trim();
+  const clientWebhookUrl = (import.meta?.env?.VITE_APPS_SCRIPT_WEBHOOK_URL || '').trim();
   if (clientWebhookUrl) {
     try {
       await fetch(clientWebhookUrl, {
@@ -324,7 +324,7 @@ export function sheetRowToLearnerProfile(row: Record<string, unknown>): LearnerP
 export async function pushSheetEventDirectFallback(
   payload: Record<string, unknown>
 ): Promise<void> {
-  const clientWebhookUrl = (import.meta.env.VITE_APPS_SCRIPT_WEBHOOK_URL || '').trim();
+  const clientWebhookUrl = (import.meta?.env?.VITE_APPS_SCRIPT_WEBHOOK_URL || '').trim();
   if (!clientWebhookUrl) return;
   try {
     await fetch(clientWebhookUrl, {
@@ -353,7 +353,7 @@ export async function callAppsScriptAdminActionDirect(params: {
   learner?: LearnerProfile;
   topics?: IELTSTopic[];
 }): Promise<boolean> {
-  const clientWebhookUrl = (import.meta.env.VITE_APPS_SCRIPT_WEBHOOK_URL || '').trim();
+  const clientWebhookUrl = (import.meta?.env?.VITE_APPS_SCRIPT_WEBHOOK_URL || '').trim();
   if (!clientWebhookUrl) return false;
 
   const cleanEmail = params.email.trim().toLowerCase();
@@ -496,7 +496,7 @@ export async function checkLearnerAccessRemote(
   }
 
   // 2. Fallback direct Apps Script check_access for static shared preview links
-  const clientWebhookUrl = (import.meta.env.VITE_APPS_SCRIPT_WEBHOOK_URL || '').trim();
+  const clientWebhookUrl = (import.meta?.env?.VITE_APPS_SCRIPT_WEBHOOK_URL || '').trim();
   if (clientWebhookUrl) {
     try {
       const sep = clientWebhookUrl.includes('?') ? '&' : '?';
@@ -545,7 +545,7 @@ export async function fetchLearnersFromSheet(
   ownerToken?: string,
   firebaseIdToken?: string
 ): Promise<SheetFetchResult> {
-  const clientWebhookUrl = (import.meta.env.VITE_APPS_SCRIPT_WEBHOOK_URL || '').trim();
+  const clientWebhookUrl = (import.meta?.env?.VITE_APPS_SCRIPT_WEBHOOK_URL || '').trim();
 
   // 1. Prefer same-origin server proxy first when logged in with a server owner token (bypasses Brave Shields / CORS)
   if (

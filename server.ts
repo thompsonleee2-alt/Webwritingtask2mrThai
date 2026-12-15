@@ -1466,32 +1466,44 @@ async function verifyFirebaseOwnerIdToken(
   }
 }
 
+function asyncHandler(
+  fn: (req: Request, res: Response, next: NextFunction) => Promise<void> | void
+) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    Promise.resolve(fn(req, res, next)).catch(next);
+  };
+}
+
 async function requireOwner(req: Request, res: Response, next: NextFunction): Promise<void> {
-  const authHeader = req.headers.authorization || '';
-  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
-  if (verifyOwnerToken(token)) {
-    next();
-    return;
-  }
-
-  const fbHeader = req.headers['x-firebase-id-token'];
-  const firebaseIdToken =
-    typeof fbHeader === 'string' && fbHeader.trim()
-      ? fbHeader.trim()
-      : token.split('.').length === 3
-        ? token
-        : '';
-
-  if (firebaseIdToken) {
-    const fbCheck = await verifyFirebaseOwnerIdToken(firebaseIdToken);
-    if (fbCheck.ok) {
-      res.setHeader('X-Refreshed-Owner-Token', createOwnerToken());
+  try {
+    const authHeader = req.headers.authorization || '';
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    if (verifyOwnerToken(token)) {
       next();
       return;
     }
-  }
 
-  res.status(401).json({ error: 'Phiên đăng nhập Chính chủ không hợp lệ hoặc đã hết hạn.' });
+    const fbHeader = req.headers['x-firebase-id-token'];
+    const firebaseIdToken =
+      typeof fbHeader === 'string' && fbHeader.trim()
+        ? fbHeader.trim()
+        : token.split('.').length === 3
+          ? token
+          : '';
+
+    if (firebaseIdToken) {
+      const fbCheck = await verifyFirebaseOwnerIdToken(firebaseIdToken);
+      if (fbCheck.ok) {
+        res.setHeader('X-Refreshed-Owner-Token', createOwnerToken());
+        next();
+        return;
+      }
+    }
+
+    res.status(401).json({ error: 'Phiên đăng nhập Chính chủ không hợp lệ hoặc đã hết hạn.' });
+  } catch (err) {
+    next(err);
+  }
 }
 
 function getGeminiClient(): GoogleGenAI {
@@ -1559,12 +1571,12 @@ async function generateContentWithFallback(
 ) {
   const modelsToTry = IS_VERCEL
     ? [
-        { model: 'gemini-3.1-flash-lite', thinkingLevel: ThinkingLevel.LOW, timeoutMs: 28000 },
-        { model: 'gemini-4-hydrogen', thinkingLevel: ThinkingLevel.LOW, timeoutMs: 25000 },
+        { model: 'gemini-4-hydrogen', thinkingLevel: ThinkingLevel.LOW, timeoutMs: 26000 },
+        { model: 'gemini-3.5-flash-lite', thinkingLevel: ThinkingLevel.MINIMAL, timeoutMs: 24000 },
       ]
     : [
         { model: 'gemini-4-hydrogen', thinkingLevel: ThinkingLevel.LOW, timeoutMs: 45000 },
-        { model: 'gemini-3.1-flash-lite', thinkingLevel: ThinkingLevel.LOW, timeoutMs: 35000 },
+        { model: 'gemini-3.5-flash-lite', thinkingLevel: ThinkingLevel.MINIMAL, timeoutMs: 35000 },
       ];
 
   let lastError: unknown;
@@ -1783,7 +1795,15 @@ function createApp(): express.Express {
 
   // Health check
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, system: 'trainers-for-writing-task-02' });
+    const rawKey = (process.env.GEMINI_API_KEY || '').trim().replace(/^["']|["']$/g, '');
+    res.json({
+      ok: true,
+      system: 'trainers-for-writing-task-02',
+      runtime: IS_VERCEL ? 'vercel' : 'node',
+      nodeVersion: process.version,
+      geminiConfigured: Boolean(rawKey && rawKey !== 'MY_GEMINI_API_KEY'),
+      sheetConfigured: Boolean(getAppsScriptWebhookUrl()),
+    });
   });
 
   // Custom topics
@@ -1882,7 +1902,7 @@ function mergeClientProgressIntoLearner(
 }
 
   // Learner login / register / quick re-login
-  app.post('/api/learners/login', async (req, res) => {
+  app.post('/api/learners/login', asyncHandler(async (req, res) => {
     const {
       fullName,
       email,
@@ -2194,7 +2214,7 @@ function mergeClientProgressIntoLearner(
       });
     }
     res.json({ learner: newLearner });
-  });
+  }));
 
   // Demo profile loader (always returns the fully populated realistic 2-level Demo learner)
   app.post('/api/learners/demo', (req, res) => {
@@ -2357,7 +2377,7 @@ function mergeClientProgressIntoLearner(
   });
 
   // Learner access status polling endpoint (checks server DB + Apps Script check_access)
-  app.get('/api/learners/:id/access-status', async (req, res) => {
+  app.get('/api/learners/:id/access-status', asyncHandler(async (req, res) => {
     const { id } = req.params;
     const emailQuery = typeof req.query.email === 'string' ? req.query.email.trim().toLowerCase() : '';
     const db = ensureDatabase();
@@ -2488,7 +2508,7 @@ function mergeClientProgressIntoLearner(
       expiresAt: learner.expiresAt || '',
       grantedMonths: learner.grantedMonths || 0,
     });
-  });
+  }));
 
   // Stage 08 Band Promotion / Continue Practice
   app.put('/api/learners/:id/band', (req, res) => {
@@ -2653,7 +2673,7 @@ function mergeClientProgressIntoLearner(
   });
 
   // Owner authentication via verified Firebase Google ID token
-  app.post('/api/admin/firebase-login', async (req, res) => {
+  app.post('/api/admin/firebase-login', asyncHandler(async (req, res) => {
     const { idToken } = req.body as { idToken?: string };
     const result = await verifyFirebaseOwnerIdToken(typeof idToken === 'string' ? idToken : '');
     if (!result.ok) {
@@ -2669,7 +2689,7 @@ function mergeClientProgressIntoLearner(
         role: 'owner',
       },
     });
-  });
+  }));
 
   app.post('/api/admin/logout', (req, res) => {
     const auth = req.headers.authorization || '';
@@ -2681,7 +2701,7 @@ function mergeClientProgressIntoLearner(
   });
 
   // Push lightweight progress summary to Apps Script when server webhook env var is set
-  app.post('/api/learners/sheet-sync', async (req, res) => {
+  app.post('/api/learners/sheet-sync', asyncHandler(async (req, res) => {
     const body = req.body as Record<string, unknown>;
     let forwarded = false;
     if (body && typeof body.email === 'string' && typeof body.fullName === 'string') {
@@ -2716,7 +2736,7 @@ function mergeClientProgressIntoLearner(
       });
     }
     res.json({ ok: true, forwarded });
-  });
+  }));
 
   app.get('/api/admin/learners', requireOwner, (_req, res) => {
     const db = ensureDatabase();
@@ -2742,7 +2762,7 @@ function mergeClientProgressIntoLearner(
     });
   });
 
-  app.get('/api/admin/sheet-learners', requireOwner, async (_req, res) => {
+  app.get('/api/admin/sheet-learners', requireOwner, asyncHandler(async (_req, res) => {
     const webhookUrl = getAppsScriptWebhookUrl();
     if (!webhookUrl) {
       res.json({ configured: false, needsScriptUpdate: false, fetchFailed: false, learners: [] });
@@ -2784,9 +2804,9 @@ function mergeClientProgressIntoLearner(
     } catch {
       res.json({ configured: true, needsScriptUpdate: false, fetchFailed: true, learners: [] });
     }
-  });
+  }));
 
-  app.post('/api/admin/learners/:id/access', requireOwner, async (req, res) => {
+  app.post('/api/admin/learners/:id/access', requireOwner, asyncHandler(async (req, res) => {
     const { id } = req.params;
     const { action, months, expiresAt, grantedMonths, learnerSnapshot } = req.body as {
       action?: AdminAccessAction;
@@ -2912,9 +2932,9 @@ function mergeClientProgressIntoLearner(
     ]);
 
     res.json({ learner, sheetSynced: Boolean(sheetGetOk || sheetPostOk) });
-  });
+  }));
 
-  app.delete('/api/admin/learners/:id', requireOwner, async (req, res) => {
+  app.delete('/api/admin/learners/:id', requireOwner, asyncHandler(async (req, res) => {
     const { id } = req.params;
     const emailParam = typeof req.query.email === 'string' ? req.query.email.trim().toLowerCase() : '';
     const db = ensureDatabase();
@@ -2956,9 +2976,9 @@ function mergeClientProgressIntoLearner(
     ]);
 
     res.json({ ok: true, deletedId: id, deletedEmail: resolvedEmail });
-  });
+  }));
 
-  app.post('/api/admin/learners/:id/reset-stage', requireOwner, async (req, res) => {
+  app.post('/api/admin/learners/:id/reset-stage', requireOwner, asyncHandler(async (req, res) => {
     const { id } = req.params;
     const { topicId, targetStage, learnerSnapshot } = req.body as {
       topicId?: string;
@@ -3036,7 +3056,7 @@ function mergeClientProgressIntoLearner(
       });
     }
     res.json({ learner, sheetSynced });
-  });
+  }));
 
   app.post('/api/admin/topics', requireOwner, (req, res) => {
     const { topic } = req.body as { topic?: IELTSTopic };
@@ -3144,7 +3164,7 @@ Selected Approach: ${approachTitleVi}
 Stage: ${stageId} — ${stageTitle}
 ${stageExpectation}
 Learner Target Band: ${normalizedTargetBand.toFixed(1)} (${tierProfile.titleVi})
-Target Collocations / Vocabulary (${tierProfile.vocabCount} items) to leverage: ${targetVocabTerms.join(', ')}
+Target Collocations / Vocabulary (${tierProfile.vocabCount} items) to leverage: ${(Array.isArray(targetVocabTerms) ? targetVocabTerms : []).join(', ')}
 
 Vietnamese Outline / Scaffold:
 ${vietnameseScaffold}
@@ -3753,6 +3773,7 @@ Include:
     const msg = err instanceof Error ? err.message : 'Lỗi máy chủ API không xác định.';
     console.error('[API Error Middleware]', err);
     if (!res.headersSent) {
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
       res.status(status).json({ error: msg });
     }
   });
@@ -3767,7 +3788,8 @@ export default app;
 async function startLocalServer() {
   // Vite Dev Middleware or Static Production Build (disabled on Vercel Serverless)
   if (process.env.NODE_ENV !== 'production') {
-    const { createServer: createViteServer } = await import('vite');
+    const vitePkg = 'vite';
+    const { createServer: createViteServer } = await import(/* @vite-ignore */ vitePkg);
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',

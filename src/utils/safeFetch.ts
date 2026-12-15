@@ -87,6 +87,7 @@ export async function parseJsonResponse<T = Record<string, unknown>>(
 
   // 3. Pre-parse check: non-JSON plain text
   if (!startsLikeJson) {
+    const preview = trimmed.replace(/\s+/g, ' ').slice(0, 120);
     if (res.status === 404) {
       throw new ApiUnavailableError(
         'Không tìm thấy máy chủ API chấm điểm AI (/api/* trả về HTTP 404). Liên kết hiện tại đang chạy chế độ tĩnh (không có máy chủ Backend Node.js) — hãy mở lại bằng liên kết Development App đang chạy máy chủ API.',
@@ -96,8 +97,8 @@ export async function parseJsonResponse<T = Record<string, unknown>>(
     }
     throw new ApiUnavailableError(
       res.ok
-        ? 'Máy chủ API trả về định dạng văn bản không phải JSON.'
-        : `Máy chủ API trả về lỗi không phải JSON (HTTP ${res.status}).`,
+        ? `Máy chủ API trả về định dạng văn bản không phải JSON${preview ? `: ${preview}` : '.'}`
+        : `Máy chủ API trả về lỗi không phải JSON (HTTP ${res.status}${preview ? `: ${preview}` : ''}).`,
       res.status,
       rawText.slice(0, 200)
     );
