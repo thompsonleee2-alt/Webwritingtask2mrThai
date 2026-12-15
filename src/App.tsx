@@ -36,11 +36,17 @@ import {
   isLocalOwnerToken,
   localCheckLearnerAccessStatus,
   localDeleteLearner,
+  localFindLearnerSnapshot,
   localLoginLearner,
   localPromoteBand,
   localSyncLearner,
   localUpsertLearnerSnapshot,
 } from './utils/localLearnerStore';
+import {
+  getLearnerProgressWeight,
+  mergeLearnerProfiles,
+  repairLearnerConsistency,
+} from './utils/progressMerge';
 import type {
   IELTSTopic,
   LearnerProfile,
@@ -108,6 +114,8 @@ export default function App() {
 
   const syncTimeoutRef = useRef<number | null>(null);
   const sheetTimeoutRef = useRef<number | null>(null);
+  const pendingSyncLearnerRef = useRef<LearnerProfile | null>(null);
+  const pendingSheetLearnerRef = useRef<LearnerProfile | null>(null);
   const lastSheetProgressSigRef = useRef<string>('');
   const learnerRef = useRef<LearnerProfile | null>(learner);
   learnerRef.current = learner;
@@ -122,6 +130,8 @@ export default function App() {
         window.clearTimeout(sheetTimeoutRef.current);
         sheetTimeoutRef.current = null;
       }
+      pendingSyncLearnerRef.current = null;
+      pendingSheetLearnerRef.current = null;
       lastSheetProgressSigRef.current = '';
       localStorage.removeItem(ACTIVE_LEARNER_STORAGE_KEY);
       if (target) {
@@ -137,6 +147,10 @@ export default function App() {
     []
   );
 
+  const allTopics = useMemo(() => [...BUILTIN_TOPICS, ...customTopics], [customTopics]);
+  const allTopicsRef = useRef<IELTSTopic[]>(allTopics);
+  allTopicsRef.current = allTopics;
+
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (user) => {
       setFirebaseUser(user);
@@ -146,9 +160,25 @@ export default function App() {
           try {
             const cloudProfile = await fetchFirestoreLearner(user.uid);
             if (cloudProfile) {
-              setLearner(cloudProfile);
-              const activeProg = cloudProfile.topicProgress[cloudProfile.activeTopicId];
-              setCurrentStage(activeProg?.unlockedStage || '00A');
+              const localCached = localFindLearnerSnapshot(user.uid, user.email || undefined);
+              const existingCurrent =
+                learnerRef.current && learnerRef.current.id === cloudProfile.id
+                  ? learnerRef.current
+                  : null;
+              let resolved = localCached
+                ? mergeLearnerProfiles(cloudProfile, localCached)
+                : cloudProfile;
+              if (existingCurrent) {
+                resolved = mergeLearnerProfiles(existingCurrent, resolved);
+              }
+              resolved = repairLearnerConsistency(resolved, allTopicsRef.current).learner;
+              localUpsertLearnerSnapshot(resolved);
+              learnerRef.current = resolved;
+              setLearner(resolved);
+              if (!existingCurrent) {
+                const activeProg = resolved.topicProgress[resolved.activeTopicId];
+                setCurrentStage(activeProg?.unlockedStage || '00A');
+              }
             }
           } catch {
             // ignore transient startup lookup
@@ -159,50 +189,165 @@ export default function App() {
     return () => unsub();
   }, []);
 
-  const allTopics = useMemo(() => [...BUILTIN_TOPICS, ...customTopics], [customTopics]);
+  const performSyncNow = useCallback(
+    async (updatedLearner: LearnerProfile) => {
+      let syncedSomewhere = false;
+
+      if (!updatedLearner.isDemo) {
+        localUpsertLearnerSnapshot(updatedLearner);
+      }
+
+      if (!updatedLearner.isDemo && auth.currentUser && updatedLearner.id === auth.currentUser.uid) {
+        try {
+          await syncFirestoreLearner(
+            auth.currentUser.uid,
+            updatedLearner.activeTopicId,
+            updatedLearner.topicProgress
+          );
+          syncedSomewhere = true;
+        } catch (fbErr) {
+          console.warn('[Firestore Sync]', fbErr);
+        }
+      }
+
+      try {
+        const res = await fetch(`/api/learners/${updatedLearner.id}/sync`, {
+          method: 'PUT',
+          keepalive: true,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            activeTopicId: updatedLearner.activeTopicId,
+            topicProgress: updatedLearner.topicProgress,
+            levelHistory: updatedLearner.levelHistory,
+            learnerProfile: updatedLearner.isDemo
+              ? undefined
+              : {
+                  fullName: updatedLearner.fullName,
+                  email: updatedLearner.email,
+                  dob: updatedLearner.dob,
+                  currentBand: updatedLearner.currentBand,
+                  targetBand: updatedLearner.targetBand,
+                  accessStatus: updatedLearner.accessStatus,
+                  expiresAt: updatedLearner.expiresAt,
+                  grantedMonths: updatedLearner.grantedMonths,
+                  accessUpdatedAt: updatedLearner.accessUpdatedAt,
+                  createdAt: updatedLearner.createdAt,
+                },
+          }),
+        });
+        if (res.status === 410) {
+          forceLogoutDeletedLearner(updatedLearner);
+          return;
+        }
+        if (res.ok) {
+          const data = await parseJsonResponse<{ learner?: LearnerProfile }>(res).catch(() => ({} as { learner?: LearnerProfile }));
+          if (data.learner && !updatedLearner.isDemo) {
+            localUpsertLearnerSnapshot(mergeLearnerProfiles(updatedLearner, data.learner));
+          }
+          syncedSomewhere = true;
+        } else {
+          localSyncLearner(
+            updatedLearner.id,
+            updatedLearner.activeTopicId,
+            updatedLearner.topicProgress,
+            updatedLearner
+          );
+          syncedSomewhere = true;
+        }
+      } catch (err) {
+        if (isApiUnavailableError(err)) {
+          localSyncLearner(
+            updatedLearner.id,
+            updatedLearner.activeTopicId,
+            updatedLearner.topicProgress,
+            updatedLearner
+          );
+          syncedSomewhere = true;
+        }
+      }
+
+      setSyncStatus(syncedSomewhere ? 'synced' : 'error');
+    },
+    [forceLogoutDeletedLearner]
+  );
 
   useEffect(() => {
     (async () => {
       try {
         const topicsRes = await fetch('/api/topics/custom');
+        let loadedCustomTopics: IELTSTopic[] = [];
         if (topicsRes.ok) {
           try {
             const td = await parseJsonResponse<{ topics?: IELTSTopic[] }>(topicsRes);
-            setCustomTopics(td.topics || []);
+            loadedCustomTopics = td.topics || [];
+            setCustomTopics(loadedCustomTopics);
           } catch {
             // ignore non-JSON static host response
           }
         }
+        const effectiveTopics = [...BUILTIN_TOPICS, ...loadedCustomTopics];
 
         const savedId = localStorage.getItem(ACTIVE_LEARNER_STORAGE_KEY);
         if (savedId) {
+          const localCached = localFindLearnerSnapshot(savedId);
           try {
             const loginRes = await fetch('/api/learners/login', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ learnerId: savedId }),
+              body: JSON.stringify({
+                learnerId: savedId,
+                clientSnapshot: localCached || undefined,
+              }),
             });
             if (loginRes.ok) {
               const ld = await parseJsonResponse<{ learner: LearnerProfile }>(loginRes);
-              const restored = ld.learner;
-              localUpsertLearnerSnapshot(restored);
+              const existingCurrent =
+                learnerRef.current && learnerRef.current.id === ld.learner.id
+                  ? learnerRef.current
+                  : null;
+              let restored = localCached
+                ? mergeLearnerProfiles(ld.learner, localCached)
+                : ld.learner;
+              if (existingCurrent) {
+                restored = mergeLearnerProfiles(existingCurrent, restored);
+              }
+              restored = restored.isDemo
+                ? restored
+                : repairLearnerConsistency(restored, effectiveTopics).learner;
+              if (!restored.isDemo) {
+                localUpsertLearnerSnapshot(restored);
+              }
+              lastSheetProgressSigRef.current = getBasicProgressSignature(restored);
+              learnerRef.current = restored;
               setLearner(restored);
-              const activeProg = restored.topicProgress[restored.activeTopicId];
-              const initialStage: StageId =
-                restored.isDemo && activeProg?.stage07Report
-                  ? '07'
-                  : activeProg?.unlockedStage || '00A';
-              setCurrentStage(initialStage);
+              if (!existingCurrent) {
+                const activeProg = restored.topicProgress[restored.activeTopicId];
+                const initialStage: StageId =
+                  restored.isDemo && activeProg?.stage07Report
+                    ? '07'
+                    : activeProg?.unlockedStage || '00A';
+                setCurrentStage(initialStage);
+              }
+              if (
+                !restored.isDemo &&
+                getLearnerProgressWeight(restored) > getLearnerProgressWeight(ld.learner)
+              ) {
+                void performSyncNow(restored);
+              }
             } else if (loginRes.status === 410) {
-              forceLogoutDeletedLearner({ id: savedId, email: '' });
+              forceLogoutDeletedLearner({ id: savedId, email: localCached?.email || '' });
             } else if (loginRes.status === 404) {
-              // Check if local fallback knows this ID (static host or server restarted)
               try {
-                const localAccess = localCheckLearnerAccessStatus(savedId);
+                const localAccess = localCheckLearnerAccessStatus(savedId, localCached?.email);
                 if (localAccess.deleted) {
-                  forceLogoutDeletedLearner({ id: savedId, email: '' });
+                  forceLogoutDeletedLearner({ id: savedId, email: localCached?.email || '' });
                 } else {
-                  const restoredLocal = localLoginLearner({ learnerId: savedId });
+                  const restoredLocal = repairLearnerConsistency(
+                    localLoginLearner({ learnerId: savedId }),
+                    effectiveTopics
+                  ).learner;
+                  lastSheetProgressSigRef.current = getBasicProgressSignature(restoredLocal);
+                  learnerRef.current = restoredLocal;
                   setLearner(restoredLocal);
                   const activeProg = restoredLocal.topicProgress[restoredLocal.activeTopicId];
                   setCurrentStage(
@@ -220,11 +365,16 @@ export default function App() {
           } catch (err) {
             if (isApiUnavailableError(err)) {
               try {
-                const localAccess = localCheckLearnerAccessStatus(savedId);
+                const localAccess = localCheckLearnerAccessStatus(savedId, localCached?.email);
                 if (localAccess.deleted) {
-                  forceLogoutDeletedLearner({ id: savedId, email: '' });
+                  forceLogoutDeletedLearner({ id: savedId, email: localCached?.email || '' });
                 } else {
-                  const restoredLocal = localLoginLearner({ learnerId: savedId });
+                  const restoredLocal = repairLearnerConsistency(
+                    localLoginLearner({ learnerId: savedId }),
+                    effectiveTopics
+                  ).learner;
+                  lastSheetProgressSigRef.current = getBasicProgressSignature(restoredLocal);
+                  learnerRef.current = restoredLocal;
                   setLearner(restoredLocal);
                   const activeProg = restoredLocal.topicProgress[restoredLocal.activeTopicId];
                   setCurrentStage(
@@ -243,85 +393,93 @@ export default function App() {
         // ignore offline startup error
       }
     })();
-  }, [forceLogoutDeletedLearner]);
+  }, [forceLogoutDeletedLearner, performSyncNow]);
+
+  const flushPendingLearnerSync = useCallback(() => {
+    if (syncTimeoutRef.current) {
+      window.clearTimeout(syncTimeoutRef.current);
+      syncTimeoutRef.current = null;
+    }
+    if (pendingSyncLearnerRef.current) {
+      const toSync = pendingSyncLearnerRef.current;
+      pendingSyncLearnerRef.current = null;
+      void performSyncNow(toSync);
+    }
+    if (sheetTimeoutRef.current) {
+      window.clearTimeout(sheetTimeoutRef.current);
+      sheetTimeoutRef.current = null;
+    }
+    if (pendingSheetLearnerRef.current) {
+      const toSheet = pendingSheetLearnerRef.current;
+      pendingSheetLearnerRef.current = null;
+      lastSheetProgressSigRef.current = getBasicProgressSignature(toSheet);
+      void pushLearnerSummaryToSheet(
+        { ...toSheet, lastActiveAt: new Date().toISOString() },
+        'progress',
+        allTopics
+      );
+    }
+  }, [allTopics, performSyncNow]);
+
+  useEffect(() => {
+    const onPageHide = () => {
+      flushPendingLearnerSync();
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        flushPendingLearnerSync();
+      }
+    };
+    window.addEventListener('pagehide', onPageHide);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.removeEventListener('pagehide', onPageHide);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [flushPendingLearnerSync]);
 
   const syncLearnerToServer = useCallback(
     (updatedLearner: LearnerProfile) => {
+      // Save immediately in browser storage so sudden refresh/logout never loses steps
+      if (!updatedLearner.isDemo) {
+        localUpsertLearnerSnapshot(updatedLearner);
+      }
+
       setSyncStatus('syncing');
+      pendingSyncLearnerRef.current = updatedLearner;
       if (syncTimeoutRef.current) {
         window.clearTimeout(syncTimeoutRef.current);
       }
-      syncTimeoutRef.current = window.setTimeout(async () => {
-        let syncedSomewhere = false;
-
-        if (!updatedLearner.isDemo && auth.currentUser && updatedLearner.id === auth.currentUser.uid) {
-          try {
-            await syncFirestoreLearner(
-              auth.currentUser.uid,
-              updatedLearner.activeTopicId,
-              updatedLearner.topicProgress
-            );
-            syncedSomewhere = true;
-          } catch (fbErr) {
-            console.warn('[Firestore Sync]', fbErr);
-          }
+      syncTimeoutRef.current = window.setTimeout(() => {
+        const toSync = pendingSyncLearnerRef.current;
+        pendingSyncLearnerRef.current = null;
+        if (toSync) {
+          void performSyncNow(toSync);
         }
-
-        try {
-          const res = await fetch(`/api/learners/${updatedLearner.id}/sync`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              activeTopicId: updatedLearner.activeTopicId,
-              topicProgress: updatedLearner.topicProgress,
-            }),
-          });
-          if (res.status === 410) {
-            forceLogoutDeletedLearner(updatedLearner);
-            return;
-          }
-          if (res.ok) {
-            await parseJsonResponse(res);
-            syncedSomewhere = true;
-          } else {
-            localSyncLearner(
-              updatedLearner.id,
-              updatedLearner.activeTopicId,
-              updatedLearner.topicProgress
-            );
-            syncedSomewhere = true;
-          }
-        } catch (err) {
-          if (isApiUnavailableError(err)) {
-            localSyncLearner(
-              updatedLearner.id,
-              updatedLearner.activeTopicId,
-              updatedLearner.topicProgress
-            );
-            syncedSomewhere = true;
-          }
-        }
-
-        setSyncStatus(syncedSomewhere ? 'synced' : 'error');
-      }, 350);
+      }, 250);
 
       // Push basic progress milestones (topic, unlocked stage, 00B quiz 100%, graded bands) to Google Sheet
       const nextSig = getBasicProgressSignature(updatedLearner);
       if (!updatedLearner.isDemo && nextSig !== lastSheetProgressSigRef.current) {
+        pendingSheetLearnerRef.current = updatedLearner;
         if (sheetTimeoutRef.current) {
           window.clearTimeout(sheetTimeoutRef.current);
         }
         sheetTimeoutRef.current = window.setTimeout(() => {
-          lastSheetProgressSigRef.current = nextSig;
-          void pushLearnerSummaryToSheet(
-            { ...updatedLearner, lastActiveAt: new Date().toISOString() },
-            'progress',
-            allTopics
-          );
-        }, 1500);
+          const toSheet = pendingSheetLearnerRef.current;
+          pendingSheetLearnerRef.current = null;
+          if (toSheet) {
+            lastSheetProgressSigRef.current = getBasicProgressSignature(toSheet);
+            void pushLearnerSummaryToSheet(
+              { ...toSheet, lastActiveAt: new Date().toISOString() },
+              'progress',
+              allTopics
+            );
+          }
+        }, 1200);
       }
     },
-    [allTopics, forceLogoutDeletedLearner]
+    [allTopics, performSyncNow]
   );
 
   const checkCurrentLearnerAccess = useCallback(
@@ -447,24 +605,48 @@ export default function App() {
     const unsub = subscribeFirestoreLearner(
       firebaseUser.uid,
       (cloudUpdated) => {
+        let stageResetToApply: StageId | null = null;
         setLearner((prev) => {
           if (!prev || prev.id !== cloudUpdated.id) return prev;
-          if (
-            prev.accessStatus === cloudUpdated.accessStatus &&
-            (prev.expiresAt || '') === (cloudUpdated.expiresAt || '') &&
-            (prev.grantedMonths || 0) === (cloudUpdated.grantedMonths || 0)
-          ) {
-            return prev;
-          }
-          localUpsertLearnerSnapshot(cloudUpdated);
-          return {
-            ...prev,
+          const tId = cloudUpdated.activeTopicId || prev.activeTopicId;
+          const teacherResetApplied = Object.entries(cloudUpdated.topicProgress || {}).some(
+            ([topicKey, prog]) => {
+              const cloudResetMs = prog?.progressResetAt
+                ? new Date(prog.progressResetAt).getTime()
+                : 0;
+              const prevResetMs = prev.topicProgress[topicKey]?.progressResetAt
+                ? new Date(prev.topicProgress[topicKey]!.progressResetAt!).getTime()
+                : 0;
+              return cloudResetMs > prevResetMs;
+            }
+          );
+
+          const merged = repairLearnerConsistency(
+            mergeLearnerProfiles(prev, cloudUpdated),
+            allTopicsRef.current
+          ).learner;
+          const nextWithAccess: LearnerProfile = {
+            ...merged,
             accessStatus: cloudUpdated.accessStatus,
             expiresAt: cloudUpdated.expiresAt,
             grantedMonths: cloudUpdated.grantedMonths,
             accessUpdatedAt: cloudUpdated.accessUpdatedAt,
           };
+
+          if (teacherResetApplied) {
+            stageResetToApply =
+              nextWithAccess.topicProgress[tId]?.unlockedStage || '00A';
+          }
+
+          localUpsertLearnerSnapshot(nextWithAccess, {
+            allowForceReset: teacherResetApplied,
+          });
+          learnerRef.current = nextWithAccess;
+          return nextWithAccess;
         });
+        if (stageResetToApply) {
+          setCurrentStage(stageResetToApply);
+        }
       },
       () => {
         forceLogoutDeletedLearner(learner);
@@ -474,20 +656,41 @@ export default function App() {
   }, [learner?.id, learner?.isDemo, firebaseUser?.uid, forceLogoutDeletedLearner]);
 
   const handleLearnerAuthenticated = (loggedIn: LearnerProfile) => {
-    localStorage.setItem(ACTIVE_LEARNER_STORAGE_KEY, loggedIn.id);
-    localUpsertLearnerSnapshot(loggedIn);
-    lastSheetProgressSigRef.current = getBasicProgressSignature(loggedIn);
+    const localCached = loggedIn.isDemo
+      ? null
+      : localFindLearnerSnapshot(loggedIn.id, loggedIn.email);
+    const merged = localCached
+      ? mergeLearnerProfiles(loggedIn, localCached)
+      : loggedIn;
+    const resolved = merged.isDemo
+      ? merged
+      : repairLearnerConsistency(merged, allTopics).learner;
+
+    localStorage.setItem(ACTIVE_LEARNER_STORAGE_KEY, resolved.id);
+    if (!resolved.isDemo) {
+      localUpsertLearnerSnapshot(resolved);
+    }
+    lastSheetProgressSigRef.current = getBasicProgressSignature(resolved);
     setDeletedEvictNotice('');
     setAccessCheckNote('');
     setNowTickMs(Date.now());
-    setLearner(loggedIn);
-    const activeProg = loggedIn.topicProgress[loggedIn.activeTopicId];
+    learnerRef.current = resolved;
+    setLearner(resolved);
+    const activeProg = resolved.topicProgress[resolved.activeTopicId];
     const initialStage: StageId =
-      loggedIn.isDemo && activeProg?.stage07Report
+      resolved.isDemo && activeProg?.stage07Report
         ? '07'
         : activeProg?.unlockedStage || '00A';
     setCurrentStage(initialStage);
     setShowOwnerPortal(false);
+
+    if (
+      !resolved.isDemo &&
+      getLearnerProgressWeight(resolved) > getLearnerProgressWeight(loggedIn)
+    ) {
+      void performSyncNow(resolved);
+    }
+    return resolved;
   };
 
   const handleConnectOwnerGoogle = async () => {
@@ -510,6 +713,7 @@ export default function App() {
     targetBand: number;
   }) => {
     setAuthLoading(true);
+    const localCached = localFindLearnerSnapshot(undefined, payload.email);
     try {
       const fbUser = auth.currentUser;
       if (
@@ -519,23 +723,34 @@ export default function App() {
       ) {
         const { learner: cloudLearner, action } = await upsertFirestoreLearnerOnLogin(
           fbUser,
-          payload
+          {
+            ...payload,
+            clientSnapshot: localCached || undefined,
+          }
         );
         void fetch('/api/learners/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...payload, skipWebhook: true }),
+          body: JSON.stringify({
+            ...payload,
+            skipWebhook: true,
+            clientSnapshot: cloudLearner,
+          }),
         }).catch(() => {});
 
-        await pushLearnerSummaryToSheet(cloudLearner, action, allTopics);
-        handleLearnerAuthenticated(cloudLearner);
+        const resolved = handleLearnerAuthenticated(cloudLearner);
+        await pushLearnerSummaryToSheet(resolved, action, allTopics);
         return;
       }
 
       const res = await fetch('/api/learners/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...payload, skipWebhook: true }),
+        body: JSON.stringify({
+          ...payload,
+          skipWebhook: true,
+          clientSnapshot: localCached || undefined,
+        }),
       });
       const data = await parseJsonResponse<{ learner?: LearnerProfile; error?: string }>(res);
       if (!res.ok || !data.learner) {
@@ -546,8 +761,8 @@ export default function App() {
           new Date(data.learner.lastActiveAt).getTime() -
             new Date(data.learner.createdAt).getTime()
         ) < 3000;
-      await pushLearnerSummaryToSheet(data.learner, isNew ? 'register' : 'login', allTopics);
-      handleLearnerAuthenticated(data.learner);
+      const resolved = handleLearnerAuthenticated(data.learner);
+      await pushLearnerSummaryToSheet(resolved, isNew ? 'register' : 'login', allTopics);
     } catch (err) {
       if (isApiUnavailableError(err)) {
         const localLearner = localLoginLearner(payload);
@@ -556,8 +771,8 @@ export default function App() {
             new Date(localLearner.lastActiveAt).getTime() -
               new Date(localLearner.createdAt).getTime()
           ) < 3000;
-        await pushLearnerSummaryToSheet(localLearner, isNew ? 'register' : 'login', allTopics);
-        handleLearnerAuthenticated(localLearner);
+        const resolved = handleLearnerAuthenticated(localLearner);
+        await pushLearnerSummaryToSheet(resolved, isNew ? 'register' : 'login', allTopics);
         return;
       }
       throw err;
@@ -567,12 +782,10 @@ export default function App() {
   };
 
   const handleLogoutLearner = () => {
-    if (sheetTimeoutRef.current) {
-      window.clearTimeout(sheetTimeoutRef.current);
-      sheetTimeoutRef.current = null;
-    }
+    flushPendingLearnerSync();
     lastSheetProgressSigRef.current = '';
     localStorage.removeItem(ACTIVE_LEARNER_STORAGE_KEY);
+    learnerRef.current = null;
     setLearner(null);
     setCurrentStage('00A');
   };
@@ -639,33 +852,39 @@ export default function App() {
   }, [activeTopic, activeProgress]);
 
   const updateActiveProgress = (updater: (prev: TopicProgress) => TopicProgress) => {
-    if (!learner) return;
-    const prevProg = learner.topicProgress[activeTopic.id] || createDefaultProgress(activeTopic);
+    const baseLearner = learnerRef.current || learner;
+    if (!baseLearner) return;
+    const prevProg = baseLearner.topicProgress[activeTopic.id] || createDefaultProgress(activeTopic);
     const nextProg = updater(prevProg);
     const updatedLearner: LearnerProfile = {
-      ...learner,
+      ...baseLearner,
+      lastActiveAt: new Date().toISOString(),
       activeTopicId: activeTopic.id,
       topicProgress: {
-        ...learner.topicProgress,
+        ...baseLearner.topicProgress,
         [activeTopic.id]: nextProg,
       },
     };
+    learnerRef.current = updatedLearner;
     setLearner(updatedLearner);
     syncLearnerToServer(updatedLearner);
   };
 
   const handleSelectTopic = (topicId: string) => {
-    if (!learner) return;
+    const baseLearner = learnerRef.current || learner;
+    if (!baseLearner) return;
     const topic = allTopics.find((t) => t.id === topicId) || allTopics[0];
-    const existingProg = learner.topicProgress[topic.id] || createDefaultProgress(topic);
+    const existingProg = baseLearner.topicProgress[topic.id] || createDefaultProgress(topic);
     const updatedLearner: LearnerProfile = {
-      ...learner,
+      ...baseLearner,
+      lastActiveAt: new Date().toISOString(),
       activeTopicId: topic.id,
       topicProgress: {
-        ...learner.topicProgress,
+        ...baseLearner.topicProgress,
         [topic.id]: existingProg,
       },
     };
+    learnerRef.current = updatedLearner;
     setLearner(updatedLearner);
     setCurrentStage(existingProg.unlockedStage);
     syncLearnerToServer(updatedLearner);
@@ -682,16 +901,19 @@ export default function App() {
     }
     const created = data.topic;
     setCustomTopics((prev) => [...prev, created]);
-    if (learner) {
+    const baseLearner = learnerRef.current || learner;
+    if (baseLearner) {
       const prog = createDefaultProgress(created);
       const updated: LearnerProfile = {
-        ...learner,
+        ...baseLearner,
+        lastActiveAt: new Date().toISOString(),
         activeTopicId: created.id,
         topicProgress: {
-          ...learner.topicProgress,
+          ...baseLearner.topicProgress,
           [created.id]: prog,
         },
       };
+      learnerRef.current = updated;
       setLearner(updated);
       setCurrentStage('00A');
       syncLearnerToServer(updated);
@@ -703,24 +925,57 @@ export default function App() {
     newTargetBand?: number,
     scorePercent?: number
   ) => {
-    if (!learner) return;
-    if (!learner.isDemo && auth.currentUser && learner.id === auth.currentUser.uid) {
+    const baseLearner = learnerRef.current || learner;
+    if (!baseLearner) return;
+
+    const commitBandUpdate = (updatedProfile: LearnerProfile) => {
+      if (!updatedProfile.isDemo) {
+        localUpsertLearnerSnapshot(updatedProfile, {
+          allowForceReset: decision === 'level_up',
+        });
+      }
+      learnerRef.current = updatedProfile;
+      setLearner(updatedProfile);
+      lastSheetProgressSigRef.current = getBasicProgressSignature(updatedProfile);
+      void pushLearnerSummaryToSheet(updatedProfile, 'progress', allTopics);
+      if (decision === 'level_up') {
+        setCurrentStage('00A');
+      }
+    };
+
+    if (!baseLearner.isDemo && auth.currentUser && baseLearner.id === auth.currentUser.uid) {
       const updatedCloud = await promoteFirestoreLearnerBand(
-        learner,
+        baseLearner,
         decision,
         newTargetBand,
         scorePercent
       );
-      setLearner(updatedCloud);
-      lastSheetProgressSigRef.current = getBasicProgressSignature(updatedCloud);
-      void pushLearnerSummaryToSheet(updatedCloud, 'progress', allTopics);
-      if (decision === 'level_up') {
-        setCurrentStage('00A');
-      }
+      commitBandUpdate(updatedCloud);
+      void fetch(`/api/learners/${updatedCloud.id}/sync`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          activeTopicId: updatedCloud.activeTopicId,
+          topicProgress: updatedCloud.topicProgress,
+          levelHistory: updatedCloud.levelHistory,
+          learnerProfile: {
+            fullName: updatedCloud.fullName,
+            email: updatedCloud.email,
+            dob: updatedCloud.dob,
+            currentBand: updatedCloud.currentBand,
+            targetBand: updatedCloud.targetBand,
+            accessStatus: updatedCloud.accessStatus,
+            expiresAt: updatedCloud.expiresAt,
+            grantedMonths: updatedCloud.grantedMonths,
+            accessUpdatedAt: updatedCloud.accessUpdatedAt,
+            createdAt: updatedCloud.createdAt,
+          },
+        }),
+      }).catch(() => {});
       return;
     }
     try {
-      const res = await fetch(`/api/learners/${learner.id}/band`, {
+      const res = await fetch(`/api/learners/${baseLearner.id}/band`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ decision, newTargetBand, scorePercent }),
@@ -729,21 +984,11 @@ export default function App() {
       if (!res.ok || !data.learner) {
         throw new Error(data.error || 'Không thể cập nhật cấp độ Band.');
       }
-      setLearner(data.learner);
-      lastSheetProgressSigRef.current = getBasicProgressSignature(data.learner);
-      void pushLearnerSummaryToSheet(data.learner, 'progress', allTopics);
-      if (decision === 'level_up') {
-        setCurrentStage('00A');
-      }
+      commitBandUpdate(data.learner);
     } catch (err) {
       if (isApiUnavailableError(err)) {
-        const updatedLocal = localPromoteBand(learner.id, decision, newTargetBand, scorePercent);
-        setLearner(updatedLocal);
-        lastSheetProgressSigRef.current = getBasicProgressSignature(updatedLocal);
-        void pushLearnerSummaryToSheet(updatedLocal, 'progress', allTopics);
-        if (decision === 'level_up') {
-          setCurrentStage('00A');
-        }
+        const updatedLocal = localPromoteBand(baseLearner.id, decision, newTargetBand, scorePercent);
+        commitBandUpdate(updatedLocal);
         return;
       }
       throw err;

@@ -27,7 +27,6 @@ import type {
   OwnerSessionInfo,
   StageEvaluation,
   StageId,
-  TopicProgress,
   WritingStageId,
 } from '../types';
 import {
@@ -37,6 +36,7 @@ import {
   toLocalDateInputValue,
   type AdminAccessMutationOptions,
 } from '../utils/accessControl';
+import { getTopicsVisibleForLearner } from '../utils/bandRules';
 import {
   deleteFirestoreLearner,
   resetFirestoreLearnerStage,
@@ -48,6 +48,7 @@ import {
   fetchLearnersFromSheet,
   pushAdminAccessUpdateToSheet,
   pushDeleteLearnerToSheet,
+  pushLearnerSummaryToSheet,
 } from '../utils/sheetSync';
 import {
   getLocalAllLearners,
@@ -58,6 +59,7 @@ import {
   localUpdateLearnerAccess,
   localUpsertLearnerSnapshot,
 } from '../utils/localLearnerStore';
+import { mergeLearnerProfiles } from '../utils/progressMerge';
 
 interface OwnerPortalProps {
   owner: OwnerSessionInfo;
@@ -72,7 +74,18 @@ interface OwnerPortalProps {
   onBackToStudio: () => void;
 }
 
-const STAGE_RANK: StageId[] = ['00A', '00B', '01', '02', '03', '04', '05', '06', '07', '08'];
+const STAGE_CONTROL_OPTIONS: { id: StageId; label: string }[] = [
+  { id: '00A', label: 'Nền tảng 01 · Phân tích PEEL' },
+  { id: '00B', label: 'Nền tảng 02 · Từ vựng 100%' },
+  { id: '01', label: 'Giai đoạn 01 · Mở bài' },
+  { id: '02', label: 'Giai đoạn 02 · Thân bài 01' },
+  { id: '03', label: 'Giai đoạn 03 · Thân bài 02' },
+  { id: '04', label: 'Giai đoạn 04 · Kết luận' },
+  { id: '05', label: 'Giai đoạn 05 · Cả bài' },
+  { id: '06', label: 'Giai đoạn 06 · Tự viết độc lập' },
+  { id: '07', label: 'Giai đoạn 07 · Báo cáo cải thiện' },
+  { id: '08', label: 'Giai đoạn 08 · Ôn tập & Lên Band' },
+];
 
 const APPS_SCRIPT_2WAY_CODE = `const SHEET_NAME = 'HocVien';
 const DELETED_SHEET_NAME = 'DaXoa';
@@ -546,146 +559,6 @@ function renderAccessBadge(learner: LearnerProfile) {
   );
 }
 
-function pickNewerAccessFields(base: LearnerProfile, incoming: LearnerProfile) {
-  const baseStatus = computeEffectiveAccessStatus(base);
-  const incStatus = computeEffectiveAccessStatus(incoming);
-  const baseAccessTs = base.accessUpdatedAt ? new Date(base.accessUpdatedAt).getTime() || 0 : 0;
-  const incomingAccessTs = incoming.accessUpdatedAt
-    ? new Date(incoming.accessUpdatedAt).getTime() || 0
-    : 0;
-
-  if (incomingAccessTs > baseAccessTs) {
-    return {
-      accessStatus: incStatus,
-      expiresAt: incoming.expiresAt || '',
-      grantedMonths: incoming.grantedMonths || 0,
-      accessUpdatedAt: incoming.accessUpdatedAt,
-    };
-  }
-  if (baseAccessTs > incomingAccessTs) {
-    return {
-      accessStatus: baseStatus,
-      expiresAt: base.expiresAt || '',
-      grantedMonths: base.grantedMonths || 0,
-      accessUpdatedAt: base.accessUpdatedAt,
-    };
-  }
-
-  const baseMonths = base.grantedMonths || 0;
-  const incMonths = incoming.grantedMonths || 0;
-
-  // Prefer explicit lock or active/granted status over pending
-  if (incStatus === 'locked' && baseStatus !== 'locked') {
-    return {
-      accessStatus: incStatus,
-      expiresAt: incoming.expiresAt || base.expiresAt || '',
-      grantedMonths: Math.max(baseMonths, incMonths),
-      accessUpdatedAt: incoming.accessUpdatedAt || base.accessUpdatedAt,
-    };
-  }
-  if (baseStatus === 'locked' && incStatus !== 'locked') {
-    return {
-      accessStatus: baseStatus,
-      expiresAt: base.expiresAt || incoming.expiresAt || '',
-      grantedMonths: Math.max(baseMonths, incMonths),
-      accessUpdatedAt: base.accessUpdatedAt || incoming.accessUpdatedAt,
-    };
-  }
-  if (
-    (incStatus !== 'pending' && baseStatus === 'pending') ||
-    incMonths > baseMonths ||
-    Boolean(incoming.expiresAt && !base.expiresAt)
-  ) {
-    return {
-      accessStatus: incStatus,
-      expiresAt: incoming.expiresAt || base.expiresAt || '',
-      grantedMonths: Math.max(baseMonths, incMonths),
-      accessUpdatedAt: incoming.accessUpdatedAt || base.accessUpdatedAt,
-    };
-  }
-  return {
-    accessStatus: baseStatus,
-    expiresAt: base.expiresAt || incoming.expiresAt || '',
-    grantedMonths: Math.max(baseMonths, incMonths),
-    accessUpdatedAt: base.accessUpdatedAt || incoming.accessUpdatedAt,
-  };
-}
-
-function mergeTwoLearnerProfiles(base: LearnerProfile, incoming: LearnerProfile): LearnerProfile {
-  const baseTs = new Date(base.lastActiveAt || 0).getTime() || 0;
-  const incomingTs = new Date(incoming.lastActiveAt || 0).getTime() || 0;
-  const primary = incomingTs >= baseTs ? incoming : base;
-  const secondary = incomingTs >= baseTs ? base : incoming;
-  const resolvedAccess = pickNewerAccessFields(base, incoming);
-
-  const mergedTopicProgress: Record<string, TopicProgress> = {
-    ...secondary.topicProgress,
-  };
-
-  Object.entries(primary.topicProgress || {}).forEach(([tId, pProg]) => {
-    const sProg = secondary.topicProgress?.[tId];
-    if (!sProg) {
-      mergedTopicProgress[tId] = pProg;
-      return;
-    }
-    const pRank = STAGE_RANK.indexOf(pProg.unlockedStage);
-    const sRank = STAGE_RANK.indexOf(sProg.unlockedStage);
-    const higherStage = pRank >= sRank ? pProg.unlockedStage : sProg.unlockedStage;
-
-    const mergedEvals: Partial<Record<WritingStageId, StageEvaluation>> = {
-      ...sProg.evaluations,
-    };
-    Object.entries(pProg.evaluations || {}).forEach(([st, ev]) => {
-      if (!ev) return;
-      const existingEv = mergedEvals[st as WritingStageId];
-      if (!existingEv || (ev.wordCount > 0 && existingEv.wordCount === 0)) {
-        mergedEvals[st as WritingStageId] = ev;
-      } else if (existingEv.wordCount > 0 && ev.wordCount === 0) {
-        mergedEvals[st as WritingStageId] = existingEv;
-      } else {
-        mergedEvals[st as WritingStageId] = ev;
-      }
-    });
-
-    mergedTopicProgress[tId] = {
-      ...sProg,
-      ...pProg,
-      unlockedStage: higherStage,
-      stage00ACompleted: Boolean(pProg.stage00ACompleted || sProg.stage00ACompleted),
-      stage00B: {
-        ...sProg.stage00B,
-        ...pProg.stage00B,
-        quizPassed100: Boolean(pProg.stage00B?.quizPassed100 || sProg.stage00B?.quizPassed100),
-      },
-      drafts: Object.keys(pProg.drafts || {}).length > 0 ? pProg.drafts : sProg.drafts,
-      evaluations: mergedEvals,
-      evaluationHistory:
-        (pProg.evaluationHistory || []).length >= (sProg.evaluationHistory || []).length
-          ? pProg.evaluationHistory
-          : sProg.evaluationHistory,
-      stage07Report: pProg.stage07Report || sProg.stage07Report,
-      stage08Review: pProg.stage08Review || sProg.stage08Review,
-    };
-  });
-
-  const earliestCreated =
-    [base.createdAt, incoming.createdAt]
-      .filter(Boolean)
-      .sort((a, b) => new Date(a).getTime() - new Date(b).getTime())[0] || primary.createdAt;
-
-  return {
-    ...secondary,
-    ...primary,
-    ...resolvedAccess,
-    createdAt: earliestCreated,
-    topicProgress: mergedTopicProgress,
-    levelHistory:
-      (primary.levelHistory || []).length >= (secondary.levelHistory || []).length
-        ? primary.levelHistory
-        : secondary.levelHistory,
-  };
-}
-
 export const OwnerPortal: React.FC<OwnerPortalProps> = ({
   owner,
   ownerToken,
@@ -727,6 +600,9 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
   const [newPromptEn, setNewPromptEn] = useState('');
   const [addingTopic, setAddingTopic] = useState(false);
   const [showScriptCode, setShowScriptCode] = useState(false);
+  const [stageTopicId, setStageTopicId] = useState<string>('');
+  const [stageOverrideTarget, setStageOverrideTarget] = useState<StageId>('00A');
+  const [stageUpdating, setStageUpdating] = useState(false);
   const ownerTokenRef = useRef(ownerToken);
   ownerTokenRef.current = ownerToken;
 
@@ -855,7 +731,7 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
         ? `demo:${item.id}`
         : item.email.trim().toLowerCase() || `id:${item.id}`;
       const existing = byKey.get(key);
-      byKey.set(key, existing ? mergeTwoLearnerProfiles(existing, item) : item);
+      byKey.set(key, existing ? mergeLearnerProfiles(existing, item) : item);
     };
 
     serverLearners.forEach(addRecord);
@@ -1044,9 +920,9 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
     };
   }, [learners]);
 
-  const applyUpdatedProfileLocally = (updated: LearnerProfile) => {
+  const applyUpdatedProfileLocally = (updated: LearnerProfile, allowForceReset = false) => {
     const emailLower = updated.email.trim().toLowerCase();
-    localUpsertLearnerSnapshot(updated);
+    localUpsertLearnerSnapshot(updated, { allowForceReset });
     const patchList = (prev: LearnerProfile[]) => {
       const idx = prev.findIndex(
         (l) => l.id === updated.id || l.email.trim().toLowerCase() === emailLower
@@ -1069,11 +945,23 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
     );
   };
 
+  const resolveCloudUid = (target: LearnerProfile): string | undefined => {
+    if (target.ownerUid) return target.ownerUid;
+    const em = target.email.trim().toLowerCase();
+    const match = cloudLearners.find(
+      (c) => c.id === target.id || (em && c.email.trim().toLowerCase() === em)
+    );
+    return match?.ownerUid || match?.id;
+  };
+
   useEffect(() => {
     if (!selectedLearner) {
       setCustomExpiryDate('');
+      setStageTopicId('');
+      setStageOverrideTarget('00A');
       return;
     }
+    setStageTopicId(selectedLearner.activeTopicId || '');
     const existingDate = toLocalDateInputValue(selectedLearner.expiresAt);
     if (existingDate) {
       setCustomExpiryDate(existingDate);
@@ -1082,7 +970,15 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
       fallbackNext.setMonth(fallbackNext.getMonth() + 1);
       setCustomExpiryDate(toLocalDateInputValue(fallbackNext.toISOString()));
     }
-  }, [selectedLearner?.id, selectedLearner?.expiresAt]);
+  }, [selectedLearner?.id, selectedLearner?.expiresAt, selectedLearner?.activeTopicId]);
+
+  const inspectedTopicId = stageTopicId || selectedLearner?.activeTopicId || '';
+  const inspectedStage =
+    (inspectedTopicId && selectedLearner?.topicProgress?.[inspectedTopicId]?.unlockedStage) || '00A';
+
+  useEffect(() => {
+    setStageOverrideTarget(inspectedStage);
+  }, [selectedLearner?.id, inspectedTopicId, inspectedStage]);
 
   const handleAccessControl = async (
     target: LearnerProfile,
@@ -1099,10 +995,15 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
 
     try {
       let updatedProfile: LearnerProfile | null = null;
+      const cloudUid = resolveCloudUid(target);
 
-      if (isOwnerGoogleConnected && target.ownerUid) {
+      if (isOwnerGoogleConnected && cloudUid) {
         try {
-          updatedProfile = await updateFirestoreLearnerAccess(target, action, options);
+          updatedProfile = await updateFirestoreLearnerAccess(
+            { ...target, ownerUid: cloudUid },
+            action,
+            options
+          );
         } catch (fbErr) {
           console.warn('[Firestore Admin Access]', fbErr);
         }
@@ -1210,9 +1111,10 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
     try {
       localDeleteLearner(id, emailLower);
 
-      if (isOwnerGoogleConnected && target.ownerUid) {
+      const cloudUid = resolveCloudUid(target);
+      if (isOwnerGoogleConnected && cloudUid) {
         try {
-          await deleteFirestoreLearner(id);
+          await deleteFirestoreLearner(cloudUid);
         } catch (fbErr) {
           console.warn('[Firestore Delete]', fbErr);
         }
@@ -1266,46 +1168,91 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
 
   const handleResetStage = async (id: string, targetStage: StageId) => {
     const target = learners.find((l) => l.id === id);
-    if (isOwnerGoogleConnected && target?.ownerUid) {
-      try {
-        const updatedCloud = await resetFirestoreLearnerStage(target, targetStage);
-        setCloudLearners((prev) => prev.map((l) => (l.id === id ? updatedCloud : l)));
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Không thể đặt lại tiến độ trên Firestore.');
-      }
-    }
-    if (isFirebaseSessionToken && !isOwnerGoogleConnected) {
-      const updated = localResetLearnerStage(id, targetStage);
-      if (updated) {
-        setServerLearners((prev) => prev.map((l) => (l.id === id ? updated : l)));
-      }
-      return;
-    }
+    const topicId = stageTopicId || target?.activeTopicId;
+    setError('');
+    setAccessFeedback('');
+    setStageUpdating(true);
     try {
-      const res = await ownerApiFetch(`/api/admin/learners/${id}/reset-stage`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ targetStage }),
-      });
-      const data = await parseJsonResponse<{ learner?: LearnerProfile; error?: string }>(res);
-      if (!res.ok) {
-        setError(data.error || 'Không thể đặt lại tiến độ học viên.');
+      let updatedLearnerResult: LearnerProfile | null = null;
+      let sheetAlreadySynced = false;
+      const cloudUid = target ? resolveCloudUid(target) : undefined;
+
+      if (isOwnerGoogleConnected && target && cloudUid) {
+        try {
+          const updatedCloud = await resetFirestoreLearnerStage(
+            { ...target, ownerUid: cloudUid },
+            targetStage,
+            topicId,
+            topics
+          );
+          updatedLearnerResult = updatedCloud;
+          applyUpdatedProfileLocally(updatedCloud, true);
+        } catch (err) {
+          setError(err instanceof Error ? err.message : 'Không thể cập nhật tiến độ trên Firestore.');
+        }
+      }
+      if (isFirebaseSessionToken && !isOwnerGoogleConnected) {
+        const updated = localResetLearnerStage(id, targetStage, topicId, target, topics);
+        if (updated) {
+          updatedLearnerResult = updated;
+          applyUpdatedProfileLocally(updated, true);
+          await pushLearnerSummaryToSheet(updated, 'progress', topics);
+          sheetAlreadySynced = true;
+          setAccessFeedback(
+            `Đã cập nhật & giữ đúng tiến độ của ${target?.fullName || 'học viên'} sang ${formatStageLabel(targetStage)}.`
+          );
+        }
         return;
       }
-      if (data.learner) {
-        setServerLearners((prev) => prev.map((l) => (l.id === id ? data.learner! : l)));
-      }
-    } catch (err) {
-      if (isApiUnavailableError(err)) {
-        const updated = localResetLearnerStage(id, targetStage);
-        if (updated) {
-          setServerLearners((prev) => prev.map((l) => (l.id === id ? updated : l)));
+      try {
+        const res = await ownerApiFetch(`/api/admin/learners/${id}/reset-stage`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            targetStage,
+            topicId,
+            learnerSnapshot: target,
+          }),
+        });
+        const data = await parseJsonResponse<{
+          learner?: LearnerProfile;
+          sheetSynced?: boolean;
+          error?: string;
+        }>(res);
+        if (!res.ok) {
+          setError(data.error || 'Không thể cập nhật tiến độ học viên.');
+          return;
         }
-      } else {
-        setError(err instanceof Error ? err.message : 'Không thể đặt lại tiến độ học viên.');
+        if (data.learner) {
+          updatedLearnerResult = data.learner;
+          applyUpdatedProfileLocally(data.learner, true);
+        }
+        sheetAlreadySynced = Boolean(data.sheetSynced);
+        if (!sheetAlreadySynced && updatedLearnerResult) {
+          await pushLearnerSummaryToSheet(updatedLearnerResult, 'progress', topics);
+        }
+        setAccessFeedback(
+          `Đã cập nhật & giữ đúng tiến độ của ${target?.fullName || 'học viên'} sang ${formatStageLabel(targetStage)}.`
+        );
+      } catch (err) {
+        if (isApiUnavailableError(err)) {
+          const updated = localResetLearnerStage(id, targetStage, topicId, target, topics);
+          if (updated) {
+            updatedLearnerResult = updated;
+            applyUpdatedProfileLocally(updated, true);
+            await pushLearnerSummaryToSheet(updated, 'progress', topics);
+            setAccessFeedback(
+              `Đã cập nhật & giữ đúng tiến độ của ${target?.fullName || 'học viên'} sang ${formatStageLabel(targetStage)}.`
+            );
+          }
+        } else {
+          setError(err instanceof Error ? err.message : 'Không thể cập nhật tiến độ học viên.');
+        }
       }
+    } finally {
+      setStageUpdating(false);
     }
   };
 
@@ -1338,8 +1285,9 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
     }
   };
 
-  const activeTopicProg = selectedLearner
-    ? selectedLearner.topicProgress[selectedLearner.activeTopicId]
+  const inspectedTopicKey = stageTopicId || selectedLearner?.activeTopicId || '';
+  const activeTopicProg = selectedLearner && inspectedTopicKey
+    ? selectedLearner.topicProgress[inspectedTopicKey]
     : undefined;
 
   const evalEntries = useMemo(() => {
@@ -1689,14 +1637,69 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
                     <span>Hoạt động gần nhất: {formatDateTimeVi(selectedLearner.lastActiveAt)}</span>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleResetStage(selectedLearner.id, '00A')}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-bold text-amber-900 hover:bg-amber-100 cursor-pointer"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  <span>Đặt lại về Nền tảng 01</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  {(() => {
+                    const visibleForLearner = getTopicsVisibleForLearner(
+                      topics,
+                      selectedLearner.targetBand
+                    );
+                    const startedTopicIds = Object.keys(selectedLearner.topicProgress || {});
+                    const topicOptions = [
+                      ...visibleForLearner,
+                      ...topics.filter(
+                        (t) =>
+                          startedTopicIds.includes(t.id) &&
+                          !visibleForLearner.some((v) => v.id === t.id)
+                      ),
+                    ];
+                    return (
+                      <select
+                        aria-label="Chọn bài học để xem và cập nhật giai đoạn"
+                        value={inspectedTopicId}
+                        onChange={(e) => setStageTopicId(e.target.value)}
+                        disabled={stageUpdating}
+                        className="max-w-[210px] truncate rounded-xl border border-violet-300 bg-white px-2.5 py-2 text-xs font-bold text-slate-800 outline-none focus:border-violet-600 disabled:opacity-60"
+                      >
+                        {topicOptions.map((t) => (
+                          <option key={t.id} value={t.id}>
+                            {t.questionTypeVi} · {t.titleVi}
+                          </option>
+                        ))}
+                      </select>
+                    );
+                  })()}
+                  <select
+                    aria-label="Chọn giai đoạn mở khóa cho học viên"
+                    value={stageOverrideTarget}
+                    onChange={(e) => setStageOverrideTarget(e.target.value as StageId)}
+                    disabled={stageUpdating}
+                    className="rounded-xl border border-teal-300 bg-white px-2.5 py-2 text-xs font-bold text-slate-800 outline-none focus:border-teal-600 disabled:opacity-60"
+                  >
+                    {STAGE_CONTROL_OPTIONS.map((opt) => (
+                      <option key={opt.id} value={opt.id}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    disabled={stageUpdating}
+                    onClick={() => handleResetStage(selectedLearner.id, stageOverrideTarget)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-teal-400 bg-teal-50 px-3 py-2 text-xs font-bold text-teal-900 hover:bg-teal-100 cursor-pointer disabled:opacity-60"
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    <span>Cập nhật giai đoạn</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={stageUpdating}
+                    onClick={() => handleResetStage(selectedLearner.id, '00A')}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-900 hover:bg-amber-100 cursor-pointer disabled:opacity-60"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    <span>Đặt lại 00A</span>
+                  </button>
+                </div>
               </div>
 
               {/* Quyền Quản Trị Giáo Viên */}

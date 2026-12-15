@@ -4846,11 +4846,11 @@
       "grantedMonths": 0,
       "createdAt": "2026-12-02T00:00:00.000Z",
       "lastActiveAt": "2026-12-02T00:00:00.000Z",
-      "activeTopicId": "topic-ai-automation",
+      "activeTopicId": "t2-pos-neg",
       "topicProgress": {
-        "topic-ai-automation": {
-          "topicId": "topic-ai-automation",
-          "selectedApproachId": "approach-balanced",
+        "t2-pos-neg": {
+          "topicId": "t2-pos-neg",
+          "selectedApproachId": "t2pn-negative",
           "stage00ACompleted": false,
           "stage00B": {
             "copiedToNotebook": false,
@@ -4914,25 +4914,421 @@
       "expiresAt": "2027-05-07T02:25:06.551Z",
       "grantedMonths": 5,
       "createdAt": "2026-12-07T02:18:43.356Z",
-      "lastActiveAt": "2026-12-07T02:18:43.356Z",
+      "lastActiveAt": "2026-12-14T18:00:00.000Z",
       "activeTopicId": "t2-pos-neg",
       "topicProgress": {
         "t2-pos-neg": {
           "topicId": "t2-pos-neg",
-          "selectedApproachId": "",
-          "stage00ACompleted": false,
+          "selectedApproachId": "t2pn-negative",
+          "stage00ACompleted": true,
           "stage00B": {
-            "copiedToNotebook": false,
-            "flashcardStatus": {},
-            "flashcardsCompleted": false,
-            "quizPassed100": false,
+            "copiedToNotebook": true,
+            "flashcardStatus": {
+              "t2pn-1": "mastered",
+              "t2pn-2": "mastered",
+              "t2pn-3": "mastered",
+              "t2pn-4": "mastered",
+              "t2pn-5": "mastered",
+              "t2pn-6": "mastered",
+              "t2pn-7": "mastered",
+              "t2pn-8": "mastered",
+              "t2pn-9": "mastered",
+              "t2pn-10": "mastered",
+              "t2pn-11": "mastered",
+              "t2pn-12": "mastered",
+              "t2pn-13": "mastered",
+              "t2pn-14": "mastered",
+              "t2pn-15": "mastered",
+              "t2pn-16": "mastered",
+              "t2pn-17": "mastered",
+              "t2pn-18": "mastered",
+              "t2pn-19": "mastered",
+              "t2pn-20": "mastered"
+            },
+            "flashcardsCompleted": true,
+            "quizPassed100": true,
             "unmasteredIds": [],
-            "quizAttempts": 0
+            "quizAttempts": 1
           },
-          "unlockedStage": "00A",
-          "drafts": {},
-          "evaluations": {},
-          "evaluationHistory": []
+          "unlockedStage": "08",
+          "drafts": {
+            "01": "Nowadays, more and more consumers are buying a wide variety of household appliances. Although modern devices help reduce domestic chores, I believe this trend is mostly negative because it worsens environmental degradation and financial strain.",
+            "02": "First, excessive purchasing accelerates the depletion of natural resources and waste. When consumers constantly replace cheap products with new ones, mass production uses a lot of raw materials and creates electronic waste that overflows landfill sites. For example, many kitchen appliances are thrown away after only one year of use.",
+            "03": "Second, continuous shopping encourages impulse buying instead of lasting well-being. Attracted by online promotions, many families spend money on unnecessary goods, which leads to personal debt and financial strain. For example, many expensive kitchen machines are left unused in cabinets.",
+            "04": "In conclusion, despite short-term material comfort, overconsumption of household goods is a negative trend in the long run. Consumers need to prioritize durable products that can be repaired rather than replaced instead of following impulse buying trends.",
+            "05": "Nowadays, more and more consumers are buying a wide variety of household appliances. Although modern devices help reduce domestic chores, I believe this trend is mostly negative because it worsens environmental degradation and financial strain.\n\nFirst, excessive purchasing accelerates the depletion of natural resources and waste. When consumers constantly replace cheap products with new ones, mass production uses a lot of raw materials and creates electronic waste that overflows landfill sites. For example, many kitchen appliances are thrown away after only one year of use.\n\nSecond, continuous shopping encourages impulse buying instead of lasting well-being. Attracted by online promotions, many families spend money on unnecessary goods, which leads to personal debt and financial strain. For example, many expensive kitchen machines are left unused in cabinets.\n\nIn conclusion, despite short-term material comfort, overconsumption of household goods is a negative trend in the long run. Consumers need to prioritize durable products that can be repaired rather than replaced instead of following impulse buying trends.",
+            "06": "In recent years, the fast fashion industry has encouraged consumers around the world to purchase inexpensive clothing and discard it after only a short period of use. Although affordable garments offer temporary variety for shoppers, I firmly believe that this is a largely negative development due to severe environmental pollution and wasteful spending habits.\n\nFirstly, the rapid production and disposal of cheap clothing create serious ecological damage. When retailers release new styles every week, factories rely on mass production using synthetic fabrics and chemical dyes that pollute rivers and groundwater. Furthermore, because low-cost items have a short lifespan, millions of unwanted garments are thrown away each year and quickly overflow local landfill sites. For example, many synthetic jackets take decades to decompose, releasing harmful microplastics into soil and waterways. Consequently, fast fashion places unsustainable pressure on natural resources and ecosystems.\n\nSecondly, fast fashion promotes impulse buying and creates long-term financial strain for ordinary households. Constant social media advertisements and online flash sales make young consumers feel that their wardrobe is always outdated. As a result, people frequently buy poorly made outfits that they rarely wear instead of investing in a few durable essentials. Over time, these small recurring purchases accumulate into unnecessary personal debt without improving genuine comfort or happiness. Therefore, this throwaway mindset harms both personal budgets and mindful consumption.\n\nIn conclusion, while cheap trendy clothing seems convenient in the short term, its environmental and financial long-term consequences make it a clearly harmful trend. Consumers should adopt eco-friendly habits by choosing higher-quality items, repairing garments whenever possible, and supporting sustainable brands rather than chasing disposable fashion."
+          },
+          "stage06Brainstorm": {
+            "intro": "Paraphrase xu hướng thời trang nhanh giá rẻ; khẳng định quan điểm nghiêng về tiêu cực do ô nhiễm môi trường và chi tiêu lãng phí.",
+            "body1": "Sản xuất hàng loạt quần áo giá rẻ gây ô nhiễm nguồn nước và quá tải bãi rác (vải tổng hợp, thuốc nhuộm -> tuổi thọ ngắn -> vứt bỏ hàng loạt -> suy thoái sinh thái).",
+            "body2": "Quảng cáo trực tuyến thúc đẩy mua sắm bốc đồng và gây áp lực tài chính cá nhân (giảm giá chớp nhoáng -> mua đồ kém bền -> tích tụ nợ cá nhân -> tiêu dùng thiếu ý thức).",
+            "conclusion": "Khẳng định lại tác hại lâu dài và khuyến nghị chọn sản phẩm bền vững, sửa chữa thay vì thay mới."
+          },
+          "evaluations": {
+            "01": {
+              "stageId": "01",
+              "submittedAt": "2026-12-10T09:15:00.000Z",
+              "learnerText": "Nowadays, more and more consumers are buying a wide variety of household appliances. Although modern devices help reduce domestic chores, I believe this trend is mostly negative because it worsens environmental degradation and financial strain.",
+              "wordCount": 37,
+              "scores": {
+                "tr": 6,
+                "cc": 6,
+                "lr": 6,
+                "gra": 6,
+                "overallBand": 6
+              },
+              "passed": true,
+              "peelLogicScore": {
+                "pointClear": true,
+                "abcChainScore": 7,
+                "exampleRelevant": true,
+                "linkStrong": true,
+                "logicCommentVi": "Mở bài nêu rõ hai vế: thừa nhận lợi ích giảm việc nhà và khẳng định lập trường tiêu cực với 2 luận điểm chính."
+              },
+              "summaryVi": "Đạt Band 6.0: Paraphrase đề mạch lạc, lập trường rõ ràng và bám sát từ khóa mục tiêu.",
+              "criteriaFeedback": {
+                "trVi": "Trả lời trực diện câu hỏi positive/negative và nêu được hướng triển khai thân bài.",
+                "ccVi": "Liên kết hai mệnh đề tương phản bằng 'Although' tự nhiên, mạch ý rõ ràng.",
+                "lrVi": "Dùng đúng cụm từ chủ đề như household appliances, domestic chores, environmental degradation, financial strain.",
+                "graVi": "Câu phức và thì hiện tại tiếp diễn chính xác, không mắc lỗi ngữ pháp lớn."
+              },
+              "errors": [],
+              "modelUpgradeEn": "An increasing number of consumers are purchasing an extensive variety of household goods. Although modern appliances can lighten domestic chores, I believe this trend is predominantly negative because it exacerbates environmental degradation and household financial strain."
+            },
+            "02": {
+              "stageId": "02",
+              "submittedAt": "2026-12-11T09:20:00.000Z",
+              "learnerText": "First, excessive purchasing accelerates the depletion of natural resources and waste. When consumers constantly replace cheap products with new ones, mass production uses a lot of raw materials and creates electronic waste that overflows landfill sites. For example, many kitchen appliances are thrown away after only one year of use.",
+              "wordCount": 50,
+              "scores": {
+                "tr": 6,
+                "cc": 6,
+                "lr": 6,
+                "gra": 6,
+                "overallBand": 6
+              },
+              "passed": true,
+              "peelLogicScore": {
+                "pointClear": true,
+                "abcChainScore": 7.5,
+                "exampleRelevant": true,
+                "linkStrong": true,
+                "logicCommentVi": "Đủ cấu trúc PEEL và chuỗi nhân-quả A → B → C (mua đồ rẻ thay mới → sản xuất hàng loạt tốn tài nguyên → rác điện tử quá tải bãi rác)."
+              },
+              "summaryVi": "Đạt Band 6.0: Đoạn Thân bài 01 triển khai mạch lạc, ví dụ cụ thể và từ vựng phù hợp Band mục tiêu.",
+              "criteriaFeedback": {
+                "trVi": "Phát triển đúng trọng tâm tác hại môi trường và rác thải.",
+                "ccVi": "Sử dụng hiệu quả các từ nối First, When, For example.",
+                "lrVi": "Vận dụng tốt mass production, natural resources, electronic waste, landfill sites.",
+                "graVi": "Mệnh đề trạng ngữ và mệnh đề quan hệ 'that overflows' dùng chính xác."
+              },
+              "errors": [],
+              "modelUpgradeEn": "First, excessive purchasing accelerates resource depletion and industrial waste. When consumers continually replace inexpensive gadgets, mass production drains raw materials and generates toxic electronic waste that overwhelms local landfill sites. For instance, numerous kitchen appliances are discarded after barely a year of use."
+            },
+            "03": {
+              "stageId": "03",
+              "submittedAt": "2026-12-12T09:25:00.000Z",
+              "learnerText": "Second, continuous shopping encourages impulse buying instead of lasting well-being. Attracted by online promotions, many families spend money on unnecessary goods, which leads to personal debt and financial strain. For example, many expensive kitchen machines are left unused in cabinets.",
+              "wordCount": 42,
+              "scores": {
+                "tr": 6,
+                "cc": 6,
+                "lr": 6,
+                "gra": 6,
+                "overallBand": 6
+              },
+              "passed": true,
+              "peelLogicScore": {
+                "pointClear": true,
+                "abcChainScore": 7.5,
+                "exampleRelevant": true,
+                "linkStrong": true,
+                "logicCommentVi": "Luận điểm tài chính và mua sắm bốc đồng được giải thích theo đúng trình tự nguyên nhân-hệ quả."
+              },
+              "summaryVi": "Đạt Band 6.0: Diễn đạt rõ ràng, sử dụng tốt phân từ rút gọn 'Attracted by' và mệnh đề quan hệ nối ý.",
+              "criteriaFeedback": {
+                "trVi": "Bổ sung góc nhìn tài chính cá nhân cân xứng với đoạn Thân bài 01.",
+                "ccVi": "Liên kết mạch lạc nhờ 'Second', 'which leads to' và 'For example'.",
+                "lrVi": "Dùng đúng collocations impulse buying, personal debt, financial strain.",
+                "graVi": "Cấu trúc bị động và mệnh đề quan hệ không xác định đạt chuẩn Band 6.0."
+              },
+              "errors": [],
+              "modelUpgradeEn": "Second, constant shopping fosters impulse buying rather than lasting well-being. Enticed by online promotions, many households spend beyond their means on non-essential items, resulting in personal debt and financial strain. For example, costly kitchen gadgets frequently sit untouched in cupboards."
+            },
+            "04": {
+              "stageId": "04",
+              "submittedAt": "2026-12-12T10:10:00.000Z",
+              "learnerText": "In conclusion, despite short-term material comfort, overconsumption of household goods is a negative trend in the long run. Consumers need to prioritize durable products that can be repaired rather than replaced instead of following impulse buying trends.",
+              "wordCount": 38,
+              "scores": {
+                "tr": 6,
+                "cc": 6,
+                "lr": 6,
+                "gra": 6,
+                "overallBand": 6
+              },
+              "passed": true,
+              "peelLogicScore": {
+                "pointClear": true,
+                "abcChainScore": 7,
+                "exampleRelevant": true,
+                "linkStrong": true,
+                "logicCommentVi": "Kết luận khẳng định lại lập trường tiêu cực nhất quán với mở bài và đưa ra khuyến nghị hợp lý."
+              },
+              "summaryVi": "Đạt Band 6.0: Kết bài gọn, khẳng định rõ quan điểm và dùng tốt cụm mục tiêu.",
+              "criteriaFeedback": {
+                "trVi": "Khẳng định lại lập trường xuyên suốt và gợi mở giải pháp tiêu dùng bền vững.",
+                "ccVi": "Dùng 'In conclusion' và cấu trúc nhượng bộ 'despite' rõ ràng.",
+                "lrVi": "Dùng tốt material comfort, overconsumption, repair rather than replace.",
+                "graVi": "Câu ghép phức rõ nghĩa, chia động từ bị động chuẩn."
+              },
+              "errors": [],
+              "modelUpgradeEn": "In conclusion, despite transient material comfort, the overconsumption of household goods remains a negative trend over the long term. Consumers should prioritize durable products designed to be repaired rather than replaced instead of succumbing to impulse buying."
+            },
+            "05": {
+              "stageId": "05",
+              "submittedAt": "2026-12-13T14:00:00.000Z",
+              "learnerText": "Nowadays, more and more consumers are buying a wide variety of household appliances. Although modern devices help reduce domestic chores, I believe this trend is mostly negative because it worsens environmental degradation and financial strain.\n\nFirst, excessive purchasing accelerates the depletion of natural resources and waste. When consumers constantly replace cheap products with new ones, mass production uses a lot of raw materials and creates electronic waste that overflows landfill sites. For example, many kitchen appliances are thrown away after only one year of use.\n\nSecond, continuous shopping encourages impulse buying instead of lasting well-being. Attracted by online promotions, many families spend money on unnecessary goods, which leads to personal debt and financial strain. For example, many expensive kitchen machines are left unused in cabinets.\n\nIn conclusion, despite short-term material comfort, overconsumption of household goods is a negative trend in the long run. Consumers need to prioritize durable products that can be repaired rather than replaced instead of following impulse buying trends.",
+              "wordCount": 167,
+              "scores": {
+                "tr": 6,
+                "cc": 6,
+                "lr": 6,
+                "gra": 6,
+                "overallBand": 6
+              },
+              "passed": true,
+              "peelLogicScore": {
+                "pointClear": true,
+                "abcChainScore": 7.5,
+                "exampleRelevant": true,
+                "linkStrong": true,
+                "logicCommentVi": "Bài hoàn chỉnh 4 đoạn thống nhất lập trường từ mở bài đến kết luận, mạch lập luận PEEL liên kết chặt."
+              },
+              "summaryVi": "Đạt Band 6.0: Toàn bài 4 đoạn rõ bố cục, giữ vững mạch lập luận A → B → C và từ vựng học thuật.",
+              "criteriaFeedback": {
+                "trVi": "Đủ mở bài, 2 thân bài triển khai 2 khía cạnh riêng biệt và kết luận nhất quán.",
+                "ccVi": "Phân đoạn rõ ràng, các từ nối chuyển đoạn mượt mà.",
+                "lrVi": "Vận dụng nhất quán bộ từ vựng chủ đề tiêu dùng và môi trường.",
+                "graVi": "Cấu trúc câu đa dạng, kiểm soát ngữ pháp ổn định ở mức Band 6.0."
+              },
+              "errors": [],
+              "modelUpgradeEn": "An increasing number of consumers are purchasing an extensive variety of household goods. While modern appliances lighten domestic chores, I contend that this trend is predominantly negative as it worsens environmental degradation and financial strain."
+            },
+            "06": {
+              "stageId": "06",
+              "submittedAt": "2026-12-14T18:00:00.000Z",
+              "learnerText": "In recent years, the fast fashion industry has encouraged consumers around the world to purchase inexpensive clothing and discard it after only a short period of use. Although affordable garments offer temporary variety for shoppers, I firmly believe that this is a largely negative development due to severe environmental pollution and wasteful spending habits.\n\nFirstly, the rapid production and disposal of cheap clothing create serious ecological damage. When retailers release new styles every week, factories rely on mass production using synthetic fabrics and chemical dyes that pollute rivers and groundwater. Furthermore, because low-cost items have a short lifespan, millions of unwanted garments are thrown away each year and quickly overflow local landfill sites. For example, many synthetic jackets take decades to decompose, releasing harmful microplastics into soil and waterways. Consequently, fast fashion places unsustainable pressure on natural resources and ecosystems.\n\nSecondly, fast fashion promotes impulse buying and creates long-term financial strain for ordinary households. Constant social media advertisements and online flash sales make young consumers feel that their wardrobe is always outdated. As a result, people frequently buy poorly made outfits that they rarely wear instead of investing in a few durable essentials. Over time, these small recurring purchases accumulate into unnecessary personal debt without improving genuine comfort or happiness. Therefore, this throwaway mindset harms both personal budgets and mindful consumption.\n\nIn conclusion, while cheap trendy clothing seems convenient in the short term, its environmental and financial long-term consequences make it a clearly harmful trend. Consumers should adopt eco-friendly habits by choosing higher-quality items, repairing garments whenever possible, and supporting sustainable brands rather than chasing disposable fashion.",
+              "wordCount": 265,
+              "scores": {
+                "tr": 6,
+                "cc": 6,
+                "lr": 6,
+                "gra": 6,
+                "overallBand": 6
+              },
+              "passed": true,
+              "peelLogicScore": {
+                "pointClear": true,
+                "abcChainScore": 8,
+                "exampleRelevant": true,
+                "linkStrong": true,
+                "logicCommentVi": "Bài tự viết độc lập về thời trang nhanh đủ độ dài >250 từ, áp dụng đúng PEEL + chuỗi A → B → C và bộ từ vựng chủ đề."
+              },
+              "summaryVi": "Đạt Band 6.0: Hoàn thành xuất sắc cả 6 bước viết bài đầu tiên với bài tự viết độc lập đầy đủ lập luận và độ dài chuẩn thi IELTS.",
+              "criteriaFeedback": {
+                "trVi": "Trả lời đầy đủ đề thời trang nhanh, phát triển cân đối 2 đoạn thân bài về môi trường và tài chính cá nhân.",
+                "ccVi": "Các phương tiện liên kết Firstly, Furthermore, Consequently, Secondly, As a result, In conclusion sử dụng hiệu quả.",
+                "lrVi": "Chuyển hóa tốt từ vựng mass production, short lifespan, landfill sites, impulse buying, financial strain, mindful consumption sang đề mới.",
+                "graVi": "Câu phức, mệnh đề quan hệ và cụm phân từ chính xác, độ dài 265 từ đạt yêu cầu."
+              },
+              "errors": [],
+              "modelUpgradeEn": "In recent years, fast fashion has prompted consumers worldwide to purchase inexpensive garments and discard them rapidly. While budget-friendly clothing provides transient variety, I firmly contend that this trend is predominantly detrimental owing to ecological degradation and impulsive household spending."
+            }
+          },
+          "evaluationHistory": [
+            {
+              "stageId": "01",
+              "submittedAt": "2026-12-10T09:15:00.000Z",
+              "learnerText": "Nowadays, more and more consumers are buying a wide variety of household appliances. Although modern devices help reduce domestic chores, I believe this trend is mostly negative because it worsens environmental degradation and financial strain.",
+              "wordCount": 37,
+              "scores": {
+                "tr": 6,
+                "cc": 6,
+                "lr": 6,
+                "gra": 6,
+                "overallBand": 6
+              },
+              "passed": true,
+              "peelLogicScore": {
+                "pointClear": true,
+                "abcChainScore": 7,
+                "exampleRelevant": true,
+                "linkStrong": true,
+                "logicCommentVi": "Mở bài nêu rõ hai vế: thừa nhận lợi ích giảm việc nhà và khẳng định lập trường tiêu cực với 2 luận điểm chính."
+              },
+              "summaryVi": "Đạt Band 6.0: Paraphrase đề mạch lạc, lập trường rõ ràng và bám sát từ khóa mục tiêu.",
+              "criteriaFeedback": {
+                "trVi": "Trả lời trực diện câu hỏi positive/negative và nêu được hướng triển khai thân bài.",
+                "ccVi": "Liên kết hai mệnh đề tương phản bằng 'Although' tự nhiên, mạch ý rõ ràng.",
+                "lrVi": "Dùng đúng cụm từ chủ đề như household appliances, domestic chores, environmental degradation, financial strain.",
+                "graVi": "Câu phức và thì hiện tại tiếp diễn chính xác, không mắc lỗi ngữ pháp lớn."
+              },
+              "errors": [],
+              "modelUpgradeEn": "An increasing number of consumers are purchasing an extensive variety of household goods. Although modern appliances can lighten domestic chores, I believe this trend is predominantly negative because it exacerbates environmental degradation and household financial strain."
+            },
+            {
+              "stageId": "02",
+              "submittedAt": "2026-12-11T09:20:00.000Z",
+              "learnerText": "First, excessive purchasing accelerates the depletion of natural resources and waste. When consumers constantly replace cheap products with new ones, mass production uses a lot of raw materials and creates electronic waste that overflows landfill sites. For example, many kitchen appliances are thrown away after only one year of use.",
+              "wordCount": 50,
+              "scores": {
+                "tr": 6,
+                "cc": 6,
+                "lr": 6,
+                "gra": 6,
+                "overallBand": 6
+              },
+              "passed": true,
+              "peelLogicScore": {
+                "pointClear": true,
+                "abcChainScore": 7.5,
+                "exampleRelevant": true,
+                "linkStrong": true,
+                "logicCommentVi": "Đủ cấu trúc PEEL và chuỗi nhân-quả A → B → C (mua đồ rẻ thay mới → sản xuất hàng loạt tốn tài nguyên → rác điện tử quá tải bãi rác)."
+              },
+              "summaryVi": "Đạt Band 6.0: Đoạn Thân bài 01 triển khai mạch lạc, ví dụ cụ thể và từ vựng phù hợp Band mục tiêu.",
+              "criteriaFeedback": {
+                "trVi": "Phát triển đúng trọng tâm tác hại môi trường và rác thải.",
+                "ccVi": "Sử dụng hiệu quả các từ nối First, When, For example.",
+                "lrVi": "Vận dụng tốt mass production, natural resources, electronic waste, landfill sites.",
+                "graVi": "Mệnh đề trạng ngữ và mệnh đề quan hệ 'that overflows' dùng chính xác."
+              },
+              "errors": [],
+              "modelUpgradeEn": "First, excessive purchasing accelerates resource depletion and industrial waste. When consumers continually replace inexpensive gadgets, mass production drains raw materials and generates toxic electronic waste that overwhelms local landfill sites. For instance, numerous kitchen appliances are discarded after barely a year of use."
+            },
+            {
+              "stageId": "03",
+              "submittedAt": "2026-12-12T09:25:00.000Z",
+              "learnerText": "Second, continuous shopping encourages impulse buying instead of lasting well-being. Attracted by online promotions, many families spend money on unnecessary goods, which leads to personal debt and financial strain. For example, many expensive kitchen machines are left unused in cabinets.",
+              "wordCount": 42,
+              "scores": {
+                "tr": 6,
+                "cc": 6,
+                "lr": 6,
+                "gra": 6,
+                "overallBand": 6
+              },
+              "passed": true,
+              "peelLogicScore": {
+                "pointClear": true,
+                "abcChainScore": 7.5,
+                "exampleRelevant": true,
+                "linkStrong": true,
+                "logicCommentVi": "Luận điểm tài chính và mua sắm bốc đồng được giải thích theo đúng trình tự nguyên nhân-hệ quả."
+              },
+              "summaryVi": "Đạt Band 6.0: Diễn đạt rõ ràng, sử dụng tốt phân từ rút gọn 'Attracted by' và mệnh đề quan hệ nối ý.",
+              "criteriaFeedback": {
+                "trVi": "Bổ sung góc nhìn tài chính cá nhân cân xứng với đoạn Thân bài 01.",
+                "ccVi": "Liên kết mạch lạc nhờ 'Second', 'which leads to' và 'For example'.",
+                "lrVi": "Dùng đúng collocations impulse buying, personal debt, financial strain.",
+                "graVi": "Cấu trúc bị động và mệnh đề quan hệ không xác định đạt chuẩn Band 6.0."
+              },
+              "errors": [],
+              "modelUpgradeEn": "Second, constant shopping fosters impulse buying rather than lasting well-being. Enticed by online promotions, many households spend beyond their means on non-essential items, resulting in personal debt and financial strain. For example, costly kitchen gadgets frequently sit untouched in cupboards."
+            },
+            {
+              "stageId": "04",
+              "submittedAt": "2026-12-12T10:10:00.000Z",
+              "learnerText": "In conclusion, despite short-term material comfort, overconsumption of household goods is a negative trend in the long run. Consumers need to prioritize durable products that can be repaired rather than replaced instead of following impulse buying trends.",
+              "wordCount": 38,
+              "scores": {
+                "tr": 6,
+                "cc": 6,
+                "lr": 6,
+                "gra": 6,
+                "overallBand": 6
+              },
+              "passed": true,
+              "peelLogicScore": {
+                "pointClear": true,
+                "abcChainScore": 7,
+                "exampleRelevant": true,
+                "linkStrong": true,
+                "logicCommentVi": "Kết luận khẳng định lại lập trường tiêu cực nhất quán với mở bài và đưa ra khuyến nghị hợp lý."
+              },
+              "summaryVi": "Đạt Band 6.0: Kết bài gọn, khẳng định rõ quan điểm và dùng tốt cụm mục tiêu.",
+              "criteriaFeedback": {
+                "trVi": "Khẳng định lại lập trường xuyên suốt và gợi mở giải pháp tiêu dùng bền vững.",
+                "ccVi": "Dùng 'In conclusion' và cấu trúc nhượng bộ 'despite' rõ ràng.",
+                "lrVi": "Dùng tốt material comfort, overconsumption, repair rather than replace.",
+                "graVi": "Câu ghép phức rõ nghĩa, chia động từ bị động chuẩn."
+              },
+              "errors": [],
+              "modelUpgradeEn": "In conclusion, despite transient material comfort, the overconsumption of household goods remains a negative trend over the long term. Consumers should prioritize durable products designed to be repaired rather than replaced instead of succumbing to impulse buying."
+            },
+            {
+              "stageId": "05",
+              "submittedAt": "2026-12-13T14:00:00.000Z",
+              "learnerText": "Nowadays, more and more consumers are buying a wide variety of household appliances. Although modern devices help reduce domestic chores, I believe this trend is mostly negative because it worsens environmental degradation and financial strain.\n\nFirst, excessive purchasing accelerates the depletion of natural resources and waste. When consumers constantly replace cheap products with new ones, mass production uses a lot of raw materials and creates electronic waste that overflows landfill sites. For example, many kitchen appliances are thrown away after only one year of use.\n\nSecond, continuous shopping encourages impulse buying instead of lasting well-being. Attracted by online promotions, many families spend money on unnecessary goods, which leads to personal debt and financial strain. For example, many expensive kitchen machines are left unused in cabinets.\n\nIn conclusion, despite short-term material comfort, overconsumption of household goods is a negative trend in the long run. Consumers need to prioritize durable products that can be repaired rather than replaced instead of following impulse buying trends.",
+              "wordCount": 167,
+              "scores": {
+                "tr": 6,
+                "cc": 6,
+                "lr": 6,
+                "gra": 6,
+                "overallBand": 6
+              },
+              "passed": true,
+              "peelLogicScore": {
+                "pointClear": true,
+                "abcChainScore": 7.5,
+                "exampleRelevant": true,
+                "linkStrong": true,
+                "logicCommentVi": "Bài hoàn chỉnh 4 đoạn thống nhất lập trường từ mở bài đến kết luận, mạch lập luận PEEL liên kết chặt."
+              },
+              "summaryVi": "Đạt Band 6.0: Toàn bài 4 đoạn rõ bố cục, giữ vững mạch lập luận A → B → C và từ vựng học thuật.",
+              "criteriaFeedback": {
+                "trVi": "Đủ mở bài, 2 thân bài triển khai 2 khía cạnh riêng biệt và kết luận nhất quán.",
+                "ccVi": "Phân đoạn rõ ràng, các từ nối chuyển đoạn mượt mà.",
+                "lrVi": "Vận dụng nhất quán bộ từ vựng chủ đề tiêu dùng và môi trường.",
+                "graVi": "Cấu trúc câu đa dạng, kiểm soát ngữ pháp ổn định ở mức Band 6.0."
+              },
+              "errors": [],
+              "modelUpgradeEn": "An increasing number of consumers are purchasing an extensive variety of household goods. While modern appliances lighten domestic chores, I contend that this trend is predominantly negative as it worsens environmental degradation and financial strain."
+            },
+            {
+              "stageId": "06",
+              "submittedAt": "2026-12-14T18:00:00.000Z",
+              "learnerText": "In recent years, the fast fashion industry has encouraged consumers around the world to purchase inexpensive clothing and discard it after only a short period of use. Although affordable garments offer temporary variety for shoppers, I firmly believe that this is a largely negative development due to severe environmental pollution and wasteful spending habits.\n\nFirstly, the rapid production and disposal of cheap clothing create serious ecological damage. When retailers release new styles every week, factories rely on mass production using synthetic fabrics and chemical dyes that pollute rivers and groundwater. Furthermore, because low-cost items have a short lifespan, millions of unwanted garments are thrown away each year and quickly overflow local landfill sites. For example, many synthetic jackets take decades to decompose, releasing harmful microplastics into soil and waterways. Consequently, fast fashion places unsustainable pressure on natural resources and ecosystems.\n\nSecondly, fast fashion promotes impulse buying and creates long-term financial strain for ordinary households. Constant social media advertisements and online flash sales make young consumers feel that their wardrobe is always outdated. As a result, people frequently buy poorly made outfits that they rarely wear instead of investing in a few durable essentials. Over time, these small recurring purchases accumulate into unnecessary personal debt without improving genuine comfort or happiness. Therefore, this throwaway mindset harms both personal budgets and mindful consumption.\n\nIn conclusion, while cheap trendy clothing seems convenient in the short term, its environmental and financial long-term consequences make it a clearly harmful trend. Consumers should adopt eco-friendly habits by choosing higher-quality items, repairing garments whenever possible, and supporting sustainable brands rather than chasing disposable fashion.",
+              "wordCount": 265,
+              "scores": {
+                "tr": 6,
+                "cc": 6,
+                "lr": 6,
+                "gra": 6,
+                "overallBand": 6
+              },
+              "passed": true,
+              "peelLogicScore": {
+                "pointClear": true,
+                "abcChainScore": 8,
+                "exampleRelevant": true,
+                "linkStrong": true,
+                "logicCommentVi": "Bài tự viết độc lập về thời trang nhanh đủ độ dài >250 từ, áp dụng đúng PEEL + chuỗi A → B → C và bộ từ vựng chủ đề."
+              },
+              "summaryVi": "Đạt Band 6.0: Hoàn thành xuất sắc cả 6 bước viết bài đầu tiên với bài tự viết độc lập đầy đủ lập luận và độ dài chuẩn thi IELTS.",
+              "criteriaFeedback": {
+                "trVi": "Trả lời đầy đủ đề thời trang nhanh, phát triển cân đối 2 đoạn thân bài về môi trường và tài chính cá nhân.",
+                "ccVi": "Các phương tiện liên kết Firstly, Furthermore, Consequently, Secondly, As a result, In conclusion sử dụng hiệu quả.",
+                "lrVi": "Chuyển hóa tốt từ vựng mass production, short lifespan, landfill sites, impulse buying, financial strain, mindful consumption sang đề mới.",
+                "graVi": "Câu phức, mệnh đề quan hệ và cụm phân từ chính xác, độ dài 265 từ đạt yêu cầu."
+              },
+              "errors": [],
+              "modelUpgradeEn": "In recent years, fast fashion has prompted consumers worldwide to purchase inexpensive garments and discard them rapidly. While budget-friendly clothing provides transient variety, I firmly contend that this trend is predominantly detrimental owing to ecological degradation and impulsive household spending."
+            }
+          ]
         }
       },
       "accessUpdatedAt": "2026-12-07T02:25:06.551Z"

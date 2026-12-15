@@ -4,6 +4,7 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  limit,
   onSnapshot,
   orderBy,
   query,
@@ -17,6 +18,7 @@ import { db, handleFirestoreError, OperationType } from '../firebase';
 import type {
   AdminAccessAction,
   BandLevelRecord,
+  IELTSTopic,
   LearnerAccessStatus,
   LearnerProfile,
   StageId,
@@ -33,11 +35,20 @@ import {
   getRequiredTopicsForLevel,
   normalizeIeltsBand,
 } from './bandRules';
+import {
+  applyTeacherStageUpdate,
+  mergeTopicProgress,
+  repairLearnerConsistency,
+} from './progressMerge';
 
 const LEARNERS_COLLECTION = 'learners';
 const ID_REGEX = /^[a-zA-Z0-9_-]+$/;
 
-function createInitialTopicProgress(topicId: string, approachId: string): TopicProgress {
+function createInitialTopicProgress(
+  topicId: string,
+  approachId: string,
+  progressResetAt?: string
+): TopicProgress {
   return {
     topicId,
     selectedApproachId: approachId,
@@ -54,6 +65,7 @@ function createInitialTopicProgress(topicId: string, approachId: string): TopicP
     drafts: {},
     evaluations: {},
     evaluationHistory: [],
+    ...(progressResetAt ? { progressResetAt } : {}),
   };
 }
 
@@ -165,6 +177,7 @@ export async function upsertFirestoreLearnerOnLogin(
     dob: string;
     currentBand: number;
     targetBand: number;
+    clientSnapshot?: Partial<LearnerProfile>;
   }
 ): Promise<{ learner: LearnerProfile; action: 'register' | 'login' }> {
   const uid = user.uid;
@@ -222,14 +235,42 @@ export async function upsertFirestoreLearnerOnLogin(
       }
     }
 
+    const mergedTopicProgress: Record<string, TopicProgress> = {
+      ...(existing.topicProgress || {}),
+    };
+    if (payload.clientSnapshot?.topicProgress) {
+      Object.entries(payload.clientSnapshot.topicProgress).forEach(([tId, cProg]) => {
+        const merged = mergeTopicProgress(
+          mergedTopicProgress[tId],
+          cProg,
+          existing.lastActiveAt,
+          payload.clientSnapshot?.lastActiveAt
+        );
+        if (merged) {
+          mergedTopicProgress[tId] = merged;
+        }
+      });
+    }
+
+    const baseUpdated: LearnerProfile = {
+      ...existing,
+      fullName: cleanName,
+      dob: cleanDob,
+      activeTopicId: existing.activeTopicId || payload.clientSnapshot?.activeTopicId || BUILTIN_TOPICS[0].id,
+      topicProgress: mergedTopicProgress,
+      lastActiveAt: nowIso,
+    };
+    const repairedExisting = repairLearnerConsistency(baseUpdated, BUILTIN_TOPICS).learner;
+    const resolvedActiveTopicId = normalizeValidId(repairedExisting.activeTopicId);
+
     const updatePayload = sanitizeForFirestore({
       fullName: cleanName,
       dob: cleanDob,
-      currentBand: existing.currentBand,
-      targetBand: existing.targetBand,
-      activeTopicId: normalizeValidId(existing.activeTopicId),
-      topicProgress: existing.topicProgress,
-      ...(existing.levelHistory ? { levelHistory: existing.levelHistory.slice(-20) } : {}),
+      currentBand: repairedExisting.currentBand,
+      targetBand: repairedExisting.targetBand,
+      activeTopicId: resolvedActiveTopicId,
+      topicProgress: repairedExisting.topicProgress,
+      ...(repairedExisting.levelHistory ? { levelHistory: repairedExisting.levelHistory.slice(-20) } : {}),
       lastActiveAt: nowIso,
       updatedAt: serverTimestamp(),
     });
@@ -243,21 +284,61 @@ export async function upsertFirestoreLearnerOnLogin(
     return {
       action: 'login',
       learner: {
-        ...existing,
-        fullName: cleanName,
-        dob: cleanDob,
-        lastActiveAt: nowIso,
+        ...repairedExisting,
+        activeTopicId: resolvedActiveTopicId,
       },
     };
   }
 
   const firstTopic = getRequiredTopicsForLevel(BUILTIN_TOPICS, parsedTarget)[0] || BUILTIN_TOPICS[0];
-  const initialTopicProgress: Record<string, TopicProgress> = {
+  let initialTopicProgress: Record<string, TopicProgress> = {
     [firstTopic.id]: createInitialTopicProgress(
       firstTopic.id,
       firstTopic.approaches[0]?.id || ''
     ),
   };
+  let initialActiveTopicId = firstTopic.id;
+
+  if (payload.clientSnapshot?.topicProgress) {
+    Object.entries(payload.clientSnapshot.topicProgress).forEach(([tId, cProg]) => {
+      const merged = mergeTopicProgress(
+        initialTopicProgress[tId],
+        cProg,
+        nowIso,
+        payload.clientSnapshot?.lastActiveAt
+      );
+      if (merged) {
+        initialTopicProgress[tId] = merged;
+      }
+    });
+    if (payload.clientSnapshot.activeTopicId) {
+      initialActiveTopicId = payload.clientSnapshot.activeTopicId;
+    }
+  }
+
+  const repairedInitial = repairLearnerConsistency(
+    {
+      id: uid,
+      ownerUid: uid,
+      fullName: cleanName,
+      email: cleanEmail,
+      dob: cleanDob,
+      currentBand: cleanCurrentBand,
+      targetBand: parsedTarget,
+      isDemo: false,
+      accessStatus: 'pending',
+      expiresAt: '',
+      grantedMonths: 0,
+      createdAt: nowIso,
+      lastActiveAt: nowIso,
+      activeTopicId: initialActiveTopicId,
+      topicProgress: initialTopicProgress,
+    },
+    BUILTIN_TOPICS
+  ).learner;
+
+  initialActiveTopicId = normalizeValidId(repairedInitial.activeTopicId);
+  initialTopicProgress = repairedInitial.topicProgress;
 
   const createPayload = sanitizeForFirestore({
     id: uid,
@@ -271,7 +352,7 @@ export async function upsertFirestoreLearnerOnLogin(
     accessStatus: 'pending' as LearnerAccessStatus,
     expiresAt: '',
     grantedMonths: 0,
-    activeTopicId: normalizeValidId(firstTopic.id),
+    activeTopicId: initialActiveTopicId,
     topicProgress: initialTopicProgress,
     lastActiveAt: nowIso,
     createdAt: serverTimestamp(),
@@ -287,20 +368,8 @@ export async function upsertFirestoreLearnerOnLogin(
   return {
     action: 'register',
     learner: {
-      id: uid,
-      ownerUid: uid,
-      fullName: cleanName,
-      email: cleanEmail,
-      dob: cleanDob,
-      currentBand: cleanCurrentBand,
-      targetBand: parsedTarget,
-      isDemo: false,
-      accessStatus: 'pending',
-      expiresAt: '',
-      grantedMonths: 0,
-      createdAt: nowIso,
-      lastActiveAt: nowIso,
-      activeTopicId: firstTopic.id,
+      ...repairedInitial,
+      activeTopicId: initialActiveTopicId,
       topicProgress: initialTopicProgress,
     },
   };
@@ -443,7 +512,8 @@ export async function promoteFirestoreLearnerBand(
     nextLevelTopics.forEach((tTopic) => {
       clonedProgress[tTopic.id] = createInitialTopicProgress(
         tTopic.id,
-        tTopic.approaches[0]?.id || ''
+        tTopic.approaches[0]?.id || '',
+        nowIso
       );
     });
   } else {
@@ -492,7 +562,7 @@ export function subscribeAllFirestoreLearners(
   onUpdate: (learners: LearnerProfile[]) => void,
   onError?: (err: unknown) => void
 ): () => void {
-  const q = query(collection(db, LEARNERS_COLLECTION), orderBy('lastActiveAt', 'desc'));
+  const q = query(collection(db, LEARNERS_COLLECTION), orderBy('lastActiveAt', 'desc'), limit(200));
   return onSnapshot(
     q,
     (snapshot) => {
@@ -522,29 +592,26 @@ export async function deleteFirestoreLearner(learnerId: string): Promise<void> {
 
 export async function resetFirestoreLearnerStage(
   learner: LearnerProfile,
-  targetStage: StageId
+  targetStage: StageId,
+  topicId?: string,
+  allTopics: IELTSTopic[] = BUILTIN_TOPICS
 ): Promise<LearnerProfile> {
-  const uid = learner.id;
+  const uid = learner.ownerUid || learner.id;
   const docPath = `${LEARNERS_COLLECTION}/${uid}`;
-  const nowIso = new Date().toISOString();
-  const clonedProgress: Record<string, TopicProgress> = structuredClone(
-    learner.topicProgress || {}
+  const updated = applyTeacherStageUpdate(
+    learner,
+    targetStage,
+    topicId,
+    allTopics.length > 0 ? allTopics : BUILTIN_TOPICS
   );
-  const tId = learner.activeTopicId;
-  if (clonedProgress[tId]) {
-    clonedProgress[tId].unlockedStage = targetStage;
-    if (targetStage === '00A') {
-      clonedProgress[tId].stage00ACompleted = false;
-    }
-  }
 
   try {
     await updateDoc(
       doc(db, LEARNERS_COLLECTION, uid),
       sanitizeForFirestore({
-        activeTopicId: normalizeValidId(tId),
-        topicProgress: clonedProgress,
-        lastActiveAt: nowIso,
+        activeTopicId: normalizeValidId(updated.activeTopicId),
+        topicProgress: updated.topicProgress,
+        lastActiveAt: updated.lastActiveAt,
         updatedAt: serverTimestamp(),
       })
     );
@@ -552,11 +619,7 @@ export async function resetFirestoreLearnerStage(
     handleFirestoreError(error, OperationType.UPDATE, docPath);
   }
 
-  return {
-    ...learner,
-    topicProgress: clonedProgress,
-    lastActiveAt: nowIso,
-  };
+  return updated;
 }
 
 export function subscribeFirestoreLearner(
@@ -590,7 +653,7 @@ export async function updateFirestoreLearnerAccess(
   action: AdminAccessAction,
   monthsOrOptions?: number | AdminAccessMutationOptions
 ): Promise<LearnerProfile> {
-  const uid = learner.id;
+  const uid = learner.ownerUid || learner.id;
   const docPath = `${LEARNERS_COLLECTION}/${uid}`;
   const options: AdminAccessMutationOptions =
     typeof monthsOrOptions === 'number' ? { months: monthsOrOptions } : monthsOrOptions || {};

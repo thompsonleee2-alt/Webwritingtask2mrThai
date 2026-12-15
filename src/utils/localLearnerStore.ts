@@ -26,6 +26,12 @@ import {
   getRequiredTopicsForLevel,
   normalizeIeltsBand,
 } from './bandRules';
+import {
+  applyTeacherStageUpdate,
+  mergeLearnerProfiles,
+  mergeTopicProgress,
+  repairLearnerConsistency,
+} from './progressMerge';
 
 const LOCAL_DB_KEY = 't2_local_learners_fallback_v3';
 const LEGACY_LOCAL_DB_KEY = 't2_local_learners_fallback_v2';
@@ -43,7 +49,11 @@ const OWNER_SALT = 'lqt_ielts_studio_2026_salt';
 const OWNER_HASH_HEX =
   '399939c8ca31fe3a6560d7cb9c4209b4436c0672d3d8763b3684f623498b7615511b437c7e1116be4954ea7bdc7fbee983a7502e5887bb278bfa09879e273058';
 
-function createInitialTopicProgress(topicId: string, approachId: string): TopicProgress {
+function createInitialTopicProgress(
+  topicId: string,
+  approachId: string,
+  progressResetAt?: string
+): TopicProgress {
   return {
     topicId,
     selectedApproachId: approachId,
@@ -60,6 +70,7 @@ function createInitialTopicProgress(topicId: string, approachId: string): TopicP
     drafts: {},
     evaluations: {},
     evaluationHistory: [],
+    ...(progressResetAt ? { progressResetAt } : {}),
   };
 }
 
@@ -384,13 +395,15 @@ export function localLoginLearner(payload: {
   const learners = loadLocalLearners();
 
   if (payload.learnerId) {
-    const found = learners.find((l) => l.id === payload.learnerId);
-    if (!found) {
+    const idx = learners.findIndex((l) => l.id === payload.learnerId);
+    if (idx < 0) {
       throw new Error('Không tìm thấy hồ sơ học viên này.');
     }
-    found.lastActiveAt = new Date().toISOString();
+    const repairedFound = repairLearnerConsistency(learners[idx], BUILTIN_TOPICS).learner;
+    repairedFound.lastActiveAt = new Date().toISOString();
+    learners[idx] = repairedFound;
     saveLocalLearners(learners);
-    return found;
+    return repairedFound;
   }
 
   const cleanName = (payload.fullName || '').trim();
@@ -411,8 +424,9 @@ export function localLoginLearner(payload: {
     );
   }
 
-  const existing = learners.find((l) => l.email.toLowerCase() === cleanEmail);
-  if (existing) {
+  const existingIdx = learners.findIndex((l) => l.email.toLowerCase() === cleanEmail);
+  if (existingIdx >= 0) {
+    const existing = learners[existingIdx];
     const existingCurrent = normalizeIeltsBand(existing.currentBand);
     const existingTarget = normalizeIeltsBand(existing.targetBand);
     const wantsHigherLevel =
@@ -433,9 +447,11 @@ export function localLoginLearner(payload: {
 
     existing.fullName = cleanName;
     existing.dob = cleanDob;
-    existing.lastActiveAt = new Date().toISOString();
+    const repairedExisting = repairLearnerConsistency(existing, BUILTIN_TOPICS).learner;
+    repairedExisting.lastActiveAt = new Date().toISOString();
+    learners[existingIdx] = repairedExisting;
     saveLocalLearners(learners);
-    return existing;
+    return repairedExisting;
   }
 
   const now = new Date().toISOString();
@@ -451,7 +467,6 @@ export function localLoginLearner(payload: {
     accessStatus: 'pending',
     expiresAt: '',
     grantedMonths: 0,
-    accessUpdatedAt: now,
     createdAt: now,
     lastActiveAt: now,
     activeTopicId: firstTopic.id,
@@ -470,16 +485,48 @@ export function localLoginLearner(payload: {
 export function localSyncLearner(
   id: string,
   activeTopicId: string,
-  topicProgress: Record<string, TopicProgress>
+  topicProgress: Record<string, TopicProgress>,
+  fallbackLearner?: LearnerProfile
 ): LearnerProfile | null {
   const learners = loadLocalLearners();
-  const learner = learners.find((l) => l.id === id);
-  if (!learner) return null;
-  if (activeTopicId) learner.activeTopicId = activeTopicId;
-  if (topicProgress) learner.topicProgress = topicProgress;
-  learner.lastActiveAt = new Date().toISOString();
+  let idx = learners.findIndex(
+    (l) =>
+      l.id === id ||
+      (fallbackLearner?.email && l.email.toLowerCase() === fallbackLearner.email.toLowerCase())
+  );
+  if (idx < 0 && fallbackLearner && !fallbackLearner.isDemo) {
+    learners.push(fallbackLearner);
+    idx = learners.length - 1;
+  }
+  if (idx < 0) return null;
+  const learner = learners[idx];
+  const nowIso = new Date().toISOString();
+  const nextActiveTopicId = activeTopicId || learner.activeTopicId;
+
+  const mergedProgress: Record<string, TopicProgress> = {
+    ...(learner.topicProgress || {}),
+  };
+  Object.entries(topicProgress || {}).forEach(([tId, prog]) => {
+    const merged = mergeTopicProgress(
+      mergedProgress[tId],
+      prog,
+      learner.lastActiveAt,
+      nowIso
+    );
+    if (merged) {
+      mergedProgress[tId] = merged;
+    }
+  });
+
+  const updated: LearnerProfile = {
+    ...learner,
+    activeTopicId: nextActiveTopicId,
+    topicProgress: mergedProgress,
+    lastActiveAt: nowIso,
+  };
+  learners[idx] = updated;
   saveLocalLearners(learners);
-  return learner;
+  return updated;
 }
 
 export function localPromoteBand(
@@ -579,11 +626,13 @@ export function localPromoteBand(
   learner.currentBand = achievedBand;
   learner.targetBand = requestedTarget;
 
+  const promotionNowIso = new Date().toISOString();
   if (prevTierKey === nextTierKey) {
     nextLevelTopics.forEach((tTopic) => {
       learner.topicProgress[tTopic.id] = createInitialTopicProgress(
         tTopic.id,
-        tTopic.approaches[0]?.id || ''
+        tTopic.approaches[0]?.id || '',
+        promotionNowIso
       );
     });
   } else {
@@ -600,7 +649,7 @@ export function localPromoteBand(
   if (nextLevelTopics[0]) {
     learner.activeTopicId = nextLevelTopics[0].id;
   }
-  learner.lastActiveAt = new Date().toISOString();
+  learner.lastActiveAt = promotionNowIso;
   saveLocalLearners(learners);
   return learner;
 }
@@ -697,18 +746,43 @@ export function localDeleteLearner(id: string, email?: string): boolean {
   return true;
 }
 
-export function localUpsertLearnerSnapshot(learner: LearnerProfile): void {
-  if (learner.isDemo) return;
+export function localFindLearnerSnapshot(
+  id?: string,
+  email?: string
+): LearnerProfile | null {
+  const cleanId = (id || '').trim();
+  const cleanEmail = (email || '').trim().toLowerCase();
+  if (!cleanId && !cleanEmail) return null;
+  const learners = loadLocalLearners();
+  const found = learners.find(
+    (l) =>
+      !l.isDemo &&
+      ((cleanId && l.id === cleanId) ||
+        (cleanEmail && l.email.trim().toLowerCase() === cleanEmail))
+  );
+  return found || null;
+}
+
+export function localUpsertLearnerSnapshot(
+  learner: LearnerProfile,
+  options?: { allowForceReset?: boolean }
+): LearnerProfile {
+  if (learner.isDemo) return learner;
   const learners = loadLocalLearners();
   const idx = learners.findIndex(
     (l) => l.id === learner.id || l.email.toLowerCase() === learner.email.toLowerCase()
   );
+  let resolved = learner;
   if (idx >= 0) {
-    learners[idx] = { ...learners[idx], ...learner };
+    resolved = options?.allowForceReset
+      ? { ...learners[idx], ...learner }
+      : mergeLearnerProfiles(learners[idx], learner);
+    learners[idx] = resolved;
   } else {
-    learners.push(learner);
+    learners.push(resolved);
   }
   saveLocalLearners(learners);
+  return resolved;
 }
 
 export function localUpdateLearnerAccess(
@@ -773,19 +847,29 @@ export function localCheckLearnerAccessStatus(
   };
 }
 
-export function localResetLearnerStage(id: string, targetStage: StageId): LearnerProfile | null {
+export function localResetLearnerStage(
+  id: string,
+  targetStage: StageId,
+  topicId?: string,
+  fallbackLearner?: LearnerProfile,
+  allTopics: IELTSTopic[] = BUILTIN_TOPICS
+): LearnerProfile | null {
   const learners = loadLocalLearners();
-  const learner = learners.find((l) => l.id === id);
-  if (!learner) return null;
-  const tId = learner.activeTopicId;
-  if (learner.topicProgress[tId]) {
-    learner.topicProgress[tId].unlockedStage = targetStage;
-    if (targetStage === '00A') {
-      learner.topicProgress[tId].stage00ACompleted = false;
-    }
-    saveLocalLearners(learners);
+  let idx = learners.findIndex((l) => l.id === id);
+  if (idx < 0 && fallbackLearner) {
+    learners.push(fallbackLearner);
+    idx = learners.length - 1;
   }
-  return learner;
+  if (idx < 0) return null;
+  const updated = applyTeacherStageUpdate(
+    learners[idx],
+    targetStage,
+    topicId,
+    allTopics.length > 0 ? allTopics : BUILTIN_TOPICS
+  );
+  learners[idx] = updated;
+  saveLocalLearners(learners);
+  return updated;
 }
 
 

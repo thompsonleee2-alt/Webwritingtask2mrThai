@@ -176,7 +176,7 @@ const LEGACY_FAKE_EMAILS = new Set([
   'thaovy.writing@gmail.com',
 ]);
 
-function sheetRowToLearnerProfile(row: Record<string, unknown>): LearnerProfile | null {
+export function sheetRowToLearnerProfile(row: Record<string, unknown>): LearnerProfile | null {
   const email = String(row.email || '').trim().toLowerCase();
   const fullName = String(row.fullName || '').trim();
   if (!email && !fullName) return null;

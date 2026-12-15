@@ -31,6 +31,18 @@ import {
   getRequiredTopicsForLevel,
   normalizeIeltsBand,
 } from './src/utils/bandRules.ts';
+import {
+  applyTeacherStageUpdate,
+  getStageRank,
+  hasMeaningfulLearnerProgress,
+  mergeLearnerProfiles,
+  mergeTopicProgress,
+  repairLearnerConsistency,
+} from './src/utils/progressMerge.ts';
+import {
+  buildSheetSummaryPayload,
+  sheetRowToLearnerProfile,
+} from './src/utils/sheetSync.ts';
 import { BUILTIN_TOPICS } from './src/data/topics.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -129,7 +141,11 @@ interface StudioDatabase {
   customTopics: IELTSTopic[];
 }
 
-function createInitialTopicProgress(topicId: string, approachId: string): TopicProgress {
+function createInitialTopicProgress(
+  topicId: string,
+  approachId: string,
+  progressResetAt?: string
+): TopicProgress {
   return {
     topicId,
     selectedApproachId: approachId,
@@ -146,6 +162,7 @@ function createInitialTopicProgress(topicId: string, approachId: string): TopicP
     drafts: {},
     evaluations: {},
     evaluationHistory: [],
+    ...(progressResetAt ? { progressResetAt } : {}),
   };
 }
 
@@ -1241,12 +1258,23 @@ function ensureDatabase(): StudioDatabase {
         resolvedAccessStatus = 'active';
         mutated = true;
       }
-      return {
+      const baseNormalized: LearnerProfile = {
         ...l,
         accessStatus: resolvedAccessStatus,
         currentBand: normalizedCurrent,
-        targetBand: Math.min(getMaxAllowedTargetBand(normalizedCurrent), Math.max(normalizedCurrent + 0.5, normalizedTarget)),
+        targetBand: Math.min(
+          getMaxAllowedTargetBand(normalizedCurrent),
+          Math.max(normalizedCurrent + 0.5, normalizedTarget)
+        ),
       };
+      const repairedEntry = repairLearnerConsistency(baseNormalized, [
+        ...BUILTIN_TOPICS,
+        ...(Array.isArray(parsed.customTopics) ? parsed.customTopics : []),
+      ]);
+      if (repairedEntry.repaired) {
+        mutated = true;
+      }
+      return repairedEntry.learner;
     });
 
     if (!learners.some((l) => l.id === 'learner-demo-thanh-nam' || l.isDemo)) {
@@ -1721,9 +1749,94 @@ function createApp(): express.Express {
     res.json({ learners: summaries });
   });
 
+async function fetchLearnerRowFromSheet(
+  email?: string,
+  learnerId?: string
+): Promise<LearnerProfile | null> {
+  const webhookUrl = getAppsScriptWebhookUrl();
+  if (!webhookUrl) return null;
+  const cleanEmail = (email || '').trim().toLowerCase();
+  const cleanId = (learnerId || '').trim();
+  if (!cleanEmail && !cleanId) return null;
+  try {
+    const sep = webhookUrl.includes('?') ? '&' : '?';
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
+    const res = await fetch(`${webhookUrl}${sep}action=list&t=${Date.now()}`, {
+      redirect: 'follow',
+      headers: { Accept: 'application/json' },
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const data = (await res.json()) as { learners?: Record<string, unknown>[] };
+    if (!Array.isArray(data.learners)) return null;
+    const parsed = data.learners
+      .map((r) => sheetRowToLearnerProfile(r))
+      .filter((l): l is LearnerProfile => Boolean(l));
+    const match = parsed.find(
+      (l) =>
+        (cleanId && l.id === cleanId) ||
+        (cleanEmail && l.email.trim().toLowerCase() === cleanEmail)
+    );
+    return match || null;
+  } catch {
+    return null;
+  }
+}
+
+function mergeClientProgressIntoLearner(
+  target: LearnerProfile,
+  clientSnapshot?: Partial<LearnerProfile> | null
+): LearnerProfile {
+  if (!clientSnapshot || typeof clientSnapshot !== 'object') {
+    return target;
+  }
+  const snapshotAsProfile: LearnerProfile = {
+    ...target,
+    activeTopicId:
+      typeof clientSnapshot.activeTopicId === 'string' && clientSnapshot.activeTopicId.trim()
+        ? clientSnapshot.activeTopicId.trim()
+        : target.activeTopicId,
+    lastActiveAt:
+      typeof clientSnapshot.lastActiveAt === 'string' && clientSnapshot.lastActiveAt
+        ? clientSnapshot.lastActiveAt
+        : target.lastActiveAt,
+    topicProgress:
+      clientSnapshot.topicProgress && typeof clientSnapshot.topicProgress === 'object'
+        ? clientSnapshot.topicProgress
+        : {},
+    ...(Array.isArray(clientSnapshot.levelHistory)
+      ? { levelHistory: clientSnapshot.levelHistory }
+      : {}),
+  };
+  const merged = mergeLearnerProfiles(target, snapshotAsProfile);
+  // Keep server authoritative access status & identity
+  return {
+    ...merged,
+    id: target.id,
+    fullName: target.fullName,
+    email: target.email,
+    dob: target.dob,
+    accessStatus: target.accessStatus,
+    expiresAt: target.expiresAt,
+    grantedMonths: target.grantedMonths,
+    accessUpdatedAt: target.accessUpdatedAt,
+  };
+}
+
   // Learner login / register / quick re-login
-  app.post('/api/learners/login', (req, res) => {
-    const { fullName, email, dob, currentBand, targetBand, learnerId, skipWebhook } = req.body as {
+  app.post('/api/learners/login', async (req, res) => {
+    const {
+      fullName,
+      email,
+      dob,
+      currentBand,
+      targetBand,
+      learnerId,
+      skipWebhook,
+      clientSnapshot,
+    } = req.body as {
       fullName?: string;
       email?: string;
       dob?: string;
@@ -1731,6 +1844,7 @@ function createApp(): express.Express {
       targetBand?: number;
       learnerId?: string;
       skipWebhook?: boolean;
+      clientSnapshot?: Partial<LearnerProfile>;
     };
 
     const db = ensureDatabase();
@@ -1741,14 +1855,100 @@ function createApp(): express.Express {
         res.status(410).json({ error: 'Hồ sơ học viên này đã bị giáo viên xóa vĩnh viễn.', deleted: true });
         return;
       }
-      const found = db.learners.find((l) => l.id === learnerId);
+      const idx = db.learners.findIndex((l) => l.id === learnerId);
+      let found = idx >= 0 ? db.learners[idx] : undefined;
+
+      if (!found && clientSnapshot?.email) {
+        // Recover on ephemeral Vercel /tmp cold start from clientSnapshot if available
+        const cleanEmailSnap = clientSnapshot.email.trim().toLowerCase();
+        if (deletedList.some((d) => d.email.toLowerCase() === cleanEmailSnap)) {
+          res.status(410).json({ error: 'Hồ sơ học viên này đã bị giáo viên xóa vĩnh viễn.', deleted: true });
+          return;
+        }
+        const byEmailIdx = db.learners.findIndex((l) => l.email.toLowerCase() === cleanEmailSnap);
+        if (byEmailIdx >= 0) {
+          found = db.learners[byEmailIdx];
+        }
+      }
+
+      if (!found && !clientSnapshot?.isDemo) {
+        const cleanEmailSnap = clientSnapshot?.email?.trim().toLowerCase() || '';
+        const sheetRecovered = await fetchLearnerRowFromSheet(cleanEmailSnap, learnerId);
+        if (sheetRecovered) {
+          const sheetEmailLower = sheetRecovered.email.trim().toLowerCase();
+          if (
+            deletedList.some(
+              (d) =>
+                d.id === sheetRecovered.id ||
+                (sheetEmailLower && d.email.toLowerCase() === sheetEmailLower)
+            )
+          ) {
+            res.status(410).json({ error: 'Hồ sơ học viên này đã bị giáo viên xóa vĩnh viễn.', deleted: true });
+            return;
+          }
+          found = sheetRecovered;
+          db.learners.push(found);
+        } else if (clientSnapshot?.email && clientSnapshot?.fullName) {
+          const nowIso = new Date().toISOString();
+          const firstTopic =
+            getRequiredTopicsForLevel(BUILTIN_TOPICS, Number(clientSnapshot.targetBand) || 6.5)[0] ||
+            BUILTIN_TOPICS[0];
+          found = {
+            id: learnerId,
+            ...(clientSnapshot.ownerUid ? { ownerUid: clientSnapshot.ownerUid } : {}),
+            fullName: clientSnapshot.fullName,
+            email: cleanEmailSnap,
+            dob: clientSnapshot.dob || '',
+            currentBand: Number(clientSnapshot.currentBand) || 5.5,
+            targetBand: Number(clientSnapshot.targetBand) || 6.5,
+            isDemo: false,
+            accessStatus: clientSnapshot.accessStatus || 'pending',
+            expiresAt: clientSnapshot.expiresAt || '',
+            grantedMonths: Number(clientSnapshot.grantedMonths) || 0,
+            ...(clientSnapshot.accessUpdatedAt ? { accessUpdatedAt: clientSnapshot.accessUpdatedAt } : {}),
+            createdAt: clientSnapshot.createdAt || nowIso,
+            lastActiveAt: clientSnapshot.lastActiveAt || nowIso,
+            activeTopicId: clientSnapshot.activeTopicId || firstTopic.id,
+            topicProgress: clientSnapshot.topicProgress || {},
+            ...(Array.isArray(clientSnapshot.levelHistory)
+              ? { levelHistory: clientSnapshot.levelHistory }
+              : {}),
+          };
+          db.learners.push(found);
+        }
+      }
+
       if (!found) {
         res.status(404).json({ error: 'Không tìm thấy hồ sơ học viên này.' });
         return;
       }
-      found.lastActiveAt = new Date().toISOString();
+
+      let resolved = found;
+      if (!resolved.isDemo) {
+        if (clientSnapshot) {
+          resolved = mergeClientProgressIntoLearner(resolved, clientSnapshot);
+        }
+        if (!hasMeaningfulLearnerProgress(resolved)) {
+          const sheetRecovered = await fetchLearnerRowFromSheet(resolved.email, resolved.id);
+          if (sheetRecovered) {
+            resolved = mergeLearnerProfiles(resolved, sheetRecovered);
+          }
+        }
+        const repairedRes = repairLearnerConsistency(resolved, [
+          ...BUILTIN_TOPICS,
+          ...(db.customTopics || []),
+        ]);
+        resolved = repairedRes.learner;
+      }
+      resolved.lastActiveAt = new Date().toISOString();
+      const targetIdx = db.learners.findIndex((l) => l.id === resolved.id);
+      if (targetIdx >= 0) {
+        db.learners[targetIdx] = resolved;
+      } else {
+        db.learners.push(resolved);
+      }
       saveDatabase(db);
-      res.json({ learner: found });
+      res.json({ learner: resolved });
       return;
     }
 
@@ -1771,8 +1971,19 @@ function createApp(): express.Express {
       return;
     }
 
-    const existing = db.learners.find((l) => l.email.toLowerCase() === cleanEmail);
-    if (existing) {
+    const existingIdx = db.learners.findIndex((l) => l.email.toLowerCase() === cleanEmail);
+    if (existingIdx >= 0) {
+      let existing = db.learners[existingIdx];
+      if (clientSnapshot) {
+        existing = mergeClientProgressIntoLearner(existing, clientSnapshot);
+      }
+      if (!hasMeaningfulLearnerProgress(existing)) {
+        const sheetRecovered = await fetchLearnerRowFromSheet(cleanEmail, existing.id);
+        if (sheetRecovered) {
+          existing = mergeLearnerProfiles(existing, sheetRecovered);
+        }
+      }
+
       const existingCurrent = normalizeIeltsBand(existing.currentBand);
       const existingTarget = normalizeIeltsBand(existing.targetBand);
       const wantsHigherLevel =
@@ -1797,7 +2008,12 @@ function createApp(): express.Express {
       if (!existing.accessStatus || String(existing.accessStatus).toLowerCase() === 'approved') {
         existing.accessStatus = 'active';
       }
+      existing = repairLearnerConsistency(existing, [
+        ...BUILTIN_TOPICS,
+        ...(db.customTopics || []),
+      ]).learner;
       existing.lastActiveAt = new Date().toISOString();
+      db.learners[existingIdx] = existing;
       saveDatabase(db);
       if (!skipWebhook) {
         void forwardLeadToAppsScript({
@@ -1816,28 +2032,85 @@ function createApp(): express.Express {
 
     const now = new Date().toISOString();
     const firstTopic = getRequiredTopicsForLevel(BUILTIN_TOPICS, parsedTarget)[0] || BUILTIN_TOPICS[0];
-    const newLearner: LearnerProfile = {
-      id: `learner-${crypto.randomUUID().slice(0, 8)}`,
-      fullName: cleanName,
-      email: cleanEmail,
-      dob: cleanDob,
-      currentBand: cleanCurrentBand,
-      targetBand: parsedTarget,
-      isDemo: false,
-      accessStatus: 'pending',
-      expiresAt: '',
-      grantedMonths: 0,
-      accessUpdatedAt: now,
-      createdAt: now,
-      lastActiveAt: now,
-      activeTopicId: firstTopic.id,
-      topicProgress: {
-        [firstTopic.id]: createInitialTopicProgress(
-          firstTopic.id,
-          firstTopic.approaches[0]?.id || ''
-        ),
-      },
-    };
+    const hasReturningClientIdentity = Boolean(
+      clientSnapshot?.id &&
+        /^[a-zA-Z0-9_-]{4,128}$/.test(clientSnapshot.id) &&
+        !clientSnapshot.isDemo
+    );
+
+    const sheetRecoveredNew = await fetchLearnerRowFromSheet(cleanEmail, clientSnapshot?.id);
+    let newLearner: LearnerProfile;
+
+    if (sheetRecoveredNew) {
+      newLearner = {
+        ...sheetRecoveredNew,
+        id: hasReturningClientIdentity ? String(clientSnapshot!.id) : sheetRecoveredNew.id,
+        ...(clientSnapshot?.ownerUid ? { ownerUid: clientSnapshot.ownerUid } : {}),
+        fullName: cleanName,
+        email: cleanEmail,
+        dob: cleanDob,
+        lastActiveAt: now,
+      };
+    } else {
+      newLearner = {
+        id: hasReturningClientIdentity
+          ? String(clientSnapshot!.id)
+          : `learner-${crypto.randomUUID().slice(0, 8)}`,
+        ...(clientSnapshot?.ownerUid ? { ownerUid: clientSnapshot.ownerUid } : {}),
+        fullName: cleanName,
+        email: cleanEmail,
+        dob: cleanDob,
+        currentBand:
+          hasReturningClientIdentity && typeof clientSnapshot?.currentBand === 'number'
+            ? normalizeIeltsBand(clientSnapshot.currentBand)
+            : cleanCurrentBand,
+        targetBand:
+          hasReturningClientIdentity && typeof clientSnapshot?.targetBand === 'number'
+            ? normalizeIeltsBand(clientSnapshot.targetBand)
+            : parsedTarget,
+        isDemo: false,
+        accessStatus:
+          hasReturningClientIdentity &&
+          clientSnapshot &&
+          (clientSnapshot.accessUpdatedAt ||
+            clientSnapshot.expiresAt ||
+            (clientSnapshot.accessStatus && clientSnapshot.accessStatus !== 'pending'))
+            ? clientSnapshot.accessStatus || 'pending'
+            : 'pending',
+        expiresAt:
+          hasReturningClientIdentity && clientSnapshot?.expiresAt
+            ? clientSnapshot.expiresAt
+            : '',
+        grantedMonths:
+          hasReturningClientIdentity && typeof clientSnapshot?.grantedMonths === 'number'
+            ? clientSnapshot.grantedMonths
+            : 0,
+        ...(hasReturningClientIdentity && clientSnapshot?.accessUpdatedAt
+          ? { accessUpdatedAt: clientSnapshot.accessUpdatedAt }
+          : {}),
+        createdAt: clientSnapshot?.createdAt || now,
+        lastActiveAt: now,
+        activeTopicId: firstTopic.id,
+        topicProgress: {
+          [firstTopic.id]: createInitialTopicProgress(
+            firstTopic.id,
+            firstTopic.approaches[0]?.id || ''
+          ),
+        },
+        ...(Array.isArray(clientSnapshot?.levelHistory)
+          ? { levelHistory: clientSnapshot.levelHistory }
+          : {}),
+      };
+    }
+
+    if (clientSnapshot) {
+      newLearner = mergeClientProgressIntoLearner(newLearner, clientSnapshot);
+    }
+    newLearner = repairLearnerConsistency(newLearner, [
+      ...BUILTIN_TOPICS,
+      ...(db.customTopics || []),
+    ]).learner;
+
     if (Array.isArray(db.deletedLearners) && db.deletedLearners.length > 0) {
       db.deletedLearners = db.deletedLearners.filter(
         (d) => d.email.toLowerCase() !== cleanEmail
@@ -1854,9 +2127,9 @@ function createApp(): express.Express {
         currentBand: newLearner.currentBand,
         targetBand: newLearner.targetBand,
         learnerId: newLearner.id,
-        accessStatus: 'pending',
-        expiresAt: '',
-        grantedMonths: 0,
+        accessStatus: newLearner.accessStatus || 'pending',
+        expiresAt: newLearner.expiresAt || '',
+        grantedMonths: newLearner.grantedMonths || 0,
       });
     }
     res.json({ learner: newLearner });
@@ -1909,34 +2182,117 @@ function createApp(): express.Express {
     res.json({ learner: demo });
   });
 
-  // Auto-sync learner progress
+  // Auto-sync learner progress (monotonic merge + cold-start rehydration)
   app.put('/api/learners/:id/sync', (req, res) => {
     const { id } = req.params;
-    const { activeTopicId, topicProgress } = req.body as {
+    const { activeTopicId, topicProgress, levelHistory, learnerProfile } = req.body as {
       activeTopicId?: string;
       topicProgress?: Record<string, TopicProgress>;
+      levelHistory?: BandLevelRecord[];
+      learnerProfile?: Partial<LearnerProfile>;
     };
 
     const db = ensureDatabase();
-    if ((db.deletedLearners || []).some((d) => d.id === id)) {
+    const emailFromBody = learnerProfile?.email?.trim().toLowerCase();
+    if (
+      (db.deletedLearners || []).some(
+        (d) => d.id === id || (emailFromBody && d.email.toLowerCase() === emailFromBody)
+      )
+    ) {
       res.status(410).json({ error: 'Tài khoản đã bị giáo viên xóa vĩnh viễn.', deleted: true });
       return;
     }
-    const learner = db.learners.find((l) => l.id === id);
-    if (!learner) {
+
+    let idx = db.learners.findIndex(
+      (l) => l.id === id || (emailFromBody && l.email.toLowerCase() === emailFromBody)
+    );
+
+    if (idx < 0 && learnerProfile?.email) {
+      // Rehydrate learner profile after ephemeral serverless cold start
+      const nowIso = new Date().toISOString();
+      const firstTopic = BUILTIN_TOPICS[0];
+      const restoredLearner: LearnerProfile = {
+        id,
+        fullName: learnerProfile.fullName || emailFromBody || 'Học viên',
+        email: emailFromBody || '',
+        dob: learnerProfile.dob || '',
+        currentBand: Number(learnerProfile.currentBand) || 5.5,
+        targetBand: Number(learnerProfile.targetBand) || 6.5,
+        isDemo: false,
+        accessStatus: learnerProfile.accessStatus || 'pending',
+        expiresAt: learnerProfile.expiresAt || '',
+        grantedMonths: Number(learnerProfile.grantedMonths) || 0,
+        accessUpdatedAt: learnerProfile.accessUpdatedAt,
+        createdAt: learnerProfile.createdAt || nowIso,
+        lastActiveAt: nowIso,
+        activeTopicId:
+          (typeof activeTopicId === 'string' && activeTopicId.trim()) ||
+          learnerProfile.activeTopicId ||
+          firstTopic.id,
+        topicProgress: topicProgress || learnerProfile.topicProgress || {},
+        ...(Array.isArray(levelHistory || learnerProfile.levelHistory)
+          ? { levelHistory: levelHistory || learnerProfile.levelHistory }
+          : {}),
+      };
+      db.learners.push(restoredLearner);
+      idx = db.learners.length - 1;
+    }
+
+    if (idx < 0) {
       res.status(404).json({ error: 'Không tìm thấy học viên để đồng bộ.' });
       return;
     }
 
-    if (typeof activeTopicId === 'string' && activeTopicId.trim()) {
-      learner.activeTopicId = activeTopicId.trim();
+    const existing = db.learners[idx];
+    const nowIso = new Date().toISOString();
+    const incomingProfile: LearnerProfile = {
+      ...existing,
+      activeTopicId:
+        typeof activeTopicId === 'string' && activeTopicId.trim()
+          ? activeTopicId.trim()
+          : existing.activeTopicId,
+      topicProgress:
+        topicProgress && typeof topicProgress === 'object'
+          ? topicProgress
+          : existing.topicProgress,
+      ...(Array.isArray(levelHistory) ? { levelHistory } : {}),
+      lastActiveAt: nowIso,
+    };
+
+    const mergedProgress: Record<string, TopicProgress> = {
+      ...(existing.topicProgress || {}),
+    };
+    Object.entries(incomingProfile.topicProgress || {}).forEach(([tId, prog]) => {
+      const merged = mergeTopicProgress(
+        mergedProgress[tId],
+        prog,
+        existing.lastActiveAt,
+        nowIso
+      );
+      if (merged) {
+        mergedProgress[tId] = merged;
+      }
+    });
+
+    const incomingHasMoreLevels =
+      Array.isArray(levelHistory) && levelHistory.length > (existing.levelHistory?.length || 0);
+    existing.activeTopicId = incomingProfile.activeTopicId;
+    existing.topicProgress = mergedProgress;
+    if (Array.isArray(levelHistory) && levelHistory.length >= (existing.levelHistory?.length || 0)) {
+      existing.levelHistory = levelHistory;
+      if (
+        incomingHasMoreLevels &&
+        typeof learnerProfile?.currentBand === 'number' &&
+        typeof learnerProfile?.targetBand === 'number'
+      ) {
+        existing.currentBand = normalizeIeltsBand(learnerProfile.currentBand);
+        existing.targetBand = normalizeIeltsBand(learnerProfile.targetBand);
+      }
     }
-    if (topicProgress && typeof topicProgress === 'object') {
-      learner.topicProgress = topicProgress;
-    }
-    learner.lastActiveAt = new Date().toISOString();
+    existing.lastActiveAt = nowIso;
+    db.learners[idx] = existing;
     saveDatabase(db);
-    res.json({ syncedAt: learner.lastActiveAt, learner });
+    res.json({ syncedAt: existing.lastActiveAt, learner: existing });
   });
 
   // Learner access status polling endpoint (checks server DB + Apps Script check_access)
@@ -2009,16 +2365,29 @@ function createApp(): express.Express {
         if (sheetData.found && learner && !learner.isDemo) {
           const sheetMonths = Math.max(0, Number(sheetData.grantedMonths) || 0);
           const localMonths = learner.grantedMonths || 0;
-          // Sync authoritative Sheet decision when Sheet has explicit teacher action or newer state
-          if (
-            normalizedSheetStatus === 'locked' ||
-            (normalizedSheetStatus === 'expired' && learner.accessStatus === 'locked') ||
-            (normalizedSheetStatus === 'active' && sheetMonths >= localMonths)
-          ) {
-            learner.accessStatus = normalizedSheetStatus;
-            if (sheetData.expiresAt) learner.expiresAt = sheetData.expiresAt;
-            if (sheetMonths >= localMonths) learner.grantedMonths = sheetMonths;
-            saveDatabase(db);
+          const accessUpdatedMs = learner.accessUpdatedAt
+            ? new Date(learner.accessUpdatedAt).getTime()
+            : 0;
+          const recentlyUpdatedLocally =
+            Number.isFinite(accessUpdatedMs) && Date.now() - accessUpdatedMs < 15000;
+
+          if (!recentlyUpdatedLocally) {
+            let changed = false;
+            if (learner.accessStatus !== normalizedSheetStatus) {
+              learner.accessStatus = normalizedSheetStatus;
+              changed = true;
+            }
+            if (sheetData.expiresAt !== undefined && (sheetData.expiresAt || '') !== (learner.expiresAt || '')) {
+              learner.expiresAt = sheetData.expiresAt || '';
+              changed = true;
+            }
+            if (sheetMonths !== localMonths) {
+              learner.grantedMonths = sheetMonths;
+              changed = true;
+            }
+            if (changed) {
+              saveDatabase(db);
+            }
           }
         } else if (sheetData.found && !learner) {
           const effStatus = computeEffectiveAccessStatus({
@@ -2165,12 +2534,14 @@ function createApp(): express.Express {
       learner.currentBand = achievedBand;
       learner.targetBand = requestedTarget;
 
+      const promotionNowIso = new Date().toISOString();
       if (prevTierKey === nextTierKey) {
         // Same Band tier (e.g. 8.0 -> 8.5): reset this tier's 5 topics so learner practices to higher target
         nextLevelTopics.forEach((tTopic) => {
           learner.topicProgress[tTopic.id] = createInitialTopicProgress(
             tTopic.id,
-            tTopic.approaches[0]?.id || ''
+            tTopic.approaches[0]?.id || '',
+            promotionNowIso
           );
         });
       } else {
@@ -2387,6 +2758,7 @@ function createApp(): express.Express {
       const firstTopic = BUILTIN_TOPICS[0];
       learner = {
         id,
+        ...(learnerSnapshot.ownerUid ? { ownerUid: learnerSnapshot.ownerUid } : {}),
         fullName: learnerSnapshot.fullName || learnerSnapshot.email || 'Học viên',
         email: (learnerSnapshot.email || '').trim().toLowerCase(),
         dob: learnerSnapshot.dob || '',
@@ -2396,6 +2768,7 @@ function createApp(): express.Express {
         accessStatus: learnerSnapshot.accessStatus || 'pending',
         expiresAt: learnerSnapshot.expiresAt || '',
         grantedMonths: Number(learnerSnapshot.grantedMonths) || 0,
+        ...(learnerSnapshot.accessUpdatedAt ? { accessUpdatedAt: learnerSnapshot.accessUpdatedAt } : {}),
         createdAt: learnerSnapshot.createdAt || new Date().toISOString(),
         lastActiveAt: learnerSnapshot.lastActiveAt || new Date().toISOString(),
         activeTopicId: learnerSnapshot.activeTopicId || firstTopic.id,
@@ -2405,6 +2778,9 @@ function createApp(): express.Express {
             firstTopic.approaches[0]?.id || ''
           ),
         },
+        ...(Array.isArray(learnerSnapshot.levelHistory)
+          ? { levelHistory: learnerSnapshot.levelHistory }
+          : {}),
       };
       db.learners.push(learner);
     }
@@ -2521,24 +2897,84 @@ function createApp(): express.Express {
     res.json({ ok: true, deletedId: id, deletedEmail: resolvedEmail });
   });
 
-  app.post('/api/admin/learners/:id/reset-stage', requireOwner, (req, res) => {
+  app.post('/api/admin/learners/:id/reset-stage', requireOwner, async (req, res) => {
     const { id } = req.params;
-    const { topicId, targetStage } = req.body as { topicId?: string; targetStage?: StageId };
+    const { topicId, targetStage, learnerSnapshot } = req.body as {
+      topicId?: string;
+      targetStage?: StageId;
+      learnerSnapshot?: Partial<LearnerProfile>;
+    };
     const db = ensureDatabase();
-    const learner = db.learners.find((l) => l.id === id);
+    let learner = db.learners.find(
+      (l) =>
+        l.id === id ||
+        (learnerSnapshot?.email &&
+          l.email.toLowerCase() === learnerSnapshot.email.trim().toLowerCase())
+    );
+    if (!learner && learnerSnapshot?.email) {
+      const firstTopic = BUILTIN_TOPICS[0];
+      learner = {
+        id,
+        ...(learnerSnapshot.ownerUid ? { ownerUid: learnerSnapshot.ownerUid } : {}),
+        fullName: learnerSnapshot.fullName || learnerSnapshot.email,
+        email: learnerSnapshot.email.trim().toLowerCase(),
+        dob: learnerSnapshot.dob || '',
+        currentBand: Number(learnerSnapshot.currentBand) || 5.5,
+        targetBand: Number(learnerSnapshot.targetBand) || 6.5,
+        isDemo: false,
+        accessStatus: learnerSnapshot.accessStatus || 'active',
+        expiresAt: learnerSnapshot.expiresAt || '',
+        grantedMonths: Number(learnerSnapshot.grantedMonths) || 0,
+        ...(learnerSnapshot.accessUpdatedAt ? { accessUpdatedAt: learnerSnapshot.accessUpdatedAt } : {}),
+        createdAt: learnerSnapshot.createdAt || new Date().toISOString(),
+        lastActiveAt: learnerSnapshot.lastActiveAt || new Date().toISOString(),
+        activeTopicId: learnerSnapshot.activeTopicId || firstTopic.id,
+        topicProgress: learnerSnapshot.topicProgress || {},
+        ...(Array.isArray(learnerSnapshot.levelHistory)
+          ? { levelHistory: learnerSnapshot.levelHistory }
+          : {}),
+      };
+      db.learners.push(learner);
+    } else if (learner && learnerSnapshot) {
+      learner = mergeClientProgressIntoLearner(learner, learnerSnapshot);
+    }
     if (!learner) {
       res.status(404).json({ error: 'Không tìm thấy học viên.' });
       return;
     }
+    const allTopics = [...BUILTIN_TOPICS, ...(db.customTopics || [])];
     const tId = topicId || learner.activeTopicId;
-    if (learner.topicProgress[tId] && targetStage) {
-      learner.topicProgress[tId].unlockedStage = targetStage;
-      if (targetStage === '00A') {
-        learner.topicProgress[tId].stage00ACompleted = false;
+    let sheetSynced = false;
+    if (targetStage) {
+      learner = applyTeacherStageUpdate(learner, targetStage, tId, allTopics);
+      const targetIdx = db.learners.findIndex((l) => l.id === learner!.id);
+      if (targetIdx >= 0) {
+        db.learners[targetIdx] = learner;
       }
       saveDatabase(db);
+      const summary = buildSheetSummaryPayload(learner, 'progress', allTopics);
+      sheetSynced = await forwardLeadToAppsScript({
+        action: 'progress',
+        fullName: summary.fullName,
+        email: summary.email,
+        dob: summary.dob,
+        currentBand: summary.currentBand,
+        targetBand: summary.targetBand,
+        learnerId: summary.learnerId,
+        timestamp: summary.timestamp,
+        activeTopicId: summary.activeTopicId,
+        activeTopicTitle: summary.activeTopicTitle,
+        unlockedStage: summary.unlockedStage,
+        quizPassed100: summary.quizPassed100,
+        completedEvalCount: summary.completedEvalCount,
+        latestOverallBand: summary.latestOverallBand,
+        stageSummary: summary.stageSummary,
+        accessStatus: summary.accessStatus,
+        expiresAt: summary.expiresAt,
+        grantedMonths: summary.grantedMonths,
+      });
     }
-    res.json({ learner });
+    res.json({ learner, sheetSynced });
   });
 
   app.post('/api/admin/topics', requireOwner, (req, res) => {

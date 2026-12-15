@@ -187,6 +187,7 @@ export interface TopicProgress {
   evaluationHistory: StageEvaluation[];
   stage07Report?: Stage07Report;
   stage08Review?: Stage08ReviewResult;
+  progressResetAt?: string;
 }
 
 export interface BandLevelRecord {
