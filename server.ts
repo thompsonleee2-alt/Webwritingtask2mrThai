@@ -1153,6 +1153,7 @@ function seedDatabase(): StudioDatabase {
 }
 
 let inMemoryDbCache: StudioDatabase | null = null;
+let sourceSeedMergedOnce = false;
 
 function ensureDatabase(): StudioDatabase {
   try {
@@ -1280,6 +1281,57 @@ function ensureDatabase(): StudioDatabase {
     if (!learners.some((l) => l.id === 'learner-demo-thanh-nam' || l.isDemo)) {
       learners = [buildFilledDemoLearner(), ...learners];
       mutated = true;
+    }
+
+    // Ensure non-deleted learners with updated seed progress in SOURCE_DB_PATH are merged once into runtime DB (e.g., warm Vercel /tmp)
+    if (!sourceSeedMergedOnce && readPath === DB_PATH && fs.existsSync(SOURCE_DB_PATH)) {
+      sourceSeedMergedOnce = true;
+      try {
+        const sourceParsed = JSON.parse(fs.readFileSync(SOURCE_DB_PATH, 'utf8')) as StudioDatabase;
+        const deletedList = Array.isArray(parsed.deletedLearners) ? parsed.deletedLearners : [];
+        const deletedIdsSet = new Set(deletedList.map((d) => d.id).filter(Boolean));
+        const deletedEmailsSet = new Set(
+          deletedList.map((d) => String(d.email || '').trim().toLowerCase()).filter(Boolean)
+        );
+        const allTopicsForRepair = [
+          ...BUILTIN_TOPICS,
+          ...(Array.isArray(parsed.customTopics) ? parsed.customTopics : []),
+        ];
+        for (const seedLearner of sourceParsed.learners || []) {
+          if (!seedLearner || seedLearner.isDemo) continue;
+          const seedEmail = String(seedLearner.email || '').trim().toLowerCase();
+          if (
+            deletedIdsSet.has(seedLearner.id) ||
+            (seedEmail && deletedEmailsSet.has(seedEmail))
+          ) {
+            continue;
+          }
+          const existingIdx = learners.findIndex(
+            (l) => l.id === seedLearner.id || (seedEmail && l.email.trim().toLowerCase() === seedEmail)
+          );
+          if (existingIdx < 0) {
+            learners.push(repairLearnerConsistency(seedLearner, allTopicsForRepair).learner);
+            mutated = true;
+          } else {
+            const current = learners[existingIdx];
+            const seedHasMore =
+              new Date(seedLearner.lastActiveAt || 0).getTime() >
+                new Date(current.lastActiveAt || 0).getTime() ||
+              Object.keys(seedLearner.topicProgress?.[seedLearner.activeTopicId]?.evaluations || {})
+                .length >
+                Object.keys(current.topicProgress?.[current.activeTopicId]?.evaluations || {}).length;
+            if (seedHasMore) {
+              learners[existingIdx] = repairLearnerConsistency(
+                mergeLearnerProfiles(current, seedLearner),
+                allTopicsForRepair
+              ).learner;
+              mutated = true;
+            }
+          }
+        }
+      } catch {
+        // ignore source seed read error
+      }
     }
 
     const result: StudioDatabase = {
@@ -1794,6 +1846,7 @@ function mergeClientProgressIntoLearner(
   }
   const snapshotAsProfile: LearnerProfile = {
     ...target,
+    ...(clientSnapshot.ownerUid ? { ownerUid: clientSnapshot.ownerUid } : {}),
     activeTopicId:
       typeof clientSnapshot.activeTopicId === 'string' && clientSnapshot.activeTopicId.trim()
         ? clientSnapshot.activeTopicId.trim()
@@ -1815,6 +1868,9 @@ function mergeClientProgressIntoLearner(
   return {
     ...merged,
     id: target.id,
+    ...(target.ownerUid || clientSnapshot.ownerUid
+      ? { ownerUid: target.ownerUid || clientSnapshot.ownerUid }
+      : {}),
     fullName: target.fullName,
     email: target.email,
     dob: target.dob,
@@ -1858,14 +1914,19 @@ function mergeClientProgressIntoLearner(
       const idx = db.learners.findIndex((l) => l.id === learnerId);
       let found = idx >= 0 ? db.learners[idx] : undefined;
 
-      if (!found && clientSnapshot?.email) {
-        // Recover on ephemeral Vercel /tmp cold start from clientSnapshot if available
-        const cleanEmailSnap = clientSnapshot.email.trim().toLowerCase();
-        if (deletedList.some((d) => d.email.toLowerCase() === cleanEmailSnap)) {
+      const fallbackEmail = (
+        clientSnapshot?.email ||
+        (typeof email === 'string' ? email : '')
+      )
+        .trim()
+        .toLowerCase();
+      if (!found && fallbackEmail) {
+        // Recover by email across ephemeral Vercel /tmp cold starts or mismatched Firebase UIDs
+        if (deletedList.some((d) => d.email.toLowerCase() === fallbackEmail)) {
           res.status(410).json({ error: 'Hồ sơ học viên này đã bị giáo viên xóa vĩnh viễn.', deleted: true });
           return;
         }
-        const byEmailIdx = db.learners.findIndex((l) => l.email.toLowerCase() === cleanEmailSnap);
+        const byEmailIdx = db.learners.findIndex((l) => l.email.toLowerCase() === fallbackEmail);
         if (byEmailIdx >= 0) {
           found = db.learners[byEmailIdx];
         }

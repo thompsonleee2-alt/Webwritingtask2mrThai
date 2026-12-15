@@ -401,7 +401,7 @@ export async function promoteFirestoreLearnerBand(
   newTargetBand?: number,
   scorePercent?: number
 ): Promise<LearnerProfile> {
-  const uid = learner.id;
+  const uid = learner.ownerUid || learner.id;
   const docPath = `${LEARNERS_COLLECTION}/${uid}`;
   const nowIso = new Date().toISOString();
   const clonedProgress: Record<string, TopicProgress> = structuredClone(
@@ -620,6 +620,38 @@ export async function resetFirestoreLearnerStage(
   }
 
   return updated;
+}
+
+export async function syncFirestoreLearnerProgressAsAdmin(
+  learner: LearnerProfile
+): Promise<void> {
+  const uid = learner.ownerUid || learner.id;
+  const docPath = `${LEARNERS_COLLECTION}/${uid}`;
+  const safeCurrent = Math.min(8.5, Math.max(3.5, normalizeIeltsBand(learner.currentBand || 5.5)));
+  const safeTarget = Math.min(
+    9.0,
+    Math.max(safeCurrent + 0.5, normalizeIeltsBand(learner.targetBand || safeCurrent + 1.0))
+  );
+  const nowIso =
+    learner.lastActiveAt && learner.lastActiveAt.length >= 10
+      ? learner.lastActiveAt
+      : new Date().toISOString();
+  const payload = sanitizeForFirestore({
+    currentBand: safeCurrent,
+    targetBand: safeTarget,
+    activeTopicId: normalizeValidId(learner.activeTopicId),
+    topicProgress: learner.topicProgress || {},
+    ...(Array.isArray(learner.levelHistory)
+      ? { levelHistory: learner.levelHistory.slice(-20) }
+      : {}),
+    lastActiveAt: nowIso,
+    updatedAt: serverTimestamp(),
+  });
+  try {
+    await updateDoc(doc(db, LEARNERS_COLLECTION, uid), payload);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, docPath);
+  }
 }
 
 export function subscribeFirestoreLearner(

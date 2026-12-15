@@ -41,6 +41,7 @@ import {
   deleteFirestoreLearner,
   resetFirestoreLearnerStage,
   subscribeAllFirestoreLearners,
+  syncFirestoreLearnerProgressAsAdmin,
   updateFirestoreLearnerAccess,
 } from '../utils/firestoreSync';
 import { isApiUnavailableError, parseJsonResponse, runAiJob } from '../utils/safeFetch';
@@ -59,7 +60,7 @@ import {
   localUpdateLearnerAccess,
   localUpsertLearnerSnapshot,
 } from '../utils/localLearnerStore';
-import { mergeLearnerProfiles } from '../utils/progressMerge';
+import { getLearnerProgressWeight, mergeLearnerProfiles } from '../utils/progressMerge';
 
 interface OwnerPortalProps {
   owner: OwnerSessionInfo;
@@ -605,6 +606,7 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
   const [stageUpdating, setStageUpdating] = useState(false);
   const ownerTokenRef = useRef(ownerToken);
   ownerTokenRef.current = ownerToken;
+  const healedSyncSigsRef = useRef<Set<string>>(new Set());
 
   const isOwnerGoogleConnected = Boolean(
     firebaseUser &&
@@ -880,6 +882,56 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
     return () => unsub();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOwnerGoogleConnected]);
+
+  useEffect(() => {
+    if (learners.length === 0) return;
+    if (!isOwnerGoogleConnected && !sheetStatus.configured) return;
+
+    learners.forEach((merged) => {
+      if (merged.isDemo) return;
+      const emailLower = merged.email.trim().toLowerCase();
+      const mergedWeight = getLearnerProgressWeight(merged);
+      if (mergedWeight <= 0) return;
+
+      if (isOwnerGoogleConnected) {
+        const cloudMatch = cloudLearners.find(
+          (c) => c.id === merged.id || (emailLower && c.email.trim().toLowerCase() === emailLower)
+        );
+        if (cloudMatch) {
+          const cloudWeight = getLearnerProgressWeight(cloudMatch);
+          if (
+            mergedWeight > cloudWeight ||
+            merged.activeTopicId !== cloudMatch.activeTopicId
+          ) {
+            const uid = cloudMatch.ownerUid || cloudMatch.id;
+            const fbKey = `fb:${uid}:${mergedWeight}:${merged.activeTopicId}`;
+            if (!healedSyncSigsRef.current.has(fbKey)) {
+              healedSyncSigsRef.current.add(fbKey);
+              void syncFirestoreLearnerProgressAsAdmin({
+                ...merged,
+                ownerUid: uid,
+              }).catch((fbErr) => {
+                console.warn('[OwnerPortal Cloud Heal]', fbErr);
+              });
+            }
+          }
+        }
+      }
+
+      if (sheetStatus.configured) {
+        const sheetMatch = sheetLearners.find(
+          (s) => s.id === merged.id || (emailLower && s.email.trim().toLowerCase() === emailLower)
+        );
+        if (sheetMatch && mergedWeight > getLearnerProgressWeight(sheetMatch)) {
+          const sheetKey = `sheet:${emailLower || merged.id}:${mergedWeight}:${merged.activeTopicId}`;
+          if (!healedSyncSigsRef.current.has(sheetKey)) {
+            healedSyncSigsRef.current.add(sheetKey);
+            void pushLearnerSummaryToSheet(merged, 'progress', topics).catch(() => {});
+          }
+        }
+      }
+    });
+  }, [learners, cloudLearners, sheetLearners, isOwnerGoogleConnected, sheetStatus.configured, topics]);
 
   const filteredLearners = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -1226,8 +1278,12 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({
           return;
         }
         if (data.learner) {
-          updatedLearnerResult = data.learner;
-          applyUpdatedProfileLocally(data.learner, true);
+          const preserved =
+            cloudUid && !data.learner.ownerUid
+              ? { ...data.learner, ownerUid: cloudUid }
+              : data.learner;
+          updatedLearnerResult = preserved;
+          applyUpdatedProfileLocally(preserved, true);
         }
         sheetAlreadySynced = Boolean(data.sheetSynced);
         if (!sheetAlreadySynced && updatedLearnerResult) {

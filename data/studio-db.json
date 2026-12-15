@@ -4914,7 +4914,7 @@
       "expiresAt": "2027-05-07T02:25:06.551Z",
       "grantedMonths": 5,
       "createdAt": "2026-12-07T02:18:43.356Z",
-      "lastActiveAt": "2026-12-14T18:00:00.000Z",
+      "lastActiveAt": "2026-12-15T02:58:00.000Z",
       "activeTopicId": "t2-pos-neg",
       "topicProgress": {
         "t2-pos-neg": {
@@ -5328,7 +5328,22 @@
               "errors": [],
               "modelUpgradeEn": "In recent years, fast fashion has prompted consumers worldwide to purchase inexpensive garments and discard them rapidly. While budget-friendly clothing provides transient variety, I firmly contend that this trend is predominantly detrimental owing to ecological degradation and impulsive household spending."
             }
-          ]
+          ],
+          "stage07Report": {
+            "generatedAt": "2026-12-15T02:58:00.000Z",
+            "overallSummaryVi": "Học viên Dương Nhật Quỳnh đã hoàn thành đầy đủ 6 bước luyện viết cho dạng bài đầu tiên (Positive/Negative — Tiêu dùng & Đồ gia dụng) và đạt vững Band 6.0 xuyên suốt từ Giai đoạn 01 đến bài tự viết độc lập Giai đoạn 06 (265 từ).",
+            "strengthsVi": [
+              "Giữ vững cấu trúc PEEL và chuỗi nguyên nhân – hệ quả A → B → C ở cả 2 đoạn Thân bài.",
+              "Vận dụng tự nhiên các từ vựng mục tiêu: household appliances, environmental degradation, electronic waste, landfill sites, impulse buying, financial strain.",
+              "Chuyển hóa tốt kỹ năng tự viết sang đề mới (Fast Fashion) ở Giai đoạn 06 với độ dài 265 từ đạt chuẩn."
+            ],
+            "nextPrioritiesVi": [
+              "Tiếp tục hoàn thành 4 dạng bài còn lại của chặng Band 5.0 → 6.0 (Agree/Disagree, Discuss Both Views, Advantages/Disadvantages, Causes & Solutions).",
+              "Tăng cường dùng cụm phân từ rút gọn (thereby + V-ing) và câu ghép đa dạng để chuẩn bị nâng lên Band 6.5–7.0."
+            ],
+            "table1Errors": [],
+            "table2Upgrades": []
+          }
         }
       },
       "accessUpdatedAt": "2026-12-07T02:25:06.551Z"

@@ -156,28 +156,85 @@ export default function App() {
       setFirebaseUser(user);
       if (user) {
         const savedId = localStorage.getItem(ACTIVE_LEARNER_STORAGE_KEY);
-        if (savedId === user.uid) {
+        const localCached = localFindLearnerSnapshot(savedId || user.uid, user.email || undefined);
+        const matchesUser =
+          savedId === user.uid ||
+          Boolean(
+            savedId &&
+              user.email &&
+              localCached?.email &&
+              localCached.email.trim().toLowerCase() === user.email.trim().toLowerCase()
+          );
+        if (matchesUser) {
           try {
             const cloudProfile = await fetchFirestoreLearner(user.uid);
-            if (cloudProfile) {
-              const localCached = localFindLearnerSnapshot(user.uid, user.email || undefined);
+            let resolved: LearnerProfile | null = cloudProfile
+              ? localCached
+                ? mergeLearnerProfiles(cloudProfile, localCached)
+                : cloudProfile
+              : localCached;
+
+            try {
+              const loginRes = await fetch('/api/learners/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  learnerId: savedId || user.uid,
+                  email: user.email || localCached?.email || undefined,
+                  clientSnapshot: resolved || undefined,
+                }),
+              });
+              if (loginRes.ok) {
+                const ld = await parseJsonResponse<{ learner?: LearnerProfile }>(loginRes);
+                if (ld.learner) {
+                  resolved = resolved
+                    ? mergeLearnerProfiles(resolved, ld.learner)
+                    : ld.learner;
+                }
+              }
+            } catch {
+              // ignore transient server lookup error during auth startup
+            }
+
+            if (resolved) {
               const existingCurrent =
-                learnerRef.current && learnerRef.current.id === cloudProfile.id
+                learnerRef.current &&
+                (learnerRef.current.id === resolved.id ||
+                  learnerRef.current.ownerUid === user.uid ||
+                  (user.email &&
+                    learnerRef.current.email.trim().toLowerCase() ===
+                      user.email.trim().toLowerCase()))
                   ? learnerRef.current
                   : null;
-              let resolved = localCached
-                ? mergeLearnerProfiles(cloudProfile, localCached)
-                : cloudProfile;
               if (existingCurrent) {
                 resolved = mergeLearnerProfiles(existingCurrent, resolved);
               }
-              resolved = repairLearnerConsistency(resolved, allTopicsRef.current).learner;
+              resolved = {
+                ...repairLearnerConsistency(resolved, allTopicsRef.current).learner,
+                id: cloudProfile?.id || user.uid,
+                ownerUid: user.uid,
+              };
               localUpsertLearnerSnapshot(resolved);
+              localStorage.setItem(ACTIVE_LEARNER_STORAGE_KEY, resolved.id);
               learnerRef.current = resolved;
               setLearner(resolved);
               if (!existingCurrent) {
                 const activeProg = resolved.topicProgress[resolved.activeTopicId];
                 setCurrentStage(activeProg?.unlockedStage || '00A');
+              }
+              if (
+                cloudProfile &&
+                !resolved.isDemo &&
+                (getLearnerProgressWeight(resolved) > getLearnerProgressWeight(cloudProfile) ||
+                  resolved.activeTopicId !== cloudProfile.activeTopicId)
+              ) {
+                void syncFirestoreLearner(
+                  user.uid,
+                  resolved.activeTopicId,
+                  resolved.topicProgress
+                ).catch((fbErr) => {
+                  console.warn('[Firestore Startup Heal]', fbErr);
+                });
               }
             }
           } catch {
@@ -197,7 +254,12 @@ export default function App() {
         localUpsertLearnerSnapshot(updatedLearner);
       }
 
-      if (!updatedLearner.isDemo && auth.currentUser && updatedLearner.id === auth.currentUser.uid) {
+      if (
+        !updatedLearner.isDemo &&
+        auth.currentUser &&
+        (updatedLearner.id === auth.currentUser.uid ||
+          updatedLearner.ownerUid === auth.currentUser.uid)
+      ) {
         try {
           await syncFirestoreLearner(
             auth.currentUser.uid,
@@ -296,13 +358,18 @@ export default function App() {
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 learnerId: savedId,
+                email: localCached?.email || undefined,
                 clientSnapshot: localCached || undefined,
               }),
             });
             if (loginRes.ok) {
               const ld = await parseJsonResponse<{ learner: LearnerProfile }>(loginRes);
               const existingCurrent =
-                learnerRef.current && learnerRef.current.id === ld.learner.id
+                learnerRef.current &&
+                (learnerRef.current.id === ld.learner.id ||
+                  (ld.learner.email &&
+                    learnerRef.current.email.trim().toLowerCase() ===
+                      ld.learner.email.trim().toLowerCase()))
                   ? learnerRef.current
                   : null;
               let restored = localCached
@@ -599,7 +666,12 @@ export default function App() {
   }, [learner?.id, learner?.isDemo, checkCurrentLearnerAccess]);
 
   useEffect(() => {
-    if (!learner || learner.isDemo || !firebaseUser || learner.id !== firebaseUser.uid) {
+    if (
+      !learner ||
+      learner.isDemo ||
+      !firebaseUser ||
+      (learner.id !== firebaseUser.uid && learner.ownerUid !== firebaseUser.uid)
+    ) {
       return;
     }
     const unsub = subscribeFirestoreLearner(
@@ -607,7 +679,14 @@ export default function App() {
       (cloudUpdated) => {
         let stageResetToApply: StageId | null = null;
         setLearner((prev) => {
-          if (!prev || prev.id !== cloudUpdated.id) return prev;
+          if (
+            !prev ||
+            (prev.id !== cloudUpdated.id &&
+              prev.ownerUid !== cloudUpdated.ownerUid &&
+              prev.email.trim().toLowerCase() !== cloudUpdated.email.trim().toLowerCase())
+          ) {
+            return prev;
+          }
           const tId = cloudUpdated.activeTopicId || prev.activeTopicId;
           const teacherResetApplied = Object.entries(cloudUpdated.topicProgress || {}).some(
             ([topicKey, prog]) => {
@@ -627,6 +706,8 @@ export default function App() {
           ).learner;
           const nextWithAccess: LearnerProfile = {
             ...merged,
+            id: cloudUpdated.id || prev.id,
+            ownerUid: cloudUpdated.ownerUid || prev.ownerUid,
             accessStatus: cloudUpdated.accessStatus,
             expiresAt: cloudUpdated.expiresAt,
             grantedMonths: cloudUpdated.grantedMonths,
@@ -653,7 +734,7 @@ export default function App() {
       }
     );
     return () => unsub();
-  }, [learner?.id, learner?.isDemo, firebaseUser?.uid, forceLogoutDeletedLearner]);
+  }, [learner?.id, learner?.ownerUid, learner?.isDemo, firebaseUser?.uid, forceLogoutDeletedLearner]);
 
   const handleLearnerAuthenticated = (loggedIn: LearnerProfile) => {
     const localCached = loggedIn.isDemo
@@ -721,24 +802,65 @@ export default function App() {
         fbUser.emailVerified &&
         (fbUser.email || '').trim().toLowerCase() === payload.email.trim().toLowerCase()
       ) {
+        let serverLearner: LearnerProfile | null = null;
+        try {
+          const srvRes = await fetch('/api/learners/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              ...payload,
+              skipWebhook: true,
+              clientSnapshot: localCached || undefined,
+            }),
+          });
+          const srvData = await parseJsonResponse<{ learner?: LearnerProfile; error?: string }>(srvRes);
+          if (!srvRes.ok) {
+            throw new Error(srvData.error || 'Đăng nhập thất bại.');
+          }
+          if (srvData.learner) {
+            serverLearner = srvData.learner;
+          }
+        } catch (srvErr) {
+          if (!isApiUnavailableError(srvErr)) {
+            throw srvErr;
+          }
+        }
+
+        const preMergedSnapshot = serverLearner
+          ? localCached
+            ? mergeLearnerProfiles(localCached, serverLearner)
+            : serverLearner
+          : localCached || undefined;
+
         const { learner: cloudLearner, action } = await upsertFirestoreLearnerOnLogin(
           fbUser,
           {
             ...payload,
-            clientSnapshot: localCached || undefined,
+            clientSnapshot: preMergedSnapshot,
           }
         );
-        void fetch('/api/learners/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            ...payload,
-            skipWebhook: true,
-            clientSnapshot: cloudLearner,
-          }),
-        }).catch(() => {});
 
-        const resolved = handleLearnerAuthenticated(cloudLearner);
+        let mergedWithServer = serverLearner
+          ? mergeLearnerProfiles(cloudLearner, serverLearner)
+          : cloudLearner;
+        mergedWithServer = {
+          ...repairLearnerConsistency(mergedWithServer, allTopics).learner,
+          id: fbUser.uid,
+          ownerUid: fbUser.uid,
+        };
+
+        if (
+          getLearnerProgressWeight(mergedWithServer) > getLearnerProgressWeight(cloudLearner) ||
+          mergedWithServer.activeTopicId !== cloudLearner.activeTopicId
+        ) {
+          await syncFirestoreLearner(
+            fbUser.uid,
+            mergedWithServer.activeTopicId,
+            mergedWithServer.topicProgress
+          ).catch(() => {});
+        }
+
+        const resolved = handleLearnerAuthenticated(mergedWithServer);
         await pushLearnerSummaryToSheet(resolved, action, allTopics);
         return;
       }
@@ -943,9 +1065,13 @@ export default function App() {
       }
     };
 
-    if (!baseLearner.isDemo && auth.currentUser && baseLearner.id === auth.currentUser.uid) {
+    if (
+      !baseLearner.isDemo &&
+      auth.currentUser &&
+      (baseLearner.id === auth.currentUser.uid || baseLearner.ownerUid === auth.currentUser.uid)
+    ) {
       const updatedCloud = await promoteFirestoreLearnerBand(
-        baseLearner,
+        { ...baseLearner, id: auth.currentUser.uid, ownerUid: auth.currentUser.uid },
         decision,
         newTargetBand,
         scorePercent
